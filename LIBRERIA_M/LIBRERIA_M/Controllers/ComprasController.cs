@@ -1,10 +1,16 @@
-﻿using LIBRERIA_M.Models.Compra;
+using LIBRERIA_M.Models.Auth;
+using LIBRERIA_M.Models.Compra;
 using LIBRERIA_M.Models.Proveedor;
 using LIBRERIA_M.Repositories.Compra;
+using LIBRERIA_M.Seguridad;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace LIBRERIA_M.Controllers
 {
+    // Compras: acceso SOLO para la Dueña (CU28 a CU32). La Empleada recibe 403.
+    // El usuario que registra cada compra o pago se toma SIEMPRE del token (RNF12).
+    [Authorize(Roles = RolesUsuario.Duena)]
     [ApiController]
     [Route("api/[controller]")]
     public class ComprasController : ControllerBase
@@ -43,6 +49,13 @@ namespace LIBRERIA_M.Controllers
             if (dto == null || dto.Detalles == null || !dto.Detalles.Any())
                 return BadRequest("La compra debe incluir al menos un producto.");
 
+            // El usuario sale del token; lo que mande la pantalla se ignora.
+            var idUsuario = User.ObtenerIdUsuario();
+            if (idUsuario <= 0)
+                return Unauthorized(new { mensaje = "La sesión no es válida. Iniciá sesión nuevamente." });
+
+            dto.IdUsuario = idUsuario;
+
             try
             {
                 var idGenerado = await _compraRepository.CrearCompra(dto);
@@ -59,6 +72,13 @@ namespace LIBRERIA_M.Controllers
         {
             if (dto == null || dto.Monto <= 0)
                 return BadRequest("El monto del pago debe ser mayor a cero.");
+
+            // El usuario sale del token; lo que mande la pantalla se ignora.
+            var idUsuario = User.ObtenerIdUsuario();
+            if (idUsuario <= 0)
+                return Unauthorized(new { mensaje = "La sesión no es válida. Iniciá sesión nuevamente." });
+
+            dto.IdUsuario = idUsuario;
 
             try
             {

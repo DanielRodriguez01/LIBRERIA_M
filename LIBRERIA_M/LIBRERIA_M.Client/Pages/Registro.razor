@@ -1,0 +1,231 @@
+@page "/registro"
+@layout AuthLayout
+@using LIBRERIA_M.Client.Services
+@inject AuthService Auth
+@inject NavigationManager Navigation
+
+<PageTitle>Registrarse - Librería M</PageTitle>
+
+<div class="auth-tarjeta auth-tarjeta-ancha">
+
+    <h1 class="auth-marca">Libreria M</h1>
+    <h2 class="auth-titulo">Crear cuenta</h2>
+
+    @if (!string.IsNullOrEmpty(_error))
+    {
+        <div class="auth-error" role="alert">@_error</div>
+    }
+
+    <EditForm Model="_modelo" OnSubmit="RegistrarAsync">
+
+        <div class="auth-fila">
+            <div class="auth-grupo-form">
+                <label class="auth-etiqueta" for="reg-nombre">Nombre:</label>
+                <input id="reg-nombre"
+                       type="text"
+                       class="auth-campo"
+                       @bind="_modelo.Nombre"
+                       @bind:event="oninput"
+                       autocomplete="given-name" />
+            </div>
+
+            <div class="auth-grupo-form">
+                <label class="auth-etiqueta" for="reg-apellido">Apellido:</label>
+                <input id="reg-apellido"
+                       type="text"
+                       class="auth-campo"
+                       @bind="_modelo.Apellido"
+                       @bind:event="oninput"
+                       autocomplete="family-name" />
+            </div>
+        </div>
+
+        <div class="auth-grupo-form">
+            <label class="auth-etiqueta" for="reg-correo">Correo electrónico:</label>
+            <input id="reg-correo"
+                   type="text"
+                   class="auth-campo"
+                   @bind="_modelo.Email"
+                   @bind:event="oninput"
+                   placeholder="correo@ejemplo.com"
+                   autocomplete="username" />
+            <span class="auth-ayuda">Este correo va a ser tu usuario para ingresar.</span>
+        </div>
+
+        <div class="auth-grupo-form">
+            <label class="auth-etiqueta" for="reg-tipo">Tipo de cuenta:</label>
+            <select id="reg-tipo" class="auth-campo" @bind="_modelo.TipoCuenta">
+                <option value="">Seleccioná una opción</option>
+                <option value="DUENA">Dueña (Administradora)</option>
+                <option value="EMPLEADA">Empleada</option>
+            </select>
+        </div>
+
+        <div class="auth-grupo-form">
+            <label class="auth-etiqueta" for="reg-password">Contraseña:</label>
+            <div class="auth-campo-password">
+                <input id="reg-password"
+                       type="@(_verPassword ? "text" : "password")"
+                       class="auth-campo"
+                       @bind="_modelo.Password"
+                       @bind:event="oninput"
+                       autocomplete="new-password" />
+                <button type="button"
+                        class="auth-ojo"
+                        @onclick="() => _verPassword = !_verPassword"
+                        aria-label="Mostrar u ocultar la contraseña"
+                        tabindex="-1">
+                    <i class="fa-solid @(_verPassword ? "fa-eye-slash" : "fa-eye")"></i>
+                </button>
+            </div>
+            <span class="auth-ayuda">Mínimo 8 caracteres, con mayúsculas y minúsculas.</span>
+        </div>
+
+        <div class="auth-grupo-form">
+            <label class="auth-etiqueta" for="reg-repetir">Repetir contraseña:</label>
+            <div class="auth-campo-password">
+                <input id="reg-repetir"
+                       type="@(_verRepetir ? "text" : "password")"
+                       class="auth-campo"
+                       @bind="_modelo.RepetirPassword"
+                       @bind:event="oninput"
+                       autocomplete="new-password" />
+                <button type="button"
+                        class="auth-ojo"
+                        @onclick="() => _verRepetir = !_verRepetir"
+                        aria-label="Mostrar u ocultar la contraseña repetida"
+                        tabindex="-1">
+                    <i class="fa-solid @(_verRepetir ? "fa-eye-slash" : "fa-eye")"></i>
+                </button>
+            </div>
+        </div>
+
+        <div class="auth-grupo-form">
+            <label class="auth-etiqueta" for="reg-codigo">Código de autorización:</label>
+            <div class="auth-campo-password">
+                <input id="reg-codigo"
+                       type="@(_verCodigo ? "text" : "password")"
+                       class="auth-campo"
+                       @bind="_modelo.CodigoAutorizacion"
+                       @bind:event="oninput"
+                       autocomplete="off" />
+                <button type="button"
+                        class="auth-ojo"
+                        @onclick="() => _verCodigo = !_verCodigo"
+                        aria-label="Mostrar u ocultar el código de autorización"
+                        tabindex="-1">
+                    <i class="fa-solid @(_verCodigo ? "fa-eye-slash" : "fa-eye")"></i>
+                </button>
+            </div>
+            <span class="auth-ayuda">Te lo entrega la administración. Define el tipo de cuenta que podés crear.</span>
+        </div>
+
+        <div class="text-center">
+            <button type="submit" class="auth-boton" disabled="@_enviando">
+                @(_enviando ? "Creando cuenta…" : "Crear cuenta")
+            </button>
+        </div>
+
+    </EditForm>
+
+    <p class="auth-pie">
+        ¿Ya tenés cuenta? <a href="login">Iniciar sesión</a>
+    </p>
+
+</div>
+
+@code {
+    private readonly RegistroDto _modelo = new RegistroDto();
+    private string? _error;
+    private bool _enviando;
+
+    // Un ojo por campo: cada uno muestra u oculta solo su propio texto.
+    private bool _verPassword;
+    private bool _verRepetir;
+    private bool _verCodigo;
+
+    // Revisa lo básico antes de molestar al servidor (el servidor vuelve a validar todo).
+    private string? Validar()
+    {
+        if (string.IsNullOrWhiteSpace(_modelo.Nombre)
+            || string.IsNullOrWhiteSpace(_modelo.Apellido)
+            || string.IsNullOrWhiteSpace(_modelo.Email)
+            || string.IsNullOrWhiteSpace(_modelo.Password)
+            || string.IsNullOrWhiteSpace(_modelo.RepetirPassword)
+            || string.IsNullOrWhiteSpace(_modelo.CodigoAutorizacion))
+        {
+            return "Completá todos los datos obligatorios.";
+        }
+
+        if (string.IsNullOrWhiteSpace(_modelo.TipoCuenta))
+        {
+            return "Elegí un tipo de cuenta.";
+        }
+
+        if (!_modelo.Email.Contains('@') || !_modelo.Email.Contains('.'))
+        {
+            return "El correo electrónico no es válido.";
+        }
+
+        if (_modelo.Password != _modelo.RepetirPassword)
+        {
+            return "Las contraseñas no coinciden.";
+        }
+
+        if (_modelo.Password.Length < 8)
+        {
+            return "La contraseña debe tener al menos 8 caracteres.";
+        }
+
+        if (!_modelo.Password.Any(char.IsUpper))
+        {
+            return "La contraseña debe incluir al menos una letra mayúscula.";
+        }
+
+        if (!_modelo.Password.Any(char.IsLower))
+        {
+            return "La contraseña debe incluir al menos una letra minúscula.";
+        }
+
+        return null;
+    }
+
+    private async Task RegistrarAsync()
+    {
+        if (_enviando)
+        {
+            return;
+        }
+
+        _error = Validar();
+
+        if (_error != null)
+        {
+            return;
+        }
+
+        _enviando = true;
+
+        var (exito, mensaje) = await Auth.RegistrarAsync(new RegistroDto
+        {
+            Nombre = _modelo.Nombre.Trim(),
+            Apellido = _modelo.Apellido.Trim(),
+            Email = _modelo.Email.Trim(),
+            TipoCuenta = _modelo.TipoCuenta,
+            Password = _modelo.Password,
+            RepetirPassword = _modelo.RepetirPassword,
+            CodigoAutorizacion = _modelo.CodigoAutorizacion.Trim()
+        });
+
+        _enviando = false;
+
+        if (!exito)
+        {
+            _error = mensaje;
+            return;
+        }
+
+        // Cuenta creada: se vuelve al login para que ingrese con los datos registrados.
+        Navigation.NavigateTo("login?registro=ok", replace: true);
+    }
+}

@@ -1,10 +1,13 @@
-﻿using System;
+using System;
 using System.Threading.Tasks;
 using LIBRERIA_M.Repositories.Panel_de_Control;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace LIBRERIA_M.Controllers
 {
+    // Panel de Control: acceso completo para Dueña y Empleada. Solo se exige sesión iniciada.
+    [Authorize]
     [ApiController]
     [Route("api/[controller]")]
     public class PanelControlController : ControllerBase

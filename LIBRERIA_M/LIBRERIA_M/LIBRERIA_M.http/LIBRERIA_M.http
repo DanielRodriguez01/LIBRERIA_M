@@ -1,0 +1,148 @@
+# ============================================================
+#  PRUEBAS DEL LOGIN (Paso 3a)  -  archivo para Visual Studio
+#  Se usa así: parate sobre una solicitud y hacé clic en "Enviar solicitud"
+#  (o en el triángulo verde que aparece arriba de cada una).
+#  La aplicación tiene que estar EJECUTÁNDOSE con el perfil https.
+#
+#  IMPORTANTE: antes de hacer un commit a GitHub, borrá los códigos reales
+#  que escribas acá abajo (@codigoEmpleada y @codigoDuena).
+# ============================================================
+
+@host = https://localhost:7228
+
+# Tus códigos de appsettings.Development.json (sección Registro):
+@codigoEmpleada = Empleada12345
+@codigoDuena = Admin12345
+
+# Cuenta de prueba que vamos a crear:
+@correoPrueba = empleada.prueba@libreriam.com
+@passwordPrueba = Prueba2026
+
+# Cuenta de la Dueña que ya existe en la base (con la contraseña sin cifrar):
+@correoDuena = direccion@libreriam.com
+
+
+### 1) Registro con código INCORRECTO  -> esperado: 400 "El código de autorización no es válido."
+POST {{host}}/api/auth/registro
+Content-Type: application/json
+
+{
+  "nombre": "Prueba",
+  "apellido": "Empleada",
+  "email": "{{correoPrueba}}",
+  "tipoCuenta": "EMPLEADA",
+  "password": "{{passwordPrueba}}",
+  "repetirPassword": "{{passwordPrueba}}",
+  "codigoAutorizacion": "codigo-equivocado"
+}
+
+
+### 2) Registro con contraseña DÉBIL (sin mayúscula)  -> esperado: 400 con el mensaje de la contraseña
+POST {{host}}/api/auth/registro
+Content-Type: application/json
+
+{
+  "nombre": "Prueba",
+  "apellido": "Empleada",
+  "email": "{{correoPrueba}}",
+  "tipoCuenta": "EMPLEADA",
+  "password": "prueba2026",
+  "repetirPassword": "prueba2026",
+  "codigoAutorizacion": "{{codigoEmpleada}}"
+}
+
+
+### 3) Registro correcto de una Empleada  -> esperado: 200 "Cuenta creada correctamente..."
+POST {{host}}/api/auth/registro
+Content-Type: application/json
+
+{
+  "nombre": "Prueba",
+  "apellido": "Empleada",
+  "email": "{{correoPrueba}}",
+  "tipoCuenta": "EMPLEADA",
+  "password": "{{passwordPrueba}}",
+  "repetirPassword": "{{passwordPrueba}}",
+  "codigoAutorizacion": "{{codigoEmpleada}}"
+}
+
+
+### 4) Registro REPETIDO (mismo correo)  -> esperado: 400 "Ya existe una cuenta registrada..."
+POST {{host}}/api/auth/registro
+Content-Type: application/json
+
+{
+  "nombre": "Prueba",
+  "apellido": "Empleada",
+  "email": "{{correoPrueba}}",
+  "tipoCuenta": "EMPLEADA",
+  "password": "{{passwordPrueba}}",
+  "repetirPassword": "{{passwordPrueba}}",
+  "codigoAutorizacion": "{{codigoEmpleada}}"
+}
+
+
+### 5) Login con contraseña INCORRECTA  -> esperado: 401 "Correo o contraseña incorrectos."
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{correoPrueba}}",
+  "password": "ContraseñaEquivocada1"
+}
+
+
+### 6) Login CORRECTO  -> esperado: 200 con accessToken, expiraEnUtc y usuario (rol "Empleada").
+#     En los encabezados de la respuesta tiene que aparecer "Set-Cookie: refreshToken=...".
+# @name login
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{correoPrueba}}",
+  "password": "{{passwordPrueba}}"
+}
+
+
+### 7) Datos de la sesión CON token  -> esperado: 200 con tus datos.
+#     Usa el token del login anterior. Si tu versión no lo completa sola, pegá el accessToken a mano.
+GET {{host}}/api/auth/me
+Authorization: Bearer {{login.response.body.$.accessToken}}
+
+
+### 8) Datos de la sesión SIN token  -> esperado: 401
+GET {{host}}/api/auth/me
+
+
+### 9) Renovar sesión SIN cookie  -> esperado: 401 "No hay una sesión iniciada."
+POST {{host}}/api/auth/refresh
+
+
+### 10) Renovar sesión CON cookie (manual)
+#     Copiá el valor de "Set-Cookie: refreshToken=..." de la respuesta del punto 6 y pegalo abajo.
+#     Esperado: 200 con un accessToken NUEVO. Si lo enviás una segunda vez con el mismo valor:
+#     401, porque ese token ya fue usado (rotación).
+POST {{host}}/api/auth/refresh
+Cookie: refreshToken=PEGAR_AQUI_EL_VALOR_DE_LA_COOKIE
+
+
+### 11) Cerrar sesión  -> esperado: 200 "Sesión cerrada correctamente."
+POST {{host}}/api/auth/logout
+Cookie: refreshToken=PEGAR_AQUI_EL_VALOR_DE_LA_COOKIE
+
+
+### 12) OPCIONAL: "reclamar" la cuenta de la Dueña (completa la cuenta existente guardando el hash)
+#     Cambiá la contraseña por la que quieras usar de ahora en adelante (mínimo 8, con mayúsculas y minúsculas).
+#     Esperado: 200 "Cuenta creada correctamente..." y después podés iniciar sesión con ese correo.
+POST {{host}}/api/auth/registro
+Content-Type: application/json
+
+{
+  "nombre": "María",
+  "apellido": "Gómez",
+  "email": "{{correoDuena}}",
+  "tipoCuenta": "DUENA",
+  "password": "CambiarEstaClave2026",
+  "repetirPassword": "CambiarEstaClave2026",
+  "codigoAutorizacion": "{{codigoDuena}}"
+}

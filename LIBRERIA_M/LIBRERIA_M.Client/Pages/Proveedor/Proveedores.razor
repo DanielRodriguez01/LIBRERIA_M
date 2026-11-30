@@ -1,4 +1,4 @@
-﻿@page "/proveedores"
+@page "/proveedores"
 @rendermode @(new InteractiveWebAssemblyRenderMode(prerender: false))
 
 @using Microsoft.AspNetCore.Components.Forms
@@ -41,9 +41,12 @@
                        @bind:event="oninput" />
             </div>
 
-            <button class="btn-principal" @onclick='() => Navigation.NavigateTo("/proveedores/nuevo")'>
-                + Nuevo Proveedor
-            </button>
+            @* Alta de proveedores: solo la Dueña (CU19) *@
+            <AuthorizeView Roles="@RolesUsuario.Duena">
+                <button class="btn-principal" @onclick='() => Navigation.NavigateTo("/proveedores/nuevo")'>
+                    + Nuevo Proveedor
+                </button>
+            </AuthorizeView>
         </div>
 
         <!-- FILTROS POR ESTADO -->
@@ -92,7 +95,11 @@
                             <th>Gmail</th>
                             <th>Dirección</th>
                             <th class="text-center">Estado</th>
-                            <th class="text-center">Acciones</th>
+
+                            @* La Empleada solo consulta los datos: no ve la columna de acciones *@
+                            <AuthorizeView Roles="@RolesUsuario.Duena">
+                                <th class="text-center">Acciones</th>
+                            </AuthorizeView>
                         </tr>
                     </thead>
                     <tbody>
@@ -114,32 +121,36 @@
                                         <span class="badge-estado estado-condeuda">Inactivo</span>
                                     }
                                 </td>
-                                <td class="text-center">
-                                    <div class="acciones-container">
-                                        <button class="btn-accion"
-                                                title="Ver Detalle de Proveedor"
-                                                @onclick='() => Navigation.NavigateTo($"/proveedores/detalle/{p.IdProveedor}")'>
-                                            <i class="fa-solid fa-eye"></i>
-                                        </button>
 
-                                        @if (p.Estado == 1)
-                                        {
-                                            <button class="btn-accion btn-eliminar"
-                                                    title="Desactivar Proveedor"
-                                                    @onclick="() => ConfirmarCambioEstado(p, false)">
-                                                <i class="fa-regular fa-trash-can"></i>
+                                @* Detalle (cuenta corriente), activar y desactivar: solo la Dueña (CU18, CU21 y CU22) *@
+                                <AuthorizeView Roles="@RolesUsuario.Duena">
+                                    <td class="text-center">
+                                        <div class="acciones-container">
+                                            <button class="btn-accion"
+                                                    title="Ver Detalle de Proveedor"
+                                                    @onclick='() => Navigation.NavigateTo($"/proveedores/detalle/{p.IdProveedor}")'>
+                                                <i class="fa-solid fa-eye"></i>
                                             </button>
-                                        }
-                                        else
-                                        {
-                                            <button class="btn-accion text-success"
-                                                    title="Activar Proveedor"
-                                                    @onclick="() => ConfirmarCambioEstado(p, true)">
-                                                <i class="fa-solid fa-rotate-left"></i>
-                                            </button>
-                                        }
-                                    </div>
-                                </td>
+
+                                            @if (p.Estado == 1)
+                                            {
+                                                <button class="btn-accion btn-eliminar"
+                                                        title="Desactivar Proveedor"
+                                                        @onclick="() => ConfirmarCambioEstado(p, false)">
+                                                    <i class="fa-regular fa-trash-can"></i>
+                                                </button>
+                                            }
+                                            else
+                                            {
+                                                <button class="btn-accion text-success"
+                                                        title="Activar Proveedor"
+                                                        @onclick="() => ConfirmarCambioEstado(p, true)">
+                                                    <i class="fa-solid fa-rotate-left"></i>
+                                                </button>
+                                            }
+                                        </div>
+                                    </td>
+                                </AuthorizeView>
                             </tr>
                         }
                     </tbody>

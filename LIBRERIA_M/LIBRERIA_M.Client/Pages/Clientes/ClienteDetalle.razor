@@ -28,9 +28,13 @@
                 <button type="button" class="btn btn-info text-white fw-bold btn-sm px-3" @onclick="HabilitarEdicion">
                     <i class="fa-solid fa-pen-to-square me-1"></i> EDITAR CLIENTE
                 </button>
-                <button type="button" class="btn btn-outline-danger fw-bold btn-sm px-3" @onclick="ConfirmarDesactivacion">
-                    <i class="fa-solid fa-user-xmark me-1"></i> DESACTIVAR CLIENTE
-                </button>
+
+                @* Desactivar clientes: solo la Dueña (CU15) *@
+                <AuthorizeView Roles="@RolesUsuario.Duena">
+                    <button type="button" class="btn btn-outline-danger fw-bold btn-sm px-3" @onclick="ConfirmarDesactivacion">
+                        <i class="fa-solid fa-user-xmark me-1"></i> DESACTIVAR CLIENTE
+                    </button>
+                </AuthorizeView>
             </div>
         }
     </div>

@@ -1,0 +1,366 @@
+﻿@page "/usuarios/editar/{IdUsuario:int}"
+@rendermode @(new InteractiveWebAssemblyRenderMode(prerender: false))
+
+@using Microsoft.AspNetCore.Authorization
+@using LIBRERIA_M.Client.Services
+
+@* Modificar usuario y restablecer su contraseña: solo la Dueña (CU05) *@
+@attribute [Authorize(Roles = RolesUsuario.Duena)]
+
+@inject UsuarioService UsuarioService
+@inject AuthService Auth
+@inject NavigationManager Navigation
+
+<PageTitle>Editar usuario</PageTitle>
+
+<div class="page-container">
+
+    <div class="header-acciones-top">
+        <button type="button" class="btn-secundario" @onclick="Volver">
+            <i class="fa-solid fa-arrow-left me-2"></i>Volver al listado
+        </button>
+    </div>
+
+    <h1 class="titulo-modulo">EDITAR USUARIO</h1>
+
+    @if (cargando)
+    {
+        <div class="card-principal">
+            <div class="sin-registros">
+                <div class="spinner-border text-primary me-2" role="status"></div>
+                Cargando datos del usuario...
+            </div>
+        </div>
+    }
+    else if (!string.IsNullOrEmpty(errorCarga))
+    {
+        <div class="alert alert-danger shadow-sm" role="alert">
+            <i class="fa-solid fa-triangle-exclamation me-2"></i>
+            <strong>Atención:</strong> @errorCarga
+        </div>
+    }
+    else if (usuario != null)
+    {
+        <div class="rejilla-formularios">
+
+            <!-- DATOS DE LA PERSONA -->
+            <div class="card-principal">
+                <h2 class="subtitulo-card">Datos de la persona</h2>
+
+                @if (!string.IsNullOrEmpty(errorDatos))
+                {
+                    <div class="mensaje-form mensaje-error">
+                        <i class="fa-solid fa-triangle-exclamation me-2"></i>@errorDatos
+                    </div>
+                }
+
+                @if (!string.IsNullOrEmpty(exitoDatos))
+                {
+                    <div class="mensaje-form mensaje-exito">
+                        <i class="fa-solid fa-circle-check me-2"></i>@exitoDatos
+                    </div>
+                }
+
+                <div class="grupo-form">
+                    <label class="etiqueta-form">Nombre</label>
+                    <input type="text" class="campo-form" maxlength="100"
+                           @bind="nombre" @bind:event="oninput" />
+                </div>
+
+                <div class="grupo-form">
+                    <label class="etiqueta-form">Apellido</label>
+                    <input type="text" class="campo-form" maxlength="100"
+                           @bind="apellido" @bind:event="oninput" />
+                </div>
+
+                <div class="grupo-form">
+                    <label class="etiqueta-form">Correo electrónico</label>
+                    <input type="email" class="campo-form" maxlength="150"
+                           @bind="email" @bind:event="oninput" />
+                </div>
+
+                <div class="grupo-form">
+                    <label class="etiqueta-form">Tipo de cuenta</label>
+                    <select class="campo-form" @bind="rol" disabled="@EsCuentaPropia">
+                        <option value="@RolesUsuario.Duena">Dueña (Administradora)</option>
+                        <option value="@RolesUsuario.Empleada">Empleada</option>
+                    </select>
+
+                    @if (EsCuentaPropia)
+                    {
+                        <small class="ayuda-form">No podés cambiar tu propio tipo de cuenta.</small>
+                    }
+                </div>
+
+                <div class="grupo-form">
+                    <label class="etiqueta-form">Estado</label>
+                    <div>
+                        @if (usuario.Estado)
+                        {
+                            <span class="badge-estado estado-activo">Activo</span>
+                        }
+                        else
+                        {
+                            <span class="badge-estado estado-inactivo">Inactivo</span>
+                        }
+                    </div>
+                    <small class="ayuda-form">El estado se cambia desde el listado (desactivar o reactivar).</small>
+                </div>
+
+                <div class="acciones-form">
+                    <button type="button" class="btn-cancelar" @onclick="Volver" disabled="@guardando">
+                        Cancelar
+                    </button>
+                    <button type="button" class="btn-principal" @onclick="GuardarDatos" disabled="@guardando">
+                        @(guardando ? "Guardando..." : "Guardar cambios")
+                    </button>
+                </div>
+            </div>
+
+            <!-- RESTABLECER CONTRASEÑA -->
+            <div class="card-principal">
+                <h2 class="subtitulo-card">Restablecer contraseña</h2>
+
+                @if (EsCuentaPropia)
+                {
+                    <p class="nota-card">
+                        Para cambiar tu propia contraseña usá la opción
+                        <a href="cambiar-password">Cambiar contraseña</a> de la barra superior.
+                    </p>
+                }
+                else if (!usuario.Estado)
+                {
+                    <p class="nota-card">
+                        Esta persona está desactivada. Reactivala desde el listado para poder restablecer su contraseña.
+                    </p>
+                }
+                else
+                {
+                    <p class="nota-card">
+                        Escribí una contraseña nueva para esta persona. Se le cerrarán las sesiones que tenga abiertas.
+                    </p>
+
+                    @if (!string.IsNullOrEmpty(errorPassword))
+                    {
+                        <div class="mensaje-form mensaje-error">
+                            <i class="fa-solid fa-triangle-exclamation me-2"></i>@errorPassword
+                        </div>
+                    }
+
+                    @if (!string.IsNullOrEmpty(exitoPassword))
+                    {
+                        <div class="mensaje-form mensaje-exito">
+                            <i class="fa-solid fa-circle-check me-2"></i>@exitoPassword
+                        </div>
+                    }
+
+                    <div class="grupo-form">
+                        <label class="etiqueta-form">Contraseña nueva</label>
+                        <div class="campo-password">
+                            <input type="@(mostrarNueva ? "text" : "password")" class="campo-form"
+                                   maxlength="100" autocomplete="new-password"
+                                   @bind="passwordNueva" @bind:event="oninput" />
+                            <button type="button" class="btn-ojo"
+                                    title="@(mostrarNueva ? "Ocultar contraseña" : "Mostrar contraseña")"
+                                    @onclick="() => mostrarNueva = !mostrarNueva">
+                                <i class="@(mostrarNueva ? "fa-regular fa-eye-slash" : "fa-regular fa-eye")"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="grupo-form">
+                        <label class="etiqueta-form">Repetir contraseña nueva</label>
+                        <div class="campo-password">
+                            <input type="@(mostrarRepetir ? "text" : "password")" class="campo-form"
+                                   maxlength="100" autocomplete="new-password"
+                                   @bind="passwordRepetir" @bind:event="oninput" />
+                            <button type="button" class="btn-ojo"
+                                    title="@(mostrarRepetir ? "Ocultar contraseña" : "Mostrar contraseña")"
+                                    @onclick="() => mostrarRepetir = !mostrarRepetir">
+                                <i class="@(mostrarRepetir ? "fa-regular fa-eye-slash" : "fa-regular fa-eye")"></i>
+                            </button>
+                        </div>
+                        <small class="ayuda-form">
+                            Mínimo 8 caracteres, con al menos una mayúscula y una minúscula.
+                        </small>
+                    </div>
+
+                    <div class="acciones-form">
+                        <button type="button" class="btn-principal" @onclick="RestablecerPassword" disabled="@restableciendo">
+                            @(restableciendo ? "Restableciendo..." : "Restablecer contraseña")
+                        </button>
+                    </div>
+                }
+            </div>
+
+        </div>
+    }
+
+</div>
+
+@code {
+    [Parameter]
+    public int IdUsuario { get; set; }
+
+    private UsuarioAdminDto? usuario;
+
+    // Campos del formulario de datos
+    private string nombre = string.Empty;
+    private string apellido = string.Empty;
+    private string email = string.Empty;
+    private string rol = RolesUsuario.Empleada;
+
+    // Campos del formulario de contraseña
+    private string passwordNueva = string.Empty;
+    private string passwordRepetir = string.Empty;
+    private bool mostrarNueva = false;
+    private bool mostrarRepetir = false;
+
+    private bool cargando = true;
+    private bool guardando = false;
+    private bool restableciendo = false;
+
+    private string? errorCarga = null;
+    private string? errorDatos = null;
+    private string? exitoDatos = null;
+    private string? errorPassword = null;
+    private string? exitoPassword = null;
+
+    private bool EsCuentaPropia => Auth.UsuarioActual?.IdUsuario == IdUsuario;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            usuario = await UsuarioService.ObtenerPorIdAsync(IdUsuario);
+
+            if (usuario == null)
+            {
+                errorCarga = "La persona indicada no existe.";
+            }
+            else
+            {
+                CargarFormulario(usuario);
+            }
+        }
+        catch (Exception ex)
+        {
+            errorCarga = ex.Message;
+        }
+        finally
+        {
+            cargando = false;
+        }
+    }
+
+    private void CargarFormulario(UsuarioAdminDto datos)
+    {
+        nombre = datos.Nombre;
+        apellido = datos.Apellido;
+        email = datos.Email;
+        rol = datos.Rol == RolesUsuario.Duena ? RolesUsuario.Duena : RolesUsuario.Empleada;
+    }
+
+    private void Volver()
+    {
+        Navigation.NavigateTo("/usuarios");
+    }
+
+    // ==========================================
+    // GUARDAR DATOS
+    // ==========================================
+
+    private async Task GuardarDatos()
+    {
+        errorDatos = null;
+        exitoDatos = null;
+
+        if (string.IsNullOrWhiteSpace(nombre) ||
+            string.IsNullOrWhiteSpace(apellido) ||
+            string.IsNullOrWhiteSpace(email))
+        {
+            errorDatos = "Completá todos los datos obligatorios.";
+            return;
+        }
+
+        guardando = true;
+
+        try
+        {
+            var datos = new ActualizarUsuarioDto
+            {
+                Nombre = nombre.Trim(),
+                Apellido = apellido.Trim(),
+                Email = email.Trim(),
+                Rol = rol
+            };
+
+            var actualizado = await UsuarioService.ActualizarUsuarioAsync(IdUsuario, datos);
+
+            if (actualizado != null)
+            {
+                usuario = actualizado;
+                CargarFormulario(actualizado);
+            }
+
+            exitoDatos = "Los datos se guardaron correctamente.";
+        }
+        catch (Exception ex)
+        {
+            errorDatos = ex.Message;
+        }
+        finally
+        {
+            guardando = false;
+        }
+    }
+
+    // ==========================================
+    // RESTABLECER CONTRASEÑA
+    // ==========================================
+
+    private async Task RestablecerPassword()
+    {
+        errorPassword = null;
+        exitoPassword = null;
+
+        if (string.IsNullOrEmpty(passwordNueva) || string.IsNullOrEmpty(passwordRepetir))
+        {
+            errorPassword = "Completá la contraseña nueva y su repetición.";
+            return;
+        }
+
+        if (passwordNueva != passwordRepetir)
+        {
+            errorPassword = "Las contraseñas no coinciden.";
+            return;
+        }
+
+        restableciendo = true;
+
+        try
+        {
+            var datos = new RestablecerPasswordDto
+            {
+                PasswordNueva = passwordNueva,
+                RepetirPasswordNueva = passwordRepetir
+            };
+
+            await UsuarioService.RestablecerPasswordAsync(IdUsuario, datos);
+
+            passwordNueva = string.Empty;
+            passwordRepetir = string.Empty;
+            mostrarNueva = false;
+            mostrarRepetir = false;
+            exitoPassword = "La contraseña se restableció correctamente. Se cerraron las sesiones abiertas de la persona.";
+        }
+        catch (Exception ex)
+        {
+            errorPassword = ex.Message;
+        }
+        finally
+        {
+            restableciendo = false;
+        }
+    }
+}

@@ -36,6 +36,18 @@ main {
             text-overflow: ellipsis;
         }
 
+/* Nombre y rol de la persona con la sesión iniciada (reemplaza al enlace "About") */
+.usuario-sesion {
+    white-space: nowrap;
+    margin-left: 1.5rem;
+    font-size: 0.95rem;
+}
+
+.rol-sesion {
+    color: #6c757d;
+    font-size: 0.85rem;
+}
+
 @media (max-width: 640.98px) {
     .top-row {
         justify-content: space-between;

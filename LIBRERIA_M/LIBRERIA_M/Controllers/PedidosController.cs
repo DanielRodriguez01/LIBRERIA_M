@@ -1,12 +1,19 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using LIBRERIA_M.Models.Auth;
 using LIBRERIA_M.Models.Pedidos;
 using LIBRERIA_M.Repositories.Pedido;
+using LIBRERIA_M.Seguridad;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace LIBRERIA_M.Controllers
 {
+    // Todo el controlador exige sesión iniciada (Dueña o Empleada).
+    // Cancelar un pedido: solo la Dueña (CU47).
+    // El usuario que crea o entrega un pedido se toma SIEMPRE del token (RNF12).
+    [Authorize]
     [ApiController]
     [Route("api/[controller]")]
     public class PedidosController : ControllerBase
@@ -96,6 +103,13 @@ namespace LIBRERIA_M.Controllers
         {
             if (!ModelState.IsValid)
                 return BadRequest(ModelState);
+
+            // El usuario sale del token; lo que mande la pantalla (hoy un 1 fijo) se ignora.
+            var idUsuario = User.ObtenerIdUsuario();
+            if (idUsuario <= 0)
+                return Unauthorized(new { mensaje = "La sesión no es válida. Iniciá sesión nuevamente." });
+
+            dto.IdUsuario = idUsuario;
 
             var errorEntrega = ValidarEntrega(dto.TipoEntrega, dto.DireccionEntrega, dto.HorarioEntrega);
             if (errorEntrega != null)
@@ -208,6 +222,13 @@ namespace LIBRERIA_M.Controllers
             if (!ModelState.IsValid)
                 return BadRequest(ModelState);
 
+            // La venta y los pagos quedan a nombre de quien entrega (usuario del token).
+            var idUsuario = User.ObtenerIdUsuario();
+            if (idUsuario <= 0)
+                return Unauthorized(new { mensaje = "La sesión no es válida. Iniciá sesión nuevamente." });
+
+            dto.IdUsuario = idUsuario;
+
             try
             {
                 var resultado = await _pedidoRepository.EntregarPedido(id, dto);
@@ -219,6 +240,8 @@ namespace LIBRERIA_M.Controllers
             }
         }
 
+        // SOLO DUEÑA
+        [Authorize(Roles = RolesUsuario.Duena)]
         [HttpPut("{id:int}/cancelar")]
         public async Task<IActionResult> CancelarPedido(int id)
         {

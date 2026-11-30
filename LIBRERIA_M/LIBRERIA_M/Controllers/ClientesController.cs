@@ -1,10 +1,17 @@
-﻿using LIBRERIA_M.Models.Clientes;
+using LIBRERIA_M.Models.Auth;
+using LIBRERIA_M.Models.Clientes;
 using LIBRERIA_M.Repositories.Cliente;
+using LIBRERIA_M.Seguridad;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.SqlClient;
 
 namespace LIBRERIA_M.Controllers
 {
+    // Todo el controlador exige sesión iniciada (Dueña o Empleada).
+    // Desactivar y reactivar clientes: solo la Dueña (CU15).
+    // El usuario que registra cada pago se toma SIEMPRE del token (RNF12).
+    [Authorize]
     [ApiController]
     [Route("api/[controller]")]
     public class ClientesController : ControllerBase
@@ -103,7 +110,8 @@ namespace LIBRERIA_M.Controllers
             }
         }
 
-        /// Desactiva (borrado lógico) a un cliente.
+        /// Desactiva (borrado lógico) a un cliente. SOLO DUEÑA.
+        [Authorize(Roles = RolesUsuario.Duena)]
         [HttpDelete("{id:int}")]
         public async Task<IActionResult> Desactivar(int id)
         {
@@ -118,7 +126,8 @@ namespace LIBRERIA_M.Controllers
             }
         }
 
-        /// Reactiva a un cliente previamente desactivado.
+        /// Reactiva a un cliente previamente desactivado. SOLO DUEÑA.
+        [Authorize(Roles = RolesUsuario.Duena)]
         [HttpPatch("{id:int}/reactivar")]
         public async Task<IActionResult> Reactivar(int id)
         {
@@ -173,6 +182,15 @@ namespace LIBRERIA_M.Controllers
             {
                 return BadRequest(new { mensaje = "El ID del cliente no coincide con el cuerpo del pago." });
             }
+
+            // El usuario sale del token; lo que mande la pantalla se ignora.
+            var idUsuario = User.ObtenerIdUsuario();
+            if (idUsuario <= 0)
+            {
+                return Unauthorized(new { mensaje = "La sesión no es válida. Iniciá sesión nuevamente." });
+            }
+
+            pagoDto.IdUsuario = idUsuario;
 
             try
             {

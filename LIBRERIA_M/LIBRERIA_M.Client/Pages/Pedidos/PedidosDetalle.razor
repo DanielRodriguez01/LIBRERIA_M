@@ -52,9 +52,12 @@
             <div class="grupo-botones-flujo">
                 @if (pedido.Estado?.ToUpper() != "CANCELADO" && pedido.Estado?.ToUpper() != "ENTREGADO")
                 {
-                    <button class="btn-accion btn-cancelar-pedido" @onclick="AbrirModalCancelar">
-                        <i class="fa-solid fa-square-xmark"></i> CANCELAR PEDIDO
-                    </button>
+                    @* Cancelar pedidos: solo la Dueña (CU47) *@
+                    <AuthorizeView Roles="@RolesUsuario.Duena">
+                        <button class="btn-accion btn-cancelar-pedido" @onclick="AbrirModalCancelar">
+                            <i class="fa-solid fa-square-xmark"></i> CANCELAR PEDIDO
+                        </button>
+                    </AuthorizeView>
                 }
 
                 @if (pedido.Estado?.ToUpper() == "PENDIENTE")

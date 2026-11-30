@@ -1,9 +1,14 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using LIBRERIA_M.Models.Ventas;
 using LIBRERIA_M.Repositories.Ventas;
+using LIBRERIA_M.Seguridad;
 
 namespace LIBRERIA_M.Controllers
 {
+    // Ventas: acceso completo para Dueña y Empleada (CU33 a CU39). Solo se exige sesión iniciada.
+    // El usuario que registra cada venta o pago se toma SIEMPRE del token (RNF12).
+    [Authorize]
     [ApiController]
     [Route("api/[controller]")]
     public class VentasController : ControllerBase
@@ -85,6 +90,13 @@ namespace LIBRERIA_M.Controllers
             if (ventaDto == null || ventaDto.Detalles == null || !ventaDto.Detalles.Any())
                 return BadRequest(new { mensaje = "La venta debe contener al menos un detalle de producto." });
 
+            // El usuario sale del token; lo que mande la pantalla se ignora.
+            var idUsuario = User.ObtenerIdUsuario();
+            if (idUsuario <= 0)
+                return Unauthorized(new { mensaje = "La sesión no es válida. Iniciá sesión nuevamente." });
+
+            ventaDto.IdUsuario = idUsuario;
+
             try
             {
                 // 1. Insertar Cabecera
@@ -117,6 +129,13 @@ namespace LIBRERIA_M.Controllers
         {
             if (pagoDto == null || pagoDto.Monto <= 0)
                 return BadRequest(new { mensaje = "El monto del pago debe ser mayor a cero." });
+
+            // El usuario sale del token; lo que mande la pantalla se ignora.
+            var idUsuario = User.ObtenerIdUsuario();
+            if (idUsuario <= 0)
+                return Unauthorized(new { mensaje = "La sesión no es válida. Iniciá sesión nuevamente." });
+
+            pagoDto.IdUsuario = idUsuario;
 
             try
             {

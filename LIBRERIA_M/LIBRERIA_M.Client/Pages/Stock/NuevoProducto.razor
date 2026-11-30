@@ -2,6 +2,10 @@
 @page "/stock/editar/{IdProducto:int}"
 @rendermode @(new InteractiveWebAssemblyRenderMode(prerender: false))
 
+@* Alta y modificación de productos: solo la Dueña (CU24 y CU26) *@
+@using Microsoft.AspNetCore.Authorization
+@attribute [Authorize(Roles = RolesUsuario.Duena)]
+
 @using LIBRERIA_M.Client.Models
 @using LIBRERIA_M.Client.Services
 @using Microsoft.AspNetCore.Components.Forms

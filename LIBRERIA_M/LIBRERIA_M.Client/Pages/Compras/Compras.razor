@@ -1,5 +1,9 @@
-﻿@page "/compras"
+@page "/compras"
 @rendermode @(new InteractiveWebAssemblyRenderMode(prerender: false))
+
+@* Compras: acceso SOLO para la Dueña (CU28 a CU32) *@
+@using Microsoft.AspNetCore.Authorization
+@attribute [Authorize(Roles = RolesUsuario.Duena)]
 
 @using Microsoft.AspNetCore.Components.Forms
 @using LIBRERIA_M.Client.Models

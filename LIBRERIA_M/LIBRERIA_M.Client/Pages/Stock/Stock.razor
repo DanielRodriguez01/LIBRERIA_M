@@ -33,10 +33,13 @@
                        @bind:after="ReiniciarPaginaBusqueda"
                        @bind:event="oninput" />
 
-                <button class="btn-principal"
-                        @onclick="NuevoProducto">
-                    + Nuevo Producto
-                </button>
+                @* Registrar productos: solo la Dueña (CU24) *@
+                <AuthorizeView Roles="@RolesUsuario.Duena">
+                    <button class="btn-principal"
+                            @onclick="NuevoProducto">
+                        + Nuevo Producto
+                    </button>
+                </AuthorizeView>
 
             </div>
 
@@ -91,7 +94,10 @@
 
                         <th class="col-precio">Precio Venta</th>
 
-                        <th class="col-acciones">Acciones</th>
+                        @* La Empleada solo consulta: no ve la columna de acciones *@
+                        <AuthorizeView Roles="@RolesUsuario.Duena">
+                            <th class="col-acciones">Acciones</th>
+                        </AuthorizeView>
 
                     </tr>
 
@@ -164,17 +170,20 @@
 
                                 </td>
 
-                                <td class="col-acciones">
+                                @* Modificar productos: solo la Dueña (CU26) *@
+                                <AuthorizeView Roles="@RolesUsuario.Duena">
+                                    <td class="col-acciones">
 
-                                    <button class="btn-editar"
-                                            title="Editar producto"
-                                            @onclick="() => EditarProducto(producto.IdProducto)">
+                                        <button class="btn-editar"
+                                                title="Editar producto"
+                                                @onclick="() => EditarProducto(producto.IdProducto)">
 
-                                        <i class="fa-solid fa-pen-to-square"></i>
+                                            <i class="fa-solid fa-pen-to-square"></i>
 
-                                    </button>
+                                        </button>
 
-                                </td>
+                                    </td>
+                                </AuthorizeView>
 
                             </tr>
                         }

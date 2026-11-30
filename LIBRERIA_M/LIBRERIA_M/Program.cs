@@ -2,6 +2,7 @@ using LIBRERIA_M.Client.Pages;
 using LIBRERIA_M.Client.Services;
 using LIBRERIA_M.Components;
 using LIBRERIA_M.Data;
+using LIBRERIA_M.Models.Auth;
 using LIBRERIA_M.Repositories.Cliente;
 using LIBRERIA_M.Repositories.Compra;
 using LIBRERIA_M.Repositories.Estadisticas;
@@ -9,8 +10,11 @@ using LIBRERIA_M.Repositories.Panel_de_Control;
 using LIBRERIA_M.Repositories.Pedido;
 using LIBRERIA_M.Repositories.Producto;
 using LIBRERIA_M.Repositories.Proveedor;
+using LIBRERIA_M.Repositories.Usuarios;
 using LIBRERIA_M.Repositories.Ventas;
+using LIBRERIA_M.Seguridad;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.IdentityModel.Tokens;
 using System.Net.Http;
 using System.Security.Claims;
@@ -34,9 +38,10 @@ builder.Services.AddScoped<IVentaRepository, VentaRepository>();
 builder.Services.AddScoped<IPedidoRepository, PedidoRepository>();
 builder.Services.AddScoped<IPanelControlRepository, PanelControlRepository>();
 builder.Services.AddScoped<IEstadisticasRepository, EstadisticasRepository>();
+builder.Services.AddScoped<IUsuarioRepository, UsuarioRepository>();
 
 // ============================================================
-// LOGIN - Paso 2: autenticación (JWT) y autorización
+// LOGIN: autenticación (JWT) y autorización
 // ============================================================
 
 // Los valores se leen de appsettings (sección "Jwt"). Cada entorno tiene su propia clave.
@@ -84,10 +89,9 @@ builder.Services
 
 builder.Services.AddAuthorization();
 
-// Se registran en el Paso 3, cuando existan estas clases (si se descomentan antes, no compila):
-// builder.Services.AddScoped<IUsuarioRepository, UsuarioRepository>();
-// builder.Services.AddScoped<JwtService>();
-// builder.Services.AddScoped<IPasswordHasher<Usuario>, PasswordHasher<Usuario>>();
+// Servicio que crea los tokens y utilidad de Identity para cifrar y verificar contraseñas.
+builder.Services.AddScoped<JwtService>();
+builder.Services.AddScoped<IPasswordHasher<Usuario>, PasswordHasher<Usuario>>();
 
 // ============================================================
 

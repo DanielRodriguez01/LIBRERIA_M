@@ -1,0 +1,155 @@
+@page "/login"
+@layout AuthLayout
+@using LIBRERIA_M.Client.Services
+@inject AuthService Auth
+@inject NavigationManager Navigation
+
+<PageTitle>Iniciar sesión - Librería M</PageTitle>
+
+<div class="auth-tarjeta">
+
+    <h1 class="auth-marca">Libreria M</h1>
+    <h2 class="auth-titulo">Iniciar sesión</h2>
+
+    @if (Registro == "ok")
+    {
+        <div class="auth-exito" role="status">
+            Cuenta creada correctamente. Ingresá con tu correo y tu contraseña.
+        </div>
+    }
+
+    @if (!string.IsNullOrEmpty(_error))
+    {
+        <div class="auth-error" role="alert">@_error</div>
+    }
+
+    <EditForm Model="_modelo" OnSubmit="IngresarAsync">
+
+        <div class="auth-grupo">
+            <label class="auth-etiqueta" for="login-usuario">Usuario:</label>
+            <input id="login-usuario"
+                   type="text"
+                   class="auth-campo"
+                   @bind="_modelo.Email"
+                   @bind:event="oninput"
+                   placeholder="correo@ejemplo.com"
+                   autocomplete="username" />
+        </div>
+
+        <div class="auth-grupo">
+            <label class="auth-etiqueta" for="login-password">Contraseña:</label>
+            <div class="auth-campo-password">
+                <input id="login-password"
+                       type="@(_verPassword ? "text" : "password")"
+                       class="auth-campo"
+                       @bind="_modelo.Password"
+                       @bind:event="oninput"
+                       autocomplete="current-password" />
+                <button type="button"
+                        class="auth-ojo"
+                        @onclick="() => _verPassword = !_verPassword"
+                        aria-label="Mostrar u ocultar la contraseña"
+                        tabindex="-1">
+                    <i class="fa-solid @(_verPassword ? "fa-eye-slash" : "fa-eye")"></i>
+                </button>
+            </div>
+        </div>
+
+        <button type="submit" class="auth-boton" disabled="@_enviando">
+            @(_enviando ? "Ingresando…" : "Ingresar")
+        </button>
+
+    </EditForm>
+
+    <p class="auth-pie">
+        ¿No tenés cuenta? <a href="registro">Registrarse</a>
+    </p>
+
+</div>
+
+@code {
+    [CascadingParameter]
+    private Task<AuthenticationState>? EstadoAutenticacion { get; set; }
+
+    // Pantalla a la que quería entrar la persona antes de que la mandaran al login.
+    [Parameter]
+    [SupplyParameterFromQuery(Name = "returnUrl")]
+    public string? ReturnUrl { get; set; }
+
+    // Viene en "ok" cuando se vuelve desde el registro.
+    [Parameter]
+    [SupplyParameterFromQuery(Name = "registro")]
+    public string? Registro { get; set; }
+
+    private readonly LoginDto _modelo = new LoginDto();
+    private string? _error;
+    private bool _enviando;
+    private bool _verPassword;
+
+    protected override async Task OnInitializedAsync()
+    {
+        // Si ya hay una sesión iniciada, no tiene sentido mostrar el login.
+        if (EstadoAutenticacion != null)
+        {
+            var estado = await EstadoAutenticacion;
+
+            if (estado.User.Identity?.IsAuthenticated == true)
+            {
+                Navigation.NavigateTo(DestinoSeguro(), replace: true);
+            }
+        }
+    }
+
+    private async Task IngresarAsync()
+    {
+        if (_enviando)
+        {
+            return;
+        }
+
+        _error = null;
+
+        if (string.IsNullOrWhiteSpace(_modelo.Email) || string.IsNullOrWhiteSpace(_modelo.Password))
+        {
+            _error = "Ingresá tu correo y tu contraseña.";
+            return;
+        }
+
+        _enviando = true;
+
+        var (exito, mensaje) = await Auth.LoginAsync(new LoginDto
+        {
+            Email = _modelo.Email.Trim(),
+            Password = _modelo.Password
+        });
+
+        _enviando = false;
+
+        if (!exito)
+        {
+            _error = mensaje;
+            _modelo.Password = string.Empty;
+            return;
+        }
+
+        Navigation.NavigateTo(DestinoSeguro(), replace: true);
+    }
+
+    // Solo se acepta volver a una pantalla DE ESTE sistema (nunca a otro sitio web).
+    private string DestinoSeguro()
+    {
+        var destino = ReturnUrl?.Trim();
+
+        if (string.IsNullOrEmpty(destino)
+            || destino.Contains("://")
+            || destino.StartsWith("//")
+            || destino.StartsWith("\\")
+            || destino.StartsWith("login", StringComparison.OrdinalIgnoreCase)
+            || destino.StartsWith("registro", StringComparison.OrdinalIgnoreCase))
+        {
+            return "panel-control";
+        }
+
+        return destino;
+    }
+}

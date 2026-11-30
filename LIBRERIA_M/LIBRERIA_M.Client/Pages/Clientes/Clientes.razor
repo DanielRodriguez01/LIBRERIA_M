@@ -122,11 +122,14 @@
                                             <i class="fa-solid fa-pen-to-square"></i>
                                         </button>
 
-                                        <button class="btn-accion btn-eliminar"
-                                                title="Eliminar Cliente"
-                                                @onclick="() => ConfirmarDesactivacion(c)">
-                                            <i class="fa-regular fa-trash-can"></i>
-                                        </button>
+                                        @* Desactivar clientes: solo la Dueña (CU15) *@
+                                        <AuthorizeView Roles="@RolesUsuario.Duena">
+                                            <button class="btn-accion btn-eliminar"
+                                                    title="Eliminar Cliente"
+                                                    @onclick="() => ConfirmarDesactivacion(c)">
+                                                <i class="fa-regular fa-trash-can"></i>
+                                            </button>
+                                        </AuthorizeView>
                                     </div>
                                 </td>
                             </tr>

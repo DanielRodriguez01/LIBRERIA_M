@@ -1,8 +1,12 @@
-﻿using LIBRERIA_M.Repositories.Estadisticas;
+using LIBRERIA_M.Models.Auth;
+using LIBRERIA_M.Repositories.Estadisticas;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace LIBRERIA_M.Controllers
 {
+    // Estadísticas: acceso SOLO para la Dueña (CU48 y CU49). La Empleada recibe 403.
+    [Authorize(Roles = RolesUsuario.Duena)]
     [ApiController]
     [Route("api/[controller]")]
     public class EstadisticasController : ControllerBase

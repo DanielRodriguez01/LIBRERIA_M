@@ -1,5 +1,9 @@
-﻿@page "/estadisticas"
+@page "/estadisticas"
 @rendermode @(new InteractiveWebAssemblyRenderMode(prerender: false))
+
+@* Estadísticas: acceso SOLO para la Dueña (CU48 y CU49) *@
+@using Microsoft.AspNetCore.Authorization
+@attribute [Authorize(Roles = RolesUsuario.Duena)]
 
 @using LIBRERIA_M.Client.Models.Estadisticas
 @using LIBRERIA_M.Client.Services

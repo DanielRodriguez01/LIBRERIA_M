@@ -209,13 +209,15 @@ namespace LIBRERIA_M.Repositories.Pedido
 
             // sp_EntregarPedido devuelve mas de un conjunto de resultados
             // (sp_InsertarVenta devuelve el suyo). El que interesa es el ultimo.
+            // IdUsuario = la persona que entrega (viene del token, lo completa el controlador).
             using var grids = await connection.QueryMultipleAsync(
                 "sp_EntregarPedido",
                 new
                 {
                     IdPedido = idPedido,
                     dto.MontoEfectivo,
-                    dto.MontoTransferencia
+                    dto.MontoTransferencia,
+                    dto.IdUsuario
                 },
                 commandType: CommandType.StoredProcedure);
 

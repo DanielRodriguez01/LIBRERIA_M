@@ -1,0 +1,487 @@
+﻿@page "/usuarios"
+@rendermode @(new InteractiveWebAssemblyRenderMode(prerender: false))
+
+@using Microsoft.AspNetCore.Authorization
+@using LIBRERIA_M.Client.Services
+
+@* Administración de usuarios: solo la Dueña (CU04 a CU06) *@
+@attribute [Authorize(Roles = RolesUsuario.Duena)]
+
+@inject UsuarioService UsuarioService
+@inject AuthService Auth
+@inject NavigationManager Navigation
+
+<PageTitle>Usuarios</PageTitle>
+
+<div class="page-container">
+
+    <!-- TÍTULO DE LA VISTA -->
+    <h1 class="titulo-modulo">USUARIOS (LISTADO)</h1>
+
+    <!-- MENSAJES GLOBALES -->
+    @if (!string.IsNullOrEmpty(mensajeError))
+    {
+        <div class="alert alert-danger alert-dismissible fade show mb-4 shadow-sm" role="alert">
+            <i class="fa-solid fa-triangle-exclamation me-2"></i>
+            <strong>Atención:</strong> @mensajeError
+            <button type="button" class="btn-close" @onclick="() => mensajeError = null"></button>
+        </div>
+    }
+
+    @if (!string.IsNullOrEmpty(mensajeExito))
+    {
+        <div class="alert alert-success alert-dismissible fade show mb-4 shadow-sm" role="alert">
+            <i class="fa-solid fa-circle-check me-2"></i>
+            @mensajeExito
+            <button type="button" class="btn-close" @onclick="() => mensajeExito = null"></button>
+        </div>
+    }
+
+    <!-- CARD CONTENEDORA PRINCIPAL -->
+    <div class="card-principal">
+
+        <!-- TOOLBAR: BUSCADOR -->
+        <div class="toolbar-acciones">
+            <div class="contenedor-busqueda">
+                <i class="fa-solid fa-magnifying-glass icono-busqueda"></i>
+                <input type="text"
+                       class="input-busqueda"
+                       placeholder="Buscar por nombre, apellido o correo..."
+                       @bind="textoBusqueda"
+                       @bind:after="ReiniciarPaginaBusqueda"
+                       @bind:event="oninput" />
+            </div>
+        </div>
+
+        <p class="nota-registro">
+            <i class="fa-solid fa-circle-info me-1"></i>
+            Las cuentas nuevas se crean desde la pantalla de Registro, con el código de autorización.
+        </p>
+
+        <!-- FILTROS POR ESTADO -->
+        <div class="filtros">
+            <span class="titulo-filtro">Filtrar por estado:</span>
+            <div class="grupo-filtros">
+                <button class="@ObtenerClaseFiltro("Todos")"
+                        @onclick='() => CambiarFiltro("Todos")'>
+                    Todos
+                </button>
+                <button class="@ObtenerClaseFiltro("Activos")"
+                        @onclick='() => CambiarFiltro("Activos")'>
+                    Activos
+                </button>
+                <button class="@ObtenerClaseFiltro("Inactivos")"
+                        @onclick='() => CambiarFiltro("Inactivos")'>
+                    Inactivos
+                </button>
+            </div>
+        </div>
+
+        <!-- TABLA -->
+        @if (cargando)
+        {
+            <div class="sin-registros">
+                <div class="spinner-border text-primary me-2" role="status"></div>
+                Cargando listado de usuarios...
+            </div>
+        }
+        else if (!UsuariosPaginados.Any())
+        {
+            <div class="sin-registros">
+                <i class="fa-solid fa-folder-open fa-2x mb-2 d-block text-muted"></i>
+                No se encontraron usuarios.
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="tabla-modulo">
+                    <thead>
+                        <tr>
+                            <th>Nombre</th>
+                            <th>Correo</th>
+                            <th class="text-center">Tipo de cuenta</th>
+                            <th class="text-center">Estado</th>
+                            <th class="text-center">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var u in UsuariosPaginados)
+                        {
+                            <tr>
+                                <td class="col-nombre">
+                                    @u.Apellido @u.Nombre
+                                    @if (u.IdUsuario == idUsuarioSesion)
+                                    {
+                                        <span class="etiqueta-propia">Tu cuenta</span>
+                                    }
+                                </td>
+                                <td>@u.Email</td>
+                                <td class="text-center">
+                                    <span class="@ObtenerClaseRol(u)">@TextoRol(u)</span>
+                                </td>
+                                <td class="text-center">
+                                    @if (u.Estado)
+                                    {
+                                        <span class="badge-estado estado-activo">Activo</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge-estado estado-inactivo">Inactivo</span>
+                                    }
+                                </td>
+                                <td class="text-center">
+                                    <div class="acciones-container">
+                                        <button class="btn-accion"
+                                                title="Editar usuario"
+                                                @onclick='() => Navigation.NavigateTo($"/usuarios/editar/{u.IdUsuario}")'>
+                                            <i class="fa-solid fa-pen-to-square"></i>
+                                        </button>
+
+                                        @* Nadie puede desactivar su propia cuenta: no se muestra el botón en su fila *@
+                                        @if (u.IdUsuario != idUsuarioSesion)
+                                        {
+                                            @if (u.Estado)
+                                            {
+                                                <button class="btn-accion btn-eliminar"
+                                                        title="Desactivar usuario"
+                                                        @onclick="() => AbrirModal(u, true)">
+                                                    <i class="fa-solid fa-user-slash"></i>
+                                                </button>
+                                            }
+                                            else
+                                            {
+                                                <button class="btn-accion btn-reactivar"
+                                                        title="Reactivar usuario"
+                                                        @onclick="() => AbrirModal(u, false)">
+                                                    <i class="fa-solid fa-user-check"></i>
+                                                </button>
+                                            }
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+
+        <!-- PAGINACIÓN -->
+        <div class="pie-tabla">
+            <span class="info-registros">
+                Mostrando @UsuariosPaginados.Count() de @UsuariosFiltradosBase.Count() usuarios
+            </span>
+
+            @if (TotalPaginas > 1)
+            {
+                <div class="paginacion">
+                    <button class="btn-pagina flecha"
+                            @onclick="() => CambiarPagina(paginaActual - 1)"
+                            disabled="@(paginaActual == 1)">
+                        &lt;
+                    </button>
+
+                    @foreach (var pagina in PaginasVisibles)
+                    {
+                        <button class="@ObtenerClasePagina(pagina)"
+                                @onclick="() => CambiarPagina(pagina)">
+                            @pagina
+                        </button>
+                    }
+
+                    <button class="btn-pagina flecha"
+                            @onclick="() => CambiarPagina(paginaActual + 1)"
+                            disabled="@(paginaActual == TotalPaginas)">
+                        &gt;
+                    </button>
+                </div>
+            }
+        </div>
+
+    </div>
+
+</div>
+
+<!-- MODAL DE CONFIRMACIÓN (desactivar / reactivar) -->
+@if (usuarioAConfirmar != null)
+{
+    <div class="modal-fondo" @onclick="CerrarModal">
+        <div class="modal-caja" @onclick:stopPropagation="true">
+            <h3 class="modal-titulo">
+                @(esDesactivar ? "Desactivar usuario" : "Reactivar usuario")
+            </h3>
+
+            @if (esDesactivar)
+            {
+                <p class="modal-texto">
+                    ¿Querés desactivar a <strong>@usuarioAConfirmar.Nombre @usuarioAConfirmar.Apellido</strong>?
+                    No va a poder iniciar sesión y se cerrarán sus sesiones abiertas.
+                </p>
+            }
+            else
+            {
+                <p class="modal-texto">
+                    ¿Querés reactivar a <strong>@usuarioAConfirmar.Nombre @usuarioAConfirmar.Apellido</strong>?
+                    Va a poder iniciar sesión nuevamente con su contraseña actual.
+                </p>
+            }
+
+            <div class="modal-botones">
+                <button class="btn-cancelar" @onclick="CerrarModal" disabled="@procesando">
+                    Cancelar
+                </button>
+                <button class="@(esDesactivar ? "btn-peligro" : "btn-principal")"
+                        @onclick="ConfirmarAccion"
+                        disabled="@procesando">
+                    @(procesando ? "Procesando..." : (esDesactivar ? "Desactivar" : "Reactivar"))
+                </button>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    private List<UsuarioAdminDto> listaUsuarios = new();
+
+    private string filtroActivo = "Todos";
+    private string textoBusqueda = string.Empty;
+    private string? mensajeError = null;
+    private string? mensajeExito = null;
+
+    private bool cargando = true;
+    private bool procesando = false;
+    private int idUsuarioSesion = 0;
+
+    private int paginaActual = 1;
+    private const int registrosPorPagina = 5;
+
+    // Modal de confirmación
+    private UsuarioAdminDto? usuarioAConfirmar = null;
+    private bool esDesactivar = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        idUsuarioSesion = Auth.UsuarioActual?.IdUsuario ?? 0;
+        await CargarUsuarios();
+    }
+
+    private async Task CargarUsuarios()
+    {
+        cargando = true;
+        mensajeError = null;
+
+        try
+        {
+            listaUsuarios = await UsuarioService.ObtenerUsuariosAsync();
+            AjustarPaginaActual();
+        }
+        catch (Exception ex)
+        {
+            mensajeError = $"Error al obtener datos: {ex.Message}";
+        }
+        finally
+        {
+            cargando = false;
+        }
+    }
+
+    // ==========================================
+    // FILTROS, BÚSQUEDA Y PAGINACIÓN
+    // ==========================================
+
+    private IEnumerable<UsuarioAdminDto> UsuariosFiltradosBase
+    {
+        get
+        {
+            IEnumerable<UsuarioAdminDto> consulta = listaUsuarios;
+
+            if (filtroActivo == "Activos")
+            {
+                consulta = consulta.Where(u => u.Estado);
+            }
+            else if (filtroActivo == "Inactivos")
+            {
+                consulta = consulta.Where(u => !u.Estado);
+            }
+
+            if (!string.IsNullOrWhiteSpace(textoBusqueda))
+            {
+                var txt = textoBusqueda.Trim().ToLower();
+
+                consulta = consulta.Where(u =>
+                    u.Nombre.ToLower().Contains(txt) ||
+                    u.Apellido.ToLower().Contains(txt) ||
+                    u.Email.ToLower().Contains(txt));
+            }
+
+            return consulta;
+        }
+    }
+
+    private IEnumerable<UsuarioAdminDto> UsuariosPaginados =>
+        UsuariosFiltradosBase
+            .Skip((paginaActual - 1) * registrosPorPagina)
+            .Take(registrosPorPagina);
+
+    private int TotalPaginas =>
+        (int)Math.Ceiling(UsuariosFiltradosBase.Count() / (double)registrosPorPagina);
+
+    private void CambiarPagina(int pagina)
+    {
+        if (pagina < 1 || pagina > TotalPaginas)
+            return;
+
+        paginaActual = pagina;
+    }
+
+    private void CambiarFiltro(string nuevoFiltro)
+    {
+        if (filtroActivo != nuevoFiltro)
+        {
+            filtroActivo = nuevoFiltro;
+            paginaActual = 1;
+        }
+    }
+
+    private string ObtenerClaseFiltro(string filtro)
+    {
+        if (filtroActivo != filtro) return "btn-filtro";
+
+        return filtro switch
+        {
+            "Todos" => "btn-filtro activo-todos",
+            "Activos" => "btn-filtro activo-activos",
+            "Inactivos" => "btn-filtro activo-inactivos",
+            _ => "btn-filtro"
+        };
+    }
+
+    private void ReiniciarPaginaBusqueda()
+    {
+        paginaActual = 1;
+        StateHasChanged();
+    }
+
+    private void AjustarPaginaActual()
+    {
+        if (TotalPaginas == 0)
+        {
+            paginaActual = 1;
+            return;
+        }
+
+        if (paginaActual > TotalPaginas)
+        {
+            paginaActual = TotalPaginas;
+        }
+    }
+
+    private IEnumerable<int> PaginasVisibles
+    {
+        get
+        {
+            if (TotalPaginas <= 5)
+            {
+                return Enumerable.Range(1, TotalPaginas);
+            }
+
+            var inicio = Math.Max(2, paginaActual - 1);
+            var fin = Math.Min(TotalPaginas - 1, paginaActual + 1);
+
+            if (paginaActual <= 2)
+            {
+                inicio = 2;
+                fin = 4;
+            }
+
+            if (paginaActual >= TotalPaginas - 1)
+            {
+                inicio = TotalPaginas - 3;
+                fin = TotalPaginas - 1;
+            }
+
+            return Enumerable.Range(inicio, fin - inicio + 1);
+        }
+    }
+
+    private string ObtenerClasePagina(int pagina)
+    {
+        return paginaActual == pagina
+            ? "btn-pagina activa"
+            : "btn-pagina";
+    }
+
+    // ==========================================
+    // ROL
+    // ==========================================
+
+    private static string TextoRol(UsuarioAdminDto usuario)
+    {
+        return usuario.Rol == RolesUsuario.Duena ? "Dueña" : "Empleada";
+    }
+
+    private static string ObtenerClaseRol(UsuarioAdminDto usuario)
+    {
+        return usuario.Rol == RolesUsuario.Duena
+            ? "badge-estado rol-duena"
+            : "badge-estado rol-empleada";
+    }
+
+    // ==========================================
+    // DESACTIVAR / REACTIVAR (con modal propio)
+    // ==========================================
+
+    private void AbrirModal(UsuarioAdminDto usuario, bool desactivar)
+    {
+        mensajeError = null;
+        mensajeExito = null;
+        usuarioAConfirmar = usuario;
+        esDesactivar = desactivar;
+    }
+
+    private void CerrarModal()
+    {
+        if (procesando) return;
+
+        usuarioAConfirmar = null;
+    }
+
+    private async Task ConfirmarAccion()
+    {
+        if (usuarioAConfirmar == null) return;
+
+        var usuario = usuarioAConfirmar;
+        var nombreCompleto = $"{usuario.Nombre} {usuario.Apellido}";
+        var desactivar = esDesactivar;
+
+        procesando = true;
+        mensajeError = null;
+        mensajeExito = null;
+
+        try
+        {
+            if (desactivar)
+            {
+                await UsuarioService.DesactivarUsuarioAsync(usuario.IdUsuario);
+                mensajeExito = $"{nombreCompleto} fue desactivado/a correctamente.";
+            }
+            else
+            {
+                await UsuarioService.ReactivarUsuarioAsync(usuario.IdUsuario);
+                mensajeExito = $"{nombreCompleto} fue reactivado/a correctamente.";
+            }
+
+            procesando = false;
+            usuarioAConfirmar = null;
+            await CargarUsuarios();
+        }
+        catch (Exception ex)
+        {
+            mensajeError = ex.Message;
+            mensajeExito = null;
+            procesando = false;
+            usuarioAConfirmar = null;
+        }
+    }
+}

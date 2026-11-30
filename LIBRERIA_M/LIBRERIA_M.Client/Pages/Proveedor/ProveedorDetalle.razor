@@ -1,7 +1,11 @@
-﻿@page "/proveedores/nuevo"
+@page "/proveedores/nuevo"
 @page "/proveedores/detalle/{IdProveedor:int}"
 @page "/proveedores/editar/{IdProveedor:int}"
 @rendermode @(new InteractiveWebAssemblyRenderMode(prerender: false))
+
+@* Alta, edición y cuenta corriente de proveedores: solo la Dueña (CU18 a CU22) *@
+@using Microsoft.AspNetCore.Authorization
+@attribute [Authorize(Roles = RolesUsuario.Duena)]
 
 @using Microsoft.AspNetCore.Components.Forms
 @using LIBRERIA_M.Client.Models.Proveedor
