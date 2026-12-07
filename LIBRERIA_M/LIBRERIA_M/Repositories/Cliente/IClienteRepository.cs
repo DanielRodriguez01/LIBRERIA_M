@@ -8,6 +8,7 @@ namespace LIBRERIA_M.Repositories.Cliente
         Task<IEnumerable<ClienteDto>> ListarClientesAsync();
         Task<IEnumerable<ClienteDto>> ListarClientesAlDiaAsync();
         Task<IEnumerable<ClienteDto>> ListarClientesConDeudaAsync();
+        Task<IEnumerable<ClienteDto>> ListarClientesDesactivadosAsync();
         Task<IEnumerable<ClienteDto>> BuscarClientesAsync(string? textoBusqueda);
         Task<ClienteDto?> ObtenerPorIdAsync(int idCliente);
 
@@ -21,6 +22,11 @@ namespace LIBRERIA_M.Repositories.Cliente
         Task<ClienteResumenDto?> ObtenerResumenClienteAsync(int idCliente);
         Task<IEnumerable<ClienteHistorialCompraDto>> ObtenerHistorialComprasAsync(int idCliente);
         Task<IEnumerable<ClienteHistorialPagoDto>> ObtenerHistorialPagosAsync(int idCliente);
+        Task<IEnumerable<ClienteHistorialPedidoDto>> ObtenerHistorialPedidosAsync(int idCliente);
         Task<(bool Exito, string Mensaje)> RegistrarPagoAsync(RegistrarPagoClienteDto pagoDto);
+
+        // 4. Notas
+        Task<ClienteNotasDto?> ObtenerNotasAsync(int idCliente);
+        Task ActualizarNotasAsync(int idCliente, string? notas);
     }
 }

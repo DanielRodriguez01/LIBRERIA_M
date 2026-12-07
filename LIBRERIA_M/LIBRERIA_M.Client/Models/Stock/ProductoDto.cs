@@ -15,6 +15,7 @@ namespace LIBRERIA_M.Client.Models.Stock
         [StringLength(300, ErrorMessage = "La descripción no puede superar los 300 caracteres.")]
         public string? Descripcion { get; set; }
 
+        // COSTO: lo que le costó a la Dueña cada unidad del producto
         [Required(ErrorMessage = "El precio es obligatorio.")]
         [Range(0, 999999999, ErrorMessage = "Ingrese un precio válido.")]
         public decimal PrecioUnitario { get; set; }
@@ -39,7 +40,15 @@ namespace LIBRERIA_M.Client.Models.Stock
         // Propiedad calculada unificada: Stock bajo es cuando está por debajo o igual al mínimo
         public bool StockBajo => StockActual <= StockMinimo;
 
-        // Precio de venta sugerido guardado desde la compra
+        // PRECIO DE VENTA definido por la Dueña (por defecto el doble del costo, pero lo puede cambiar)
         public decimal? PrecioSugerido { get; set; }
+
+        // PRECIO AL QUE SE VENDE el producto (Ventas y Pedidos):
+        // es el Precio Sugerido; si no tiene (vacío o 0), se usa el Precio Unitario.
+        // Misma regla que aplican los procedimientos de la base de datos.
+        public decimal PrecioVenta =>
+            PrecioSugerido.HasValue && PrecioSugerido.Value > 0
+                ? PrecioSugerido.Value
+                : PrecioUnitario;
     }
 }

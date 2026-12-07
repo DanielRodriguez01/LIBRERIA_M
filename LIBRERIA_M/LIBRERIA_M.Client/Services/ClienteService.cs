@@ -1,4 +1,5 @@
-﻿using System.Net.Http.Json;
+﻿using System.Net;
+using System.Net.Http.Json;
 using System.Text.Json;
 using LIBRERIA_M.Client.Models.Clientes;
 
@@ -32,6 +33,13 @@ namespace LIBRERIA_M.Client.Services
         public async Task<List<ClienteDto>> ObtenerClientesConDeudaAsync()
         {
             var clientes = await _http.GetFromJsonAsync<List<ClienteDto>>("api/clientes/con-deuda");
+            return clientes ?? new List<ClienteDto>();
+        }
+
+        // Solo la Dueña (la API responde 403 a la Empleada)
+        public async Task<List<ClienteDto>> ObtenerClientesDesactivadosAsync()
+        {
+            var clientes = await _http.GetFromJsonAsync<List<ClienteDto>>("api/clientes/desactivados");
             return clientes ?? new List<ClienteDto>();
         }
 
@@ -95,9 +103,40 @@ namespace LIBRERIA_M.Client.Services
             return pagos ?? new List<ClienteHistorialPagoDto>();
         }
 
+        // Todos los pedidos del cliente (cualquier estado), del más reciente al más viejo
+        public async Task<List<ClienteHistorialPedidoDto>> ObtenerHistorialPedidosAsync(int idCliente)
+        {
+            var pedidos = await _http.GetFromJsonAsync<List<ClienteHistorialPedidoDto>>($"api/clientes/{idCliente}/pedidos");
+            return pedidos ?? new List<ClienteHistorialPedidoDto>();
+        }
+
         public async Task RegistrarPagoClienteAsync(RegistrarPagoClienteDto pago)
         {
             var response = await _http.PostAsJsonAsync($"api/clientes/{pago.IdCliente}/pagos", pago);
+            await ProcesarRespuestaError(response);
+        }
+
+        // ==========================================
+        // 4. NOTAS DEL CLIENTE
+        // ==========================================
+
+        // Ambos roles pueden leer las notas
+        public async Task<ClienteNotasDto?> ObtenerNotasAsync(int idCliente)
+        {
+            return await _http.GetFromJsonAsync<ClienteNotasDto>($"api/clientes/{idCliente}/notas");
+        }
+
+        // Solo la Dueña puede guardar las notas (la API responde 403 a la Empleada)
+        public async Task ActualizarNotasAsync(int idCliente, string? notas)
+        {
+            var dto = new ClienteNotasDto { IdCliente = idCliente, Notas = notas };
+            var response = await _http.PutAsJsonAsync($"api/clientes/{idCliente}/notas", dto);
+
+            if (response.StatusCode == HttpStatusCode.Forbidden)
+            {
+                throw new Exception("Solo la Dueña puede modificar las notas del cliente.");
+            }
+
             await ProcesarRespuestaError(response);
         }
 

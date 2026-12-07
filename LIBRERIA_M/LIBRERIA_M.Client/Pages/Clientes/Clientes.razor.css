@@ -145,6 +145,11 @@
         color: #991B1B;
     }
 
+    .btn-filtro.activo-desactivados {
+        background-color: #757575;
+        color: #FFFFFF;
+    }
+
 /* ==========================================
    TABLA DE CLIENTES
 ========================================== */
@@ -192,6 +197,15 @@
             color: #374151;
         }
 
+        /* Cliente DESACTIVADO: fila en gris (igual que los pedidos cancelados) */
+        .tabla-modulo tbody tr.fila-desactivada {
+            background-color: #EDEDED;
+        }
+
+            .tabla-modulo tbody tr.fila-desactivada td {
+                color: #9E9E9E;
+            }
+
 .col-nombre {
     font-weight: 500;
 }
@@ -216,6 +230,11 @@
 .estado-condeuda {
     background-color: #FCA5A5;
     color: #991B1B;
+}
+
+.estado-desactivado {
+    background-color: #E0E0E0;
+    color: #616161;
 }
 
 /* ==========================================
@@ -243,6 +262,10 @@
 
     .btn-accion.btn-eliminar {
         color: #EF4444;
+    }
+
+    .btn-accion.btn-reactivar {
+        color: #16A34A;
     }
 
 /* ==========================================
@@ -295,4 +318,162 @@
     border-radius: 12px;
     color: #6B7280;
     font-weight: 600;
+}
+
+/* ==========================================
+   MODALES DE AVISO Y CONFIRMACIÓN
+   (mismo estilo que Stock, Ventas, Detalle de cliente y el cambio de estado de Detalle de Pedido).
+   Los botones del modal usan la clase .btn-accion-modal porque .btn-accion ya es
+   la de los íconos de la tabla.
+========================================== */
+.entrega-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 2000;
+}
+
+.entrega-modal {
+    background: white;
+    border-radius: 16px;
+    width: 100%;
+    max-width: 760px;
+    max-height: 92vh;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+}
+
+.entrega-cabecera {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 24px;
+    border-bottom: 1px solid #E5E5E5;
+}
+
+    .entrega-cabecera h3 {
+        margin: 0;
+        font-size: 16px;
+        font-weight: 800;
+        color: #222;
+    }
+
+.entrega-cerrar {
+    background: transparent;
+    border: none;
+    font-size: 26px;
+    line-height: 1;
+    color: #777;
+    cursor: pointer;
+}
+
+    .entrega-cerrar:hover:not(:disabled) {
+        color: #222;
+    }
+
+.entrega-cuerpo {
+    padding: 20px 24px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.entrega-pie {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    padding: 16px 24px;
+    border-top: 1px solid #E5E5E5;
+}
+
+.btn-accion-modal {
+    border: none;
+    border-radius: 10px;
+    padding: 10px 20px;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all .2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+    .btn-accion-modal:disabled {
+        opacity: .55;
+        cursor: not-allowed;
+    }
+
+.btn-modal-cancelar {
+    background: #E5E5E5;
+    color: #444;
+}
+
+    .btn-modal-cancelar:hover:not(:disabled) {
+        background: #D5D5D5;
+    }
+
+/* Confirmar / éxito (verde) */
+.btn-marcar-entregado {
+    background: #4CAF50;
+    color: white;
+}
+
+    .btn-marcar-entregado:hover:not(:disabled) {
+        background: #388E3C;
+    }
+
+/* Advertencia (amarillo) */
+.btn-marcar-terminado {
+    background: #FFD56B;
+    color: #C26300;
+}
+
+    .btn-marcar-terminado:hover:not(:disabled) {
+        background: #F7CB61;
+    }
+
+/* Acción delicada: desactivar (rojo pastel) */
+.btn-descartar {
+    background: #FFCDD2;
+    color: #C62828;
+}
+
+    .btn-descartar:hover:not(:disabled) {
+        background: #F4AAAA;
+    }
+
+/* Cartel de aviso (validaciones y errores) */
+.aviso-texto {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+    color: #333;
+    line-height: 1.4;
+}
+
+.btn-aviso-error {
+    background: #FFCDD2;
+    color: #C62828;
+}
+
+    .btn-aviso-error:hover:not(:disabled) {
+        background: #F4AAAA;
+    }
+
+@media (max-width: 600px) {
+    .entrega-pie {
+        flex-direction: column-reverse;
+    }
+
+    .btn-accion-modal {
+        width: 100%;
+        justify-content: center;
+    }
 }

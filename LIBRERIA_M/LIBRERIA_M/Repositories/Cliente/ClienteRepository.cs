@@ -45,6 +45,16 @@ namespace LIBRERIA_M.Repositories.Cliente
                 commandType: CommandType.StoredProcedure);
         }
 
+        // Solo para la Dueña: clientes con Estado = 0 (para el filtro «Desactivados» y Reactivar)
+        public async Task<IEnumerable<ClienteDto>> ListarClientesDesactivadosAsync()
+        {
+            using var connection = _connectionFactory.CreateConnection();
+
+            return await connection.QueryAsync<ClienteDto>(
+                "sp_ListarClientesDesactivados",
+                commandType: CommandType.StoredProcedure);
+        }
+
         public async Task<IEnumerable<ClienteDto>> BuscarClientesAsync(string? textoBusqueda)
         {
             using var connection = _connectionFactory.CreateConnection();
@@ -88,8 +98,7 @@ namespace LIBRERIA_M.Repositories.Cliente
                     cliente.Direccion,
                     cliente.Email,
                     cliente.TipoCliente,
-                    cliente.PorcentajeDescuento,
-                    cliente.Estado
+                    cliente.PorcentajeDescuento
                 },
                 commandType: CommandType.StoredProcedure);
         }
@@ -110,8 +119,7 @@ namespace LIBRERIA_M.Repositories.Cliente
                     cliente.Direccion,
                     cliente.Email,
                     cliente.TipoCliente,
-                    cliente.PorcentajeDescuento,
-                    cliente.Estado
+                    cliente.PorcentajeDescuento
                 },
                 commandType: CommandType.StoredProcedure);
         }
@@ -170,6 +178,17 @@ namespace LIBRERIA_M.Repositories.Cliente
                 commandType: CommandType.StoredProcedure);
         }
 
+        // Todos los pedidos del cliente (cualquier estado), del más reciente al más viejo
+        public async Task<IEnumerable<ClienteHistorialPedidoDto>> ObtenerHistorialPedidosAsync(int idCliente)
+        {
+            using var connection = _connectionFactory.CreateConnection();
+
+            return await connection.QueryAsync<ClienteHistorialPedidoDto>(
+                "sp_HistorialPedidosCliente",
+                new { IdCliente = idCliente },
+                commandType: CommandType.StoredProcedure);
+        }
+
         public async Task<(bool Exito, string Mensaje)> RegistrarPagoAsync(RegistrarPagoClienteDto pagoDto)
         {
             using var connection = _connectionFactory.CreateConnection();
@@ -200,6 +219,32 @@ namespace LIBRERIA_M.Repositories.Cliente
             }
 
             return (false, "Error no especificado al registrar el pago.");
+        }
+
+        // ==========================================
+        // 4. NOTAS
+        // ==========================================
+
+        // Devuelve null si el cliente no existe
+        public async Task<ClienteNotasDto?> ObtenerNotasAsync(int idCliente)
+        {
+            using var connection = _connectionFactory.CreateConnection();
+
+            return await connection.QueryFirstOrDefaultAsync<ClienteNotasDto>(
+                "sp_ObtenerNotasCliente",
+                new { IdCliente = idCliente },
+                commandType: CommandType.StoredProcedure);
+        }
+
+        // Reemplaza las notas del cliente (texto vacío = sin notas). Solo toca la columna Notas.
+        public async Task ActualizarNotasAsync(int idCliente, string? notas)
+        {
+            using var connection = _connectionFactory.CreateConnection();
+
+            await connection.ExecuteAsync(
+                "sp_ActualizarNotasCliente",
+                new { IdCliente = idCliente, Notas = notas },
+                commandType: CommandType.StoredProcedure);
         }
     }
 }

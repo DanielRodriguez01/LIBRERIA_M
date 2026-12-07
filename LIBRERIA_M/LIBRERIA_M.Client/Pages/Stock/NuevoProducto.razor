@@ -1,4 +1,4 @@
-﻿@page "/stock/nuevo"
+@page "/stock/nuevo"
 @page "/stock/editar/{IdProducto:int}"
 @rendermode @(new InteractiveWebAssemblyRenderMode(prerender: false))
 
@@ -7,8 +7,11 @@
 @attribute [Authorize(Roles = RolesUsuario.Duena)]
 
 @using LIBRERIA_M.Client.Models
+@using LIBRERIA_M.Client.Models.Stock
 @using LIBRERIA_M.Client.Services
+@using LIBRERIA_M.Client.Components
 @using Microsoft.AspNetCore.Components.Forms
+@using System.Globalization
 
 @inject NavigationManager Navigation
 @inject ProductoService ProductoService
@@ -33,7 +36,7 @@
     <div class="card-formulario">
 
         <EditForm Model="producto"
-                  OnValidSubmit="GuardarProducto">
+                  OnValidSubmit="IntentarGuardar">
 
             <DataAnnotationsValidator />
 
@@ -108,6 +111,13 @@
                                      max="999999" />
 
                         <ValidationMessage For="@(() => producto.StockActual)" />
+
+                        <small class="text-muted">
+
+                            Si aumenta el stock se registra una compra al proveedor.
+                            Si lo reduce, se toma como ajuste de inventario.
+
+                        </small>
 
                     </div>
 
@@ -249,6 +259,79 @@
 
             </div>
 
+            <!-- ========================= -->
+            <!-- Compra al proveedor (se habilita cuando el stock aumenta) -->
+            <!-- ========================= -->
+
+            <div class="bloque-compra mb-4">
+
+                <h5 class="titulo-bloque-compra">
+                    <i class="fa-solid fa-truck-field me-2"></i>COMPRA AL PROVEEDOR
+                </h5>
+
+                <div class="row g-3">
+
+                    <div class="col-md-6">
+
+                        <ProveedorSelector @bind-IdProveedor="idProveedor"
+                                           NombreProveedorChanged="OnNombreProveedorChanged"
+                                           Deshabilitado="@(!HayAumento)" />
+
+                        <small class="text-muted d-block mt-2">
+
+                            @if (HayAumento)
+                            {
+                                <span>
+                                    Seleccione a qué proveedor se le compró. La compra se registra como PENDIENTE
+                                    y podrá pagarla desde Compras.
+                                </span>
+                            }
+                            else if (HayBaja)
+                            {
+                                <span>
+                                    El stock se reduce: se toma como ajuste de inventario y no se registra compra.
+                                </span>
+                            }
+                            else
+                            {
+                                <span>
+                                    Se habilita cuando el stock aumenta.
+                                </span>
+                            }
+
+                        </small>
+
+                    </div>
+
+                    <div class="col-md-6">
+
+                        <div class="resumen-compra">
+
+                            <div class="resumen-compra-linea">
+                                <span>UNIDADES A COMPRAR:</span>
+                                <strong>@UnidadesCompra</strong>
+                            </div>
+
+                            <div class="resumen-compra-linea">
+                                <span>COSTO UNITARIO:</span>
+                                <strong>@CostoUnitario.ToString("C", formatoMoneda)</strong>
+                            </div>
+
+                            <hr class="linea-divisora" />
+
+                            <div class="resumen-compra-linea total">
+                                <span>TOTAL DE LA COMPRA:</span>
+                                <strong>@TotalCompra.ToString("C", formatoMoneda)</strong>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
             <div class="text-end mt-4">
 
                 <button type="button"
@@ -260,7 +343,8 @@
                 </button>
 
                 <button type="submit"
-                        class="btn-confirmar">
+                        class="btn-confirmar"
+                        disabled="@guardando">
 
                     @(EsEdicion ? "Guardar Cambios" : "Confirmar")
 
@@ -273,6 +357,54 @@
     </div>
 
 </div>
+
+@if (mostrarConfirmacion)
+{
+    <!-- MODAL DE CONFIRMACIÓN (mismo estilo que el cambio de estado en Detalle de Pedido) -->
+    <div class="entrega-overlay">
+        <div class="entrega-modal" style="max-width: 480px;">
+            <div class="entrega-cabecera">
+                <h3>@confirmTitulo</h3>
+                <button type="button" class="entrega-cerrar" @onclick="CancelarConfirmacion" disabled="@guardando">×</button>
+            </div>
+            <div class="entrega-cuerpo text-center py-4">
+                <i class="@confirmIcono @confirmClaseIcono fa-3x mb-3"></i>
+                <p class="fw-bold mb-2">@confirmPregunta</p>
+                <p class="text-muted small">@confirmDetalle</p>
+            </div>
+            <div class="entrega-pie">
+                <button type="button" class="btn-accion btn-modal-cancelar" @onclick="CancelarConfirmacion" disabled="@guardando">
+                    CANCELAR
+                </button>
+                <button type="button" class="btn-accion @confirmClaseBoton" @onclick="ConfirmarGuardado" disabled="@guardando">
+                    @(guardando ? "PROCESANDO..." : "ACEPTAR")
+                </button>
+            </div>
+        </div>
+    </div>
+}
+
+@if (mostrarAviso)
+{
+    <!-- MODAL DE AVISO (validaciones y errores; mismo estilo que los demás carteles) -->
+    <div class="entrega-overlay">
+        <div class="entrega-modal" style="max-width: 480px;">
+            <div class="entrega-cabecera">
+                <h3>@avisoTitulo</h3>
+                <button type="button" class="entrega-cerrar" @onclick="CerrarAviso">×</button>
+            </div>
+            <div class="entrega-cuerpo text-center py-4">
+                <i class="@avisoIcono @avisoClaseIcono fa-3x mb-3"></i>
+                <p class="aviso-texto">@avisoMensaje</p>
+            </div>
+            <div class="entrega-pie">
+                <button type="button" class="btn-accion @avisoClaseBoton" @onclick="CerrarAviso">
+                    ENTENDIDO
+                </button>
+            </div>
+        </div>
+    </div>
+}
 
 @code
 {
@@ -289,30 +421,104 @@
 
     private string? imagenVistaPrevia;
 
+    // Stock que tenía el producto al abrir la pantalla (en el alta es 0).
+    // Sirve para calcular la diferencia y evitar el doble conteo de stock.
+    private int stockOriginal = 0;
+
+    // Proveedor elegido para la compra automática
+    private int idProveedor = 0;
+    private string nombreProveedor = string.Empty;
+
+    private bool guardando = false;
+
+    // Cartel de aviso (validaciones y errores)
+    private bool mostrarAviso = false;
+    private string avisoTitulo = string.Empty;
+    private string avisoMensaje = string.Empty;
+    private string avisoIcono = "fa-solid fa-triangle-exclamation";
+    private string avisoClaseIcono = "text-warning";
+    private string avisoClaseBoton = "btn-marcar-terminado";
+
+    // Cartel de confirmación
+    private bool mostrarConfirmacion = false;
+    private string confirmTitulo = string.Empty;
+    private string confirmPregunta = string.Empty;
+    private string confirmDetalle = string.Empty;
+    private string confirmIcono = "fa-solid fa-circle-exclamation";
+    private string confirmClaseIcono = "text-success";
+    private string confirmClaseBoton = "btn-marcar-entregado";
+
+    private readonly CultureInfo formatoMoneda = new CultureInfo("es-AR")
+    {
+        NumberFormat = new NumberFormatInfo
+        {
+            CurrencySymbol = "$",
+            CurrencyPositivePattern = 2,
+            CurrencyNegativePattern = 8,
+            CurrencyGroupSeparator = ".",
+            CurrencyDecimalSeparator = ","
+        }
+    };
+
     private bool EsEdicion => IdProducto.HasValue;
+
+    // ==========================================
+    // DIFERENCIA DE STOCK Y COMPRA
+    // ==========================================
+
+    private int Diferencia => producto.StockActual - stockOriginal;
+
+    private bool HayAumento => Diferencia > 0;
+
+    private bool HayBaja => Diferencia < 0;
+
+    private int UnidadesCompra => HayAumento ? Diferencia : 0;
+
+    // El "Precio Unitario" del formulario es el costo de cada unidad
+    private decimal CostoUnitario => producto.PrecioUnitario;
+
+    private decimal TotalCompra => UnidadesCompra * CostoUnitario;
+
+    private static string Unidades(int cantidad)
+    {
+        return cantidad == 1 ? "1 unidad" : $"{cantidad} unidades";
+    }
 
     protected override async Task OnInitializedAsync()
     {
         if (IdProducto.HasValue)
         {
-            var productoExistente =
-                await ProductoService.ObtenerProductoPorId(IdProducto.Value);
-
-            if (productoExistente == null)
+            try
             {
-                Navigation.NavigateTo("/stock");
-                return;
+                var productoExistente =
+                    await ProductoService.ObtenerProductoPorId(IdProducto.Value);
+
+                if (productoExistente == null)
+                {
+                    Navigation.NavigateTo("/stock");
+                    return;
+                }
+
+                producto = productoExistente;
+                stockOriginal = productoExistente.StockActual;
+
+                // ==========================================
+                // CARGAR IMAGEN EXISTENTE
+                // ==========================================
+
+                if (!string.IsNullOrWhiteSpace(producto.Imagen))
+                {
+                    imagenVistaPrevia = PrepararImagen(producto.Imagen);
+                }
             }
-
-            producto = productoExistente;
-
-            // ==========================================
-            // CARGAR IMAGEN EXISTENTE
-            // ==========================================
-
-            if (!string.IsNullOrWhiteSpace(producto.Imagen))
+            catch (Exception ex)
             {
-                imagenVistaPrevia = PrepararImagen(producto.Imagen);
+                Console.WriteLine(ex.Message);
+
+                MostrarAviso(
+                    "NO SE PUDO ABRIR EL PRODUCTO",
+                    "No se pudieron cargar los datos del producto. Volvé al listado e intentá de nuevo.",
+                    esError: true);
             }
         }
     }
@@ -325,6 +531,11 @@
     {
         producto.PrecioUnitario = nuevoPrecioUnitario;
         producto.PrecioSugerido = nuevoPrecioUnitario * 2;
+    }
+
+    private void OnNombreProveedorChanged(string nombre)
+    {
+        nombreProveedor = nombre;
     }
 
     // ==========================================
@@ -357,8 +568,9 @@
 
         if (archivo.Size > maximoBytes)
         {
-            Console.WriteLine(
-                "La imagen no puede superar los 5 MB.");
+            MostrarAviso(
+                "LA IMAGEN ES MUY PESADA",
+                "La imagen no puede superar los 5 MB. Elegí una imagen más liviana.");
 
             return;
         }
@@ -372,8 +584,9 @@
 
         if (!tiposPermitidos.Contains(archivo.ContentType))
         {
-            Console.WriteLine(
-                "El archivo seleccionado no es una imagen válida.");
+            MostrarAviso(
+                "IMAGEN NO VÁLIDA",
+                "El archivo elegido no es una imagen. Usá una foto en formato JPG, JPEG o PNG.");
 
             return;
         }
@@ -433,31 +646,177 @@
     }
 
     // ==========================================
-    // GUARDAR PRODUCTO
+    // CARTEL DE AVISO (modal)
     // ==========================================
 
-    private async Task GuardarProducto()
+    private void MostrarAviso(string titulo, string mensaje, bool esError = false)
     {
-        try
-        {
-            producto.Estado = "Activo";
+        avisoTitulo = titulo;
+        avisoMensaje = mensaje;
 
-            if (EsEdicion)
+        if (esError)
+        {
+            avisoIcono = "fa-solid fa-circle-xmark";
+            avisoClaseIcono = "text-danger";
+            avisoClaseBoton = "btn-aviso-error";
+        }
+        else
+        {
+            avisoIcono = "fa-solid fa-triangle-exclamation";
+            avisoClaseIcono = "text-warning";
+            avisoClaseBoton = "btn-marcar-terminado";
+        }
+
+        mostrarAviso = true;
+    }
+
+    private void CerrarAviso()
+    {
+        mostrarAviso = false;
+    }
+
+    // ==========================================
+    // GUARDAR: PRIMERO VALIDA Y MUESTRA EL CARTEL
+    // ==========================================
+
+    private void IntentarGuardar()
+    {
+        if (guardando)
+            return;
+
+        if (HayAumento)
+        {
+            if (idProveedor <= 0)
             {
-                await ProductoService.ActualizarProducto(producto);
+                MostrarAviso(
+                    "FALTA ELEGIR EL PROVEEDOR",
+                    "Para aumentar el stock tenés que elegir el proveedor al que le compraste la mercadería. Seleccionalo en el bloque COMPRA AL PROVEEDOR.");
+                return;
+            }
+
+            if (producto.PrecioUnitario <= 0)
+            {
+                MostrarAviso(
+                    "FALTA EL COSTO",
+                    "Para registrar la compra, el Precio Unitario (lo que te costó cada unidad) tiene que ser mayor a cero.");
+                return;
+            }
+        }
+
+        PrepararConfirmacion();
+        mostrarConfirmacion = true;
+    }
+
+    private void PrepararConfirmacion()
+    {
+        var total = TotalCompra.ToString("C", formatoMoneda);
+
+        if (!EsEdicion)
+        {
+            if (producto.StockActual == 0)
+            {
+                // Producto nuevo sin stock
+                confirmTitulo = "GUARDAR PRODUCTO";
+                confirmPregunta = "¿Desea crear el producto sin stock?";
+                confirmDetalle = "Se creará el producto sin stock. Cuando compres mercadería podrás agregar stock.";
+                confirmIcono = "fa-solid fa-circle-info";
+                confirmClaseIcono = "text-primary";
+                confirmClaseBoton = "btn-marcar-entregado";
             }
             else
             {
-                producto.CostoPromedio = 0;
-
-                await ProductoService.CrearProducto(producto);
+                // Producto nuevo con stock
+                confirmTitulo = "GUARDAR PRODUCTO Y REGISTRAR COMPRA";
+                confirmPregunta = "¿Desea crear el producto y registrar la compra?";
+                confirmDetalle = $"Se creará el producto y se registrará una Compra PENDIENTE de {Unidades(UnidadesCompra)} al proveedor {nombreProveedor} por {total}. Aparecerá en Compras y podrás pagarla desde allí.";
+                confirmIcono = "fa-solid fa-circle-exclamation";
+                confirmClaseIcono = "text-success";
+                confirmClaseBoton = "btn-marcar-entregado";
             }
+        }
+        else if (HayAumento)
+        {
+            // Edición con aumento de stock
+            confirmTitulo = "GUARDAR CAMBIOS Y REGISTRAR COMPRA";
+            confirmPregunta = "¿Desea guardar los cambios y registrar la compra?";
+            confirmDetalle = $"Se guardarán los cambios y el stock pasará de {stockOriginal} a {producto.StockActual}. Las {Unidades(UnidadesCompra)} agregadas se registrarán como Compra PENDIENTE al proveedor {nombreProveedor} por {total}.";
+            confirmIcono = "fa-solid fa-circle-exclamation";
+            confirmClaseIcono = "text-success";
+            confirmClaseBoton = "btn-marcar-entregado";
+        }
+        else if (HayBaja)
+        {
+            // Edición con baja de stock: ajuste de inventario
+            confirmTitulo = "AJUSTE DE INVENTARIO";
+            confirmPregunta = "¿Desea reducir el stock?";
+            confirmDetalle = $"Vas a reducir el stock de {stockOriginal} a {producto.StockActual}. Se toma como ajuste de inventario y NO se registra ninguna compra.";
+            confirmIcono = "fa-solid fa-triangle-exclamation";
+            confirmClaseIcono = "text-warning";
+            confirmClaseBoton = "btn-marcar-terminado";
+        }
+        else
+        {
+            // Edición sin cambio de stock
+            confirmTitulo = "GUARDAR CAMBIOS";
+            confirmPregunta = "¿Desea guardar los cambios del producto?";
+            confirmDetalle = "Se guardarán los cambios (nombre, precio, etc.). El stock no cambia.";
+            confirmIcono = "fa-solid fa-circle-info";
+            confirmClaseIcono = "text-primary";
+            confirmClaseBoton = "btn-marcar-entregado";
+        }
+    }
+
+    private void CancelarConfirmacion()
+    {
+        if (guardando)
+            return;
+
+        mostrarConfirmacion = false;
+    }
+
+    // ==========================================
+    // GUARDAR PRODUCTO (y compra si el stock sube)
+    // ==========================================
+
+    private async Task ConfirmarGuardado()
+    {
+        if (guardando)
+            return;
+
+        guardando = true;
+
+        try
+        {
+            var dto = new GuardarProductoConCompraDto
+            {
+                IdProducto = EsEdicion ? IdProducto : null,
+                Nombre = (producto.Nombre ?? string.Empty).Trim(),
+                Descripcion = producto.Descripcion,
+                PrecioUnitario = producto.PrecioUnitario,
+                StockActual = producto.StockActual,
+                StockOriginal = EsEdicion ? stockOriginal : 0,
+                StockMinimo = producto.StockMinimo,
+                Imagen = producto.Imagen,
+                PrecioSugerido = producto.PrecioSugerido,
+                IdProveedor = HayAumento ? idProveedor : null
+            };
+
+            await ProductoService.GuardarProductoConCompra(dto);
 
             Navigation.NavigateTo("/stock");
         }
         catch (Exception ex)
         {
-            Console.WriteLine(ex.Message);
+            mostrarConfirmacion = false;
+
+            MostrarAviso(
+                "NO SE PUDO GUARDAR",
+                ex.Message,
+                esError: true);
+        }
+        finally
+        {
+            guardando = false;
         }
     }
 }

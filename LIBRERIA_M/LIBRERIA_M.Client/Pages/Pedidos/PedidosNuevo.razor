@@ -224,7 +224,8 @@
                                 <option value="0">-- Seleccionar Producto --</option>
                                 @foreach (var p in listaProductos)
                                 {
-                                    <option value="@p.IdProducto">@p.Nombre ($@p.PrecioUnitario.ToString("N2"))</option>
+                                    @* El precio que se muestra es el PRECIO DE VENTA (Precio Sugerido), no el costo *@
+                                    <option value="@p.IdProducto">@p.Nombre ($@p.PrecioVenta.ToString("N2"))</option>
                                 }
                             </select>
                         </div>
@@ -362,7 +363,8 @@
         var prod = listaProductos.FirstOrDefault(p => p.IdProducto == idProductoSeleccionado);
         if (prod != null)
         {
-            precioUnitarioAgregar = prod.PrecioUnitario;
+            // Precio de VENTA (Precio Sugerido), no el costo
+            precioUnitarioAgregar = prod.PrecioVenta;
         }
     }
 
@@ -417,7 +419,9 @@
         }
 
         var prod = listaProductos.FirstOrDefault(p => p.IdProducto == idProductoSeleccionado);
-        var precio = prod != null ? prod.PrecioUnitario : precioUnitarioAgregar;
+
+        // Precio de VENTA (Precio Sugerido); es el mismo que aplica la base de datos al guardar y al entregar
+        var precio = prod != null ? prod.PrecioVenta : precioUnitarioAgregar;
 
         var itemExistente = listaDetallesPedido.FirstOrDefault(i => i.IdProducto == idProductoSeleccionado);
         if (itemExistente != null)

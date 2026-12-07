@@ -246,7 +246,8 @@
                                         <option value="0">-- Seleccionar Producto --</option>
                                         @foreach (var p in listaProductos)
                                         {
-                                            <option value="@p.IdProducto">@p.Nombre (@p.PrecioUnitario.ToString("C", formatoMoneda))</option>
+                                            @* El precio que se muestra es el PRECIO DE VENTA (Precio Sugerido), no el costo *@
+                                            <option value="@p.IdProducto">@p.Nombre (@p.PrecioVenta.ToString("C", formatoMoneda))</option>
                                         }
                                     </select>
                                 </div>

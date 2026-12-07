@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Data.SqlClient;
 using LIBRERIA_M.Models.Ventas;
 using LIBRERIA_M.Repositories.Ventas;
 using LIBRERIA_M.Seguridad;
@@ -84,11 +85,14 @@ namespace LIBRERIA_M.Controllers
             }
         }
 
+        // Crea la venta COMPLETA en una sola operación (todo o nada):
+        // cabecera, productos, descuento de stock, pagos (efectivo y transferencia por separado) y totales.
+        // El precio de venta y el descuento los calcula la base de datos; lo que mande la pantalla se ignora.
         [HttpPost]
         public async Task<IActionResult> CrearVenta([FromBody] VentaCreacionDto ventaDto)
         {
             if (ventaDto == null || ventaDto.Detalles == null || !ventaDto.Detalles.Any())
-                return BadRequest(new { mensaje = "La venta debe contener al menos un detalle de producto." });
+                return BadRequest(new { mensaje = "Debe agregar al menos un producto a la venta." });
 
             // El usuario sale del token; lo que mande la pantalla se ignora.
             var idUsuario = User.ObtenerIdUsuario();
@@ -97,30 +101,35 @@ namespace LIBRERIA_M.Controllers
 
             ventaDto.IdUsuario = idUsuario;
 
+            // Compatibilidad con la pantalla anterior: mandaba un único pago con un único medio.
+            // Si no llegan los montos separados, se convierte ese pago a efectivo o transferencia.
+            if (ventaDto.MontoEfectivo == 0 && ventaDto.MontoTransferencia == 0 && ventaDto.MontoInicialPagado > 0)
+            {
+                var medio = (ventaDto.TipoPagoInicial ?? string.Empty).ToUpperInvariant();
+
+                if (medio.Contains("TRANSF"))
+                    ventaDto.MontoTransferencia = ventaDto.MontoInicialPagado;
+                else
+                    ventaDto.MontoEfectivo = ventaDto.MontoInicialPagado;
+            }
+
             try
             {
-                // 1. Insertar Cabecera
-                int idVentaGenerado = await _ventaRepository.InsertarVenta(ventaDto);
+                var idVenta = await _ventaRepository.CrearVentaCompleta(ventaDto);
 
-                if (idVentaGenerado <= 0)
+                if (idVenta <= 0)
                     return BadRequest(new { mensaje = "No se pudo generar la venta." });
 
-                // 2. Insertar cada renglón/producto del detalle
-                foreach (var detalle in ventaDto.Detalles)
-                {
-                    await _ventaRepository.InsertarDetalleVenta(idVentaGenerado, detalle);
-                }
-
-                // 3. Recalcular Totales y Estado de la venta
-                await _ventaRepository.RecalcularTotalesVenta(idVentaGenerado);
-
-                // 4. Retornar la venta completa creada
-                var ventaCreada = await _ventaRepository.ObtenerVentaPorId(idVentaGenerado);
-                return CreatedAtAction(nameof(ObtenerVentaPorId), new { id = idVentaGenerado }, ventaCreada);
+                var ventaCreada = await _ventaRepository.ObtenerVentaPorId(idVenta);
+                return CreatedAtAction(nameof(ObtenerVentaPorId), new { id = idVenta }, ventaCreada);
             }
-            catch (Exception ex)
+            catch (SqlException ex)
             {
-                return BadRequest(new { mensaje = ex.Message });
+                return BadRequest(new { mensaje = TraducirErrorSql(ex) });
+            }
+            catch (Exception)
+            {
+                return StatusCode(500, new { mensaje = "Ocurrió un error inesperado al registrar la venta." });
             }
         }
 
@@ -156,6 +165,16 @@ namespace LIBRERIA_M.Controllers
             {
                 return BadRequest(new { mensaje = ex.Message });
             }
+        }
+
+        // Los THROW propios de los procedimientos (número 50000 o mayor) ya traen un mensaje pensado
+        // para la persona. Cualquier otro error de SQL es técnico y no se muestra tal cual.
+        private static string TraducirErrorSql(SqlException ex)
+        {
+            if (ex.Number >= 50000)
+                return ex.Message;
+
+            return "No se pudo registrar la venta. Si el problema continúa, avisá al administrador.";
         }
     }
 }

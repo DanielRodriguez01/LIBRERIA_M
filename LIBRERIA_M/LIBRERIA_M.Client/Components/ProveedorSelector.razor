@@ -1,0 +1,221 @@
+@* ==========================================================================
+   Selector de proveedores ACTIVOS + enlace "+ Nuevo Proveedor" + modal de alta rápida.
+   Se usa igual en Nueva Compra y en Stock (estilo uniforme).
+
+   Uso:  <ProveedorSelector @bind-IdProveedor="idProveedor" />
+   Opcionales:
+     NombreProveedorChanged -> devuelve el nombre del proveedor elegido (para mostrarlo en carteles)
+     Deshabilitado          -> bloquea el selector y el enlace
+     Etiqueta               -> texto de la etiqueta (por defecto PROVEEDOR)
+========================================================================== *@
+
+@using LIBRERIA_M.Client.Models.Proveedor
+@using LIBRERIA_M.Client.Services
+@using Microsoft.AspNetCore.Components.Forms
+
+@inject CompraService CompraService
+@inject ProveedorService ProveedorService
+
+<div class="d-flex justify-content-between align-items-center mb-1">
+    <label class="form-label fw-bold mb-0">@Etiqueta <span class="text-danger">*</span></label>
+    <button type="button" class="btn-link-action" @onclick="AbrirModalNuevoProveedor" disabled="@Deshabilitado">
+        <i class="fa-solid fa-plus me-1"></i>Nuevo Proveedor
+    </button>
+</div>
+
+<select class="form-select form-control-rounded"
+        value="@IdProveedor"
+        @onchange="OnProveedorSeleccionado"
+        disabled="@Deshabilitado">
+    <option value="0">-- Seleccionar Proveedor --</option>
+    @foreach (var p in listaProveedores)
+    {
+        <option value="@p.IdProveedor">@p.Nombre</option>
+    }
+</select>
+
+@if (!string.IsNullOrEmpty(mensajeErrorCarga))
+{
+    <small class="text-danger d-block mt-1">@mensajeErrorCarga</small>
+}
+
+<!-- MODAL NUEVO PROVEEDOR -->
+@if (mostrarModalProveedor)
+{
+    <div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.5);">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow">
+                <div class="modal-header bg-light">
+                    <h5 class="modal-title fw-bold">
+                        <i class="fa-solid fa-truck-field me-2 text-primary"></i>Nuevo Proveedor
+                    </h5>
+                    <button type="button" class="btn-close" @onclick="CerrarModalNuevoProveedor"></button>
+                </div>
+
+                @* El envío de este formulario NO debe llegar al formulario de la pantalla que contiene al selector *@
+                <div @onsubmit:stopPropagation="true">
+                    <EditForm Model="nuevoProveedorDto" OnValidSubmit="GuardarNuevoProveedor">
+                        <DataAnnotationsValidator />
+                        <div class="modal-body">
+                            @if (!string.IsNullOrEmpty(mensajeErrorModalProveedor))
+                            {
+                                <div class="alert alert-danger p-2 mb-3 small">
+                                    <i class="fa-solid fa-triangle-exclamation me-1"></i> @mensajeErrorModalProveedor
+                                </div>
+                            }
+
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Nombre / Razón Social <span class="text-danger">*</span></label>
+                                <InputText class="form-control form-control-rounded" placeholder="Nombre de la empresa o proveedor" @bind-Value="nuevoProveedorDto.Nombre" />
+                                <ValidationMessage For="@(() => nuevoProveedorDto.Nombre)" class="text-danger small" />
+                            </div>
+
+                            <div class="row g-2 mb-3">
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold">CUIT</label>
+                                    <InputText class="form-control form-control-rounded" placeholder="Ej: 30-12345678-9" @bind-Value="nuevoProveedorDto.CUIT" />
+                                    <ValidationMessage For="@(() => nuevoProveedorDto.CUIT)" class="text-danger small" />
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold">Teléfono</label>
+                                    <InputText class="form-control form-control-rounded" placeholder="Ej: 3511234567" @bind-Value="nuevoProveedorDto.Telefono" />
+                                    <ValidationMessage For="@(() => nuevoProveedorDto.Telefono)" class="text-danger small" />
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Email</label>
+                                <InputText class="form-control form-control-rounded" placeholder="ejemplo@proveedor.com" @bind-Value="nuevoProveedorDto.Email" />
+                                <ValidationMessage For="@(() => nuevoProveedorDto.Email)" class="text-danger small" />
+                            </div>
+
+                            <div class="mb-2">
+                                <label class="form-label fw-bold">Dirección</label>
+                                <InputText class="form-control form-control-rounded" placeholder="Calle, Número, Ciudad" @bind-Value="nuevoProveedorDto.Direccion" />
+                                <ValidationMessage For="@(() => nuevoProveedorDto.Direccion)" class="text-danger small" />
+                            </div>
+                        </div>
+                        <div class="modal-footer bg-light">
+                            <button type="button" class="btn btn-secondary rounded-pill px-4" @onclick="CerrarModalNuevoProveedor" disabled="@guardandoProveedor">
+                                Cancelar
+                            </button>
+                            <button type="submit" class="btn btn-primary rounded-pill px-4" disabled="@guardandoProveedor">
+                                @if (guardandoProveedor)
+                                {
+                                    <span class="spinner-border spinner-border-sm me-1" role="status"></span>
+                                    <span>Guardando...</span>
+                                }
+                                else
+                                {
+                                    <span>Guardar Proveedor</span>
+                                }
+                            </button>
+                        </div>
+                    </EditForm>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter]
+    public int IdProveedor { get; set; }
+
+    [Parameter]
+    public EventCallback<int> IdProveedorChanged { get; set; }
+
+    [Parameter]
+    public EventCallback<string> NombreProveedorChanged { get; set; }
+
+    [Parameter]
+    public bool Deshabilitado { get; set; }
+
+    [Parameter]
+    public string Etiqueta { get; set; } = "PROVEEDOR";
+
+    private List<ProveedorSelectorDto> listaProveedores = new();
+    private string? mensajeErrorCarga;
+
+    // Estado y modelo del modal de nuevo proveedor
+    private bool mostrarModalProveedor = false;
+    private bool guardandoProveedor = false;
+    private string? mensajeErrorModalProveedor;
+    private CrearProveedorDto nuevoProveedorDto = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        await CargarProveedores();
+    }
+
+    private async Task CargarProveedores()
+    {
+        try
+        {
+            listaProveedores = await CompraService.ObtenerProveedoresSelector();
+            mensajeErrorCarga = null;
+        }
+        catch (Exception ex)
+        {
+            mensajeErrorCarga = $"No se pudieron cargar los proveedores: {ex.Message}";
+        }
+    }
+
+    private async Task OnProveedorSeleccionado(ChangeEventArgs e)
+    {
+        var id = int.TryParse(e.Value?.ToString(), out var valor) ? valor : 0;
+
+        await IdProveedorChanged.InvokeAsync(id);
+        await NotificarNombreAsync(id);
+    }
+
+    private async Task NotificarNombreAsync(int id)
+    {
+        var nombre = listaProveedores.FirstOrDefault(p => p.IdProveedor == id)?.Nombre ?? string.Empty;
+        await NombreProveedorChanged.InvokeAsync(nombre);
+    }
+
+    private void AbrirModalNuevoProveedor()
+    {
+        nuevoProveedorDto = new CrearProveedorDto();
+        mensajeErrorModalProveedor = null;
+        mostrarModalProveedor = true;
+    }
+
+    private void CerrarModalNuevoProveedor()
+    {
+        mostrarModalProveedor = false;
+        mensajeErrorModalProveedor = null;
+    }
+
+    private async Task GuardarNuevoProveedor()
+    {
+        mensajeErrorModalProveedor = null;
+        guardandoProveedor = true;
+
+        try
+        {
+            int idNuevoProveedor = await ProveedorService.CrearProveedor(nuevoProveedorDto);
+
+            if (idNuevoProveedor > 0)
+            {
+                await CargarProveedores();
+                await IdProveedorChanged.InvokeAsync(idNuevoProveedor);
+                await NotificarNombreAsync(idNuevoProveedor);
+                CerrarModalNuevoProveedor();
+            }
+            else
+            {
+                mensajeErrorModalProveedor = "No se pudo registrar el proveedor.";
+            }
+        }
+        catch (Exception ex)
+        {
+            mensajeErrorModalProveedor = ex.Message;
+        }
+        finally
+        {
+            guardandoProveedor = false;
+        }
+    }
+}

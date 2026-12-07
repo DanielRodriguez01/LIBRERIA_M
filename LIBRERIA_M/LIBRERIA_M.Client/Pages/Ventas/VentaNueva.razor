@@ -1,4 +1,4 @@
-﻿@page "/ventas/nueva"
+@page "/ventas/nueva"
 
 @rendermode @(new InteractiveWebAssemblyRenderMode(prerender: false))
 
@@ -17,17 +17,16 @@
 
 <div class="page-container">
 
+    <!-- Botón de retorno ubicado arriba a la izquierda (igual que en los demás módulos) -->
+    <div class="header-acciones-top mb-4">
+        <button type="button" class="btn-secundario" @onclick="CancelarVenta">
+            <i class="fa-solid fa-arrow-left me-1"></i> Volver al listado
+        </button>
+    </div>
+
     <h2 class="titulo-modulo">
         NUEVA VENTA
     </h2>
-
-    @if (!string.IsNullOrEmpty(mensajeError))
-    {
-        <div class="alert-error">
-            <span>@mensajeError</span>
-            <button type="button" class="btn-cerrar-alert" @onclick="() => mensajeError = null">×</button>
-        </div>
-    }
 
     <div class="card-principal">
 
@@ -172,7 +171,8 @@
                                 <option value="0">-- Seleccionar Producto --</option>
                                 @foreach (var p in listaProductos)
                                 {
-                                    <option value="@p.IdProducto">@p.Nombre ($@p.PrecioUnitario.ToString("N2"))</option>
+                                    @* El precio que se muestra es el PRECIO DE VENTA (Precio Sugerido), no el costo *@
+                                    <option value="@p.IdProducto">@p.Nombre ($@p.PrecioVenta.ToString("N2"))</option>
                                 }
                             </select>
                         </div>
@@ -231,6 +231,11 @@
                                 <i class="fa-solid fa-check"></i>
                                 <span>FINALIZAR VENTA</span>
                             }
+                        </button>
+
+                        <button type="button" class="btn-cancelar-venta" @onclick="CancelarVenta" disabled="@procesando">
+                            <i class="fa-solid fa-xmark"></i>
+                            <span>CANCELAR</span>
                         </button>
 
                     </div>
@@ -337,6 +342,64 @@
     </div>
 }
 
+@if (mostrarConfirmarCancelar)
+{
+    <!-- ========================================== -->
+    <!-- MODAL DE CONFIRMACIÓN: CANCELAR LA VENTA   -->
+    <!-- (mismo estilo que los carteles de Pedidos) -->
+    <!-- ========================================== -->
+    <div class="entrega-overlay">
+        <div class="entrega-modal" style="max-width: 480px;">
+            <div class="entrega-cabecera">
+                <h3>CANCELAR VENTA</h3>
+                <button type="button" class="entrega-cerrar" @onclick="CerrarConfirmarCancelar">×</button>
+            </div>
+            <div class="entrega-cuerpo text-center py-4">
+                <i class="fa-solid fa-ban text-danger fa-3x mb-3"></i>
+                <p class="fw-bold mb-2">¿Desea cancelar esta venta?</p>
+                <p class="text-muted small">Se descartarán los productos cargados. No se guardará ninguna venta ni se modificará el stock.</p>
+            </div>
+            <div class="entrega-pie">
+                <button type="button" class="btn-accion btn-modal-cancelar" @onclick="CerrarConfirmarCancelar">
+                    SEGUIR VENDIENDO
+                </button>
+                <button type="button" class="btn-accion btn-descartar" @onclick="DescartarVenta">
+                    SÍ, CANCELAR VENTA
+                </button>
+            </div>
+        </div>
+    </div>
+}
+
+@if (mostrarAviso)
+{
+    <!-- ========================================== -->
+    <!-- MODAL DE AVISO: validaciones y errores     -->
+    <!-- (mismo estilo que los demás carteles)      -->
+    <!-- ========================================== -->
+    <div class="entrega-overlay">
+        <div class="entrega-modal" style="max-width: 480px;">
+            <div class="entrega-cabecera">
+                <h3>@avisoTitulo</h3>
+                <button type="button" class="entrega-cerrar" @onclick="CerrarAviso">×</button>
+            </div>
+            <div class="entrega-cuerpo text-center py-4">
+                <i class="@avisoIcono @avisoClaseIcono fa-3x mb-3"></i>
+                <p class="aviso-texto">@avisoMensaje</p>
+                @if (!string.IsNullOrWhiteSpace(avisoDetalle))
+                {
+                    <p class="text-muted small mb-0">@avisoDetalle</p>
+                }
+            </div>
+            <div class="entrega-pie">
+                <button type="button" class="btn-accion @avisoClaseBoton" @onclick="CerrarAviso">
+                    ENTENDIDO
+                </button>
+            </div>
+        </div>
+    </div>
+}
+
 @code {
     private VentaCreacionDto ventaDto = new();
     private DateTime fechaVenta = DateTime.Now;
@@ -355,8 +418,19 @@
         new FormaPagoModel { Metodo = "EFECTIVO", Monto = 0 }
     };
 
-    private string? mensajeError;
     private bool procesando;
+
+    // Cartel de aviso (validaciones y errores)
+    private bool mostrarAviso = false;
+    private string avisoTitulo = string.Empty;
+    private string avisoMensaje = string.Empty;
+    private string? avisoDetalle;
+    private string avisoIcono = "fa-solid fa-triangle-exclamation";
+    private string avisoClaseIcono = "text-warning";
+    private string avisoClaseBoton = "btn-marcar-terminado";
+
+    // Cartel de confirmación para cancelar la venta en curso
+    private bool mostrarConfirmarCancelar = false;
 
     // Estados para el Modal de Nuevo Cliente
     private bool mostrarModalCliente = false;
@@ -384,7 +458,12 @@
         }
         catch (Exception ex)
         {
-            mensajeError = "Error al cargar datos de selección: " + ex.Message;
+            Console.WriteLine(ex.Message);
+
+            MostrarAviso(
+                "NO SE PUDIERON CARGAR LOS DATOS",
+                "No se pudieron cargar los clientes y los productos. Recargá la página e intentá de nuevo.",
+                esError: true);
         }
     }
 
@@ -393,7 +472,8 @@
         var prod = listaProductos.FirstOrDefault(p => p.IdProducto == idProductoSeleccionado);
         if (prod != null)
         {
-            precioUnitarioAgregar = prod.PrecioUnitario;
+            // Precio de VENTA (Precio Sugerido), no el costo
+            precioUnitarioAgregar = prod.PrecioVenta;
         }
     }
 
@@ -424,20 +504,24 @@
     {
         if (idProductoSeleccionado <= 0)
         {
-            mensajeError = "Por favor seleccione un producto válido.";
+            MostrarAviso(
+                "FALTA ELEGIR EL PRODUCTO",
+                "Seleccioná un producto de la lista antes de agregarlo a la venta.");
             return;
         }
 
         if (cantidadAgregar <= 0)
         {
-            mensajeError = "La cantidad debe ser mayor a cero.";
+            MostrarAviso(
+                "CANTIDAD NO VÁLIDA",
+                "La cantidad del producto tiene que ser mayor a cero.");
             return;
         }
 
-        mensajeError = null;
-
         var producto = listaProductos.FirstOrDefault(p => p.IdProducto == idProductoSeleccionado);
-        var precio = producto != null ? producto.PrecioUnitario : precioUnitarioAgregar;
+
+        // Precio de VENTA (Precio Sugerido); es el mismo que aplica la base de datos al guardar la venta
+        var precio = producto != null ? producto.PrecioVenta : precioUnitarioAgregar;
 
         ventaDto.Detalles.Add(new DetalleVentaCreacionDto
         {
@@ -514,29 +598,118 @@
         return saldo < 0 ? 0 : saldo;
     }
 
+    // ==========================================
+    // CARTEL DE AVISO (modal)
+    // ==========================================
+    private void MostrarAviso(string titulo, string mensaje, string? detalle = null, bool esError = false)
+    {
+        avisoTitulo = titulo;
+        avisoMensaje = mensaje;
+        avisoDetalle = detalle;
+
+        if (esError)
+        {
+            avisoIcono = "fa-solid fa-circle-xmark";
+            avisoClaseIcono = "text-danger";
+            avisoClaseBoton = "btn-aviso-error";
+        }
+        else
+        {
+            avisoIcono = "fa-solid fa-triangle-exclamation";
+            avisoClaseIcono = "text-warning";
+            avisoClaseBoton = "btn-marcar-terminado";
+        }
+
+        mostrarAviso = true;
+    }
+
+    private void CerrarAviso()
+    {
+        mostrarAviso = false;
+    }
+
+    // Errores que devuelve el servidor al registrar la venta
+    private void MostrarErrorDeVenta(string mensaje)
+    {
+        if (mensaje.Contains("stock", StringComparison.OrdinalIgnoreCase))
+        {
+            MostrarAviso(
+                "STOCK INSUFICIENTE",
+                mensaje,
+                "Reducí la cantidad o quitá el producto y volvé a finalizar la venta. No se guardó nada.");
+            return;
+        }
+
+        MostrarAviso(
+            "NO SE PUDO REGISTRAR LA VENTA",
+            mensaje,
+            "No se guardó nada. Revisá los datos e intentá de nuevo.",
+            esError: true);
+    }
+
+    // Texto de observaciones de la venta (mismo formato de siempre, con el límite de 300 caracteres de la base)
+    private string ArmarObservaciones()
+    {
+        var texto = $"Fecha: {fechaVenta:dd/MM/yyyy} | Pagos: " + string.Join(", ", listaPagos.Select(p => $"{p.Metodo}: ${p.Monto}"));
+
+        return texto.Length > 300 ? texto.Substring(0, 300) : texto;
+    }
+
     private async Task GuardarVenta()
     {
+        if (procesando)
+            return;
+
         if (ventaDto.IdCliente <= 0)
         {
-            mensajeError = "Debe seleccionar un cliente.";
+            MostrarAviso(
+                "FALTA ELEGIR EL CLIENTE",
+                "Para registrar la venta tenés que elegir un cliente.",
+                "Seleccionalo en el campo CLIENTE o creá uno nuevo con + NUEVO CLIENTE.");
             return;
         }
 
         if (!ventaDto.Detalles.Any())
         {
-            mensajeError = "Debe agregar al menos un producto a la venta.";
+            MostrarAviso(
+                "FALTAN PRODUCTOS",
+                "Agregá al menos un producto a la venta para poder finalizarla.");
+            return;
+        }
+
+        if (listaPagos.Any(p => p.Monto < 0))
+        {
+            MostrarAviso(
+                "MONTO NO VÁLIDO",
+                "Los montos a pagar no pueden ser negativos.");
+            return;
+        }
+
+        var totalVenta = CalcularTotal();
+        var totalPagado = CalcularTotalPagado();
+
+        if (totalPagado > totalVenta)
+        {
+            MostrarAviso(
+                "EL PAGO SUPERA EL TOTAL",
+                $"El monto a pagar ($ {totalPagado:N2}) supera el total de la venta ($ {totalVenta:N2}).",
+                "Corregí los montos en FORMAS DE PAGO.");
             return;
         }
 
         procesando = true;
-        mensajeError = null;
 
         try
         {
+            // El servidor reemplaza el usuario por el de la sesión
             ventaDto.IdUsuario = 1;
-            ventaDto.MontoInicialPagado = CalcularTotalPagado();
-            ventaDto.TipoPagoInicial = listaPagos.FirstOrDefault()?.Metodo ?? "EFECTIVO";
-            ventaDto.Observaciones = $"Fecha: {fechaVenta:dd/MM/yyyy} | Pagos: " + string.Join(", ", listaPagos.Select(p => $"{p.Metodo}: ${p.Monto}"));
+
+            // Cada medio de pago con su propio monto (puede haber más de un renglón del mismo medio)
+            ventaDto.MontoEfectivo = listaPagos.Where(p => p.Metodo == "EFECTIVO").Sum(p => p.Monto);
+            ventaDto.MontoTransferencia = listaPagos.Where(p => p.Metodo == "TRANSFERENCIA").Sum(p => p.Monto);
+            ventaDto.MontoInicialPagado = 0;
+
+            ventaDto.Observaciones = ArmarObservaciones();
 
             var ventaCreada = await VentaService.CrearVenta(ventaDto);
             if (ventaCreada != null)
@@ -546,12 +719,41 @@
         }
         catch (Exception ex)
         {
-            mensajeError = "Error al procesar la venta: " + ex.Message;
+            MostrarErrorDeVenta(ex.Message);
         }
         finally
         {
             procesando = false;
         }
+    }
+
+    // ==========================================
+    // CANCELAR LA VENTA EN CURSO
+    // ==========================================
+    private void CancelarVenta()
+    {
+        if (procesando)
+            return;
+
+        // Sin productos cargados no hay nada que perder: se vuelve directo al listado
+        if (!ventaDto.Detalles.Any())
+        {
+            Volver();
+            return;
+        }
+
+        mostrarConfirmarCancelar = true;
+    }
+
+    private void CerrarConfirmarCancelar()
+    {
+        mostrarConfirmarCancelar = false;
+    }
+
+    private void DescartarVenta()
+    {
+        mostrarConfirmarCancelar = false;
+        Volver();
     }
 
     // ==========================================

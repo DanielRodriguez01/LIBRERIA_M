@@ -1,4 +1,4 @@
-﻿/* ==========================================
+/* ==========================================
    ESTRUCTURA GENERAL Y CONTENEDORES
    ========================================== */
 .page-container {
@@ -427,6 +427,34 @@
         opacity: 0.7;
     }
 
+/* BOTÓN CANCELAR VENTA (debajo de FINALIZAR VENTA) */
+.btn-cancelar-venta {
+    width: 100%;
+    background-color: #FFCDD2;
+    color: #C62828;
+    border: none;
+    border-radius: 6px;
+    padding: 0.75rem 1rem;
+    font-weight: 700;
+    font-size: 0.875rem;
+    letter-spacing: 0.03em;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    transition: background-color 0.2s, opacity 0.2s;
+}
+
+    .btn-cancelar-venta:hover:not(:disabled) {
+        background-color: #F4AAAA;
+    }
+
+    .btn-cancelar-venta:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
+
 /* UTILIDADES Y ALINEACIÓN */
 .text-center {
     text-align: center;
@@ -610,3 +638,186 @@
         opacity: 0.6;
         cursor: not-allowed;
     }
+
+/* ==========================================
+   CARTEL DE CONFIRMACIÓN: CANCELAR LA VENTA
+   (mismo estilo que los carteles de Pedidos)
+   ========================================== */
+.entrega-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 2000;
+}
+
+.entrega-modal {
+    background: white;
+    border-radius: 16px;
+    width: 100%;
+    max-width: 760px;
+    max-height: 92vh;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+}
+
+.entrega-cabecera {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 24px;
+    border-bottom: 1px solid #E5E5E5;
+}
+
+    .entrega-cabecera h3 {
+        margin: 0;
+        font-size: 16px;
+        font-weight: 800;
+        color: #222;
+    }
+
+.entrega-cerrar {
+    background: transparent;
+    border: none;
+    font-size: 26px;
+    line-height: 1;
+    color: #777;
+    cursor: pointer;
+}
+
+    .entrega-cerrar:hover:not(:disabled) {
+        color: #222;
+    }
+
+.entrega-cuerpo {
+    padding: 20px 24px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.entrega-pie {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    padding: 16px 24px;
+    border-top: 1px solid #E5E5E5;
+}
+
+.btn-accion {
+    border: none;
+    border-radius: 10px;
+    padding: 10px 20px;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all .2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+    .btn-accion:disabled {
+        opacity: .55;
+        cursor: not-allowed;
+    }
+
+.btn-modal-cancelar {
+    background: #E5E5E5;
+    color: #444;
+}
+
+    .btn-modal-cancelar:hover:not(:disabled) {
+        background: #D5D5D5;
+    }
+
+.btn-descartar {
+    background: #FFCDD2;
+    color: #C62828;
+}
+
+    .btn-descartar:hover:not(:disabled) {
+        background: #F4AAAA;
+    }
+
+/* ==========================================
+   BOTÓN DE RETORNO "Volver al listado" (estilo estándar de los módulos)
+========================================== */
+.header-acciones-top {
+    display: flex;
+    align-items: center;
+}
+
+.btn-secundario {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 22px;
+    background-color: #2F54EB;
+    color: #ffffff;
+    border: none;
+    border-radius: 30px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.2s ease-in-out;
+    box-shadow: 0 2px 6px rgba(47, 84, 235, 0.2);
+}
+
+    .btn-secundario:hover {
+        background-color: #1d39c4;
+        color: #ffffff;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 10px rgba(47, 84, 235, 0.3);
+    }
+
+    .btn-secundario:active {
+        transform: translateY(0);
+    }
+
+/* ==========================================
+   CARTEL DE AVISO (validaciones y errores)
+========================================== */
+.aviso-texto {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+    color: #333;
+    line-height: 1.4;
+}
+
+.btn-marcar-terminado {
+    background: #FFD56B;
+    color: #C26300;
+}
+
+    .btn-marcar-terminado:hover:not(:disabled) {
+        background: #F7CB61;
+    }
+
+.btn-aviso-error {
+    background: #FFCDD2;
+    color: #C62828;
+}
+
+    .btn-aviso-error:hover:not(:disabled) {
+        background: #F4AAAA;
+    }
+
+@media (max-width: 600px) {
+    .entrega-pie {
+        flex-direction: column-reverse;
+    }
+
+    .btn-accion {
+        width: 100%;
+        justify-content: center;
+    }
+}

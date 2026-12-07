@@ -1,4 +1,4 @@
-using LIBRERIA_M.Models.Auth;
+﻿using LIBRERIA_M.Models.Auth;
 using LIBRERIA_M.Models.Clientes;
 using LIBRERIA_M.Repositories.Cliente;
 using LIBRERIA_M.Seguridad;
@@ -9,7 +9,8 @@ using Microsoft.Data.SqlClient;
 namespace LIBRERIA_M.Controllers
 {
     // Todo el controlador exige sesión iniciada (Dueña o Empleada).
-    // Desactivar y reactivar clientes: solo la Dueña (CU15).
+    // Ver los desactivados, desactivar y reactivar clientes: solo la Dueña (CU15).
+    // Escribir las notas de un cliente: solo la Dueña (leerlas pueden ambas).
     // El usuario que registra cada pago se toma SIEMPRE del token (RNF12).
     [Authorize]
     [ApiController]
@@ -51,6 +52,22 @@ namespace LIBRERIA_M.Controllers
             return Ok(clientes);
         }
 
+        /// Obtiene los clientes desactivados. SOLO DUEÑA (es quien los reactiva).
+        [Authorize(Roles = RolesUsuario.Duena)]
+        [HttpGet("desactivados")]
+        public async Task<IActionResult> ListarDesactivados()
+        {
+            try
+            {
+                var clientes = await _clienteRepository.ListarClientesDesactivadosAsync();
+                return Ok(clientes);
+            }
+            catch (SqlException ex)
+            {
+                return BadRequest(new { mensaje = TraducirErrorSql(ex) });
+            }
+        }
+
         /// Búsqueda dinámica de clientes por Nombre, Apellido, DNI o Teléfono.
         [HttpGet("buscar")]
         public async Task<IActionResult> Buscar([FromQuery] string? texto)
@@ -86,7 +103,7 @@ namespace LIBRERIA_M.Controllers
             }
             catch (SqlException ex)
             {
-                return BadRequest(new { mensaje = ex.Message });
+                return BadRequest(new { mensaje = TraducirErrorSql(ex) });
             }
         }
 
@@ -106,7 +123,7 @@ namespace LIBRERIA_M.Controllers
             }
             catch (SqlException ex)
             {
-                return BadRequest(new { mensaje = ex.Message });
+                return BadRequest(new { mensaje = TraducirErrorSql(ex) });
             }
         }
 
@@ -122,7 +139,7 @@ namespace LIBRERIA_M.Controllers
             }
             catch (SqlException ex)
             {
-                return BadRequest(new { mensaje = ex.Message });
+                return BadRequest(new { mensaje = TraducirErrorSql(ex) });
             }
         }
 
@@ -138,7 +155,7 @@ namespace LIBRERIA_M.Controllers
             }
             catch (SqlException ex)
             {
-                return BadRequest(new { mensaje = ex.Message });
+                return BadRequest(new { mensaje = TraducirErrorSql(ex) });
             }
         }
 
@@ -174,6 +191,21 @@ namespace LIBRERIA_M.Controllers
             return Ok(pagos);
         }
 
+        /// Obtiene todos los pedidos del cliente (cualquier estado). Ambos roles.
+        [HttpGet("{id:int}/pedidos")]
+        public async Task<IActionResult> ObtenerHistorialPedidos(int id)
+        {
+            try
+            {
+                var pedidos = await _clienteRepository.ObtenerHistorialPedidosAsync(id);
+                return Ok(pedidos);
+            }
+            catch (SqlException ex)
+            {
+                return BadRequest(new { mensaje = TraducirErrorSql(ex) });
+            }
+        }
+
         /// Registra un abono/pago directo a una factura o global FIFO.
         [HttpPost("{id:int}/pagos")]
         public async Task<IActionResult> RegistrarPago(int id, [FromBody] RegistrarPagoClienteDto pagoDto)
@@ -203,8 +235,72 @@ namespace LIBRERIA_M.Controllers
             }
             catch (SqlException ex)
             {
-                return BadRequest(new { mensaje = ex.Message });
+                return BadRequest(new { mensaje = TraducirErrorSql(ex) });
             }
+        }
+
+        // ==========================================
+        // 4. NOTAS DEL CLIENTE
+        // ==========================================
+
+        /// Obtiene las notas de un cliente. Ambos roles pueden leerlas.
+        [HttpGet("{id:int}/notas")]
+        public async Task<IActionResult> ObtenerNotas(int id)
+        {
+            try
+            {
+                var notas = await _clienteRepository.ObtenerNotasAsync(id);
+                if (notas == null)
+                {
+                    return NotFound(new { mensaje = "Cliente no encontrado." });
+                }
+                return Ok(notas);
+            }
+            catch (SqlException ex)
+            {
+                return BadRequest(new { mensaje = TraducirErrorSql(ex) });
+            }
+        }
+
+        /// Guarda (reemplaza) las notas de un cliente. SOLO DUEÑA.
+        [Authorize(Roles = RolesUsuario.Duena)]
+        [HttpPut("{id:int}/notas")]
+        public async Task<IActionResult> ActualizarNotas(int id, [FromBody] ClienteNotasDto notasDto)
+        {
+            if (id != notasDto.IdCliente)
+            {
+                return BadRequest(new { mensaje = "El ID del cliente no coincide con el cuerpo de la solicitud." });
+            }
+
+            try
+            {
+                await _clienteRepository.ActualizarNotasAsync(id, notasDto.Notas);
+                return Ok(new { mensaje = "Notas guardadas correctamente." });
+            }
+            catch (SqlException ex)
+            {
+                return BadRequest(new { mensaje = TraducirErrorSql(ex) });
+            }
+        }
+
+        // ==========================================
+        // AUXILIAR: ERRORES DE SQL PARA LA PERSONA
+        // ==========================================
+
+        // Los errores propios de los procedimientos (número 50000 o mayor) se muestran tal cual;
+        // la clave duplicada (2627 y 2601: el único dato único de Cliente es el DNI) se explica
+        // con un texto claro; cualquier otro error técnico se reemplaza por un texto genérico
+        // (nunca se devuelve la traza).
+        private static string TraducirErrorSql(SqlException ex)
+        {
+            if (ex.Number == 2627 || ex.Number == 2601)
+            {
+                return "Ya existe un cliente con ese DNI.";
+            }
+
+            return ex.Number >= 50000
+                ? ex.Message
+                : "No se pudo completar la operación. Intentá nuevamente.";
         }
     }
 }

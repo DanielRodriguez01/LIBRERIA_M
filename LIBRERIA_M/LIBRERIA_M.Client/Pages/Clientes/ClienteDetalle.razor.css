@@ -131,6 +131,12 @@
         color: #ffffff;
     }
 
+    /* Pedido CANCELADO: gris (igual que en el listado de Pedidos) */
+    .badge.badge-cancelado {
+        background-color: #E0E0E0;
+        color: #616161;
+    }
+
 /* =======================================================
    4. PESTAÑAS DE NAVEGACIÓN INTERNA (HISTORIAL)
 ======================================================= */
@@ -212,6 +218,28 @@
     color: #a0aec0;
     font-size: 0.9rem;
 }
+
+/* Botón del ojo (ver pedido) en la pestaña Pedidos */
+.btn-ver-pedido {
+    width: 34px;
+    height: 34px;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: #3B82F6;
+    font-size: 16px;
+    cursor: pointer;
+    transition: .2s;
+}
+
+    .btn-ver-pedido:hover {
+        background: #EEF5FF;
+        color: #2563EB;
+        transform: scale(1.08);
+    }
 
 /* =======================================================
    6. PAGINACIÓN DE TABLAS
@@ -295,6 +323,12 @@
         outline: 0;
     }
 
+/* Caja de texto de la pestaña Notas */
+.textarea-notas {
+    min-height: 180px;
+    resize: vertical;
+}
+
 .input-group {
     display: flex;
     align-items: center;
@@ -365,4 +399,174 @@
     color: #e53e3e;
     margin-top: 4px;
     font-weight: 500;
+}
+
+/* =======================================================
+   9. MODALES DE AVISO Y CONFIRMACIÓN
+   (mismo estilo que Stock, Ventas y el cambio de estado de Detalle de Pedido)
+======================================================= */
+.entrega-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 2000;
+}
+
+.entrega-modal {
+    background: white;
+    border-radius: 16px;
+    width: 100%;
+    max-width: 760px;
+    max-height: 92vh;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+}
+
+.entrega-cabecera {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 24px;
+    border-bottom: 1px solid #E5E5E5;
+}
+
+    .entrega-cabecera h3 {
+        margin: 0;
+        font-size: 16px;
+        font-weight: 800;
+        color: #222;
+    }
+
+.entrega-cerrar {
+    background: transparent;
+    border: none;
+    font-size: 26px;
+    line-height: 1;
+    color: #777;
+    cursor: pointer;
+}
+
+    .entrega-cerrar:hover:not(:disabled) {
+        color: #222;
+    }
+
+.entrega-cuerpo {
+    padding: 20px 24px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.entrega-pie {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    padding: 16px 24px;
+    border-top: 1px solid #E5E5E5;
+}
+
+.btn-accion {
+    border: none;
+    border-radius: 10px;
+    padding: 10px 20px;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all .2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+    .btn-accion:disabled {
+        opacity: .55;
+        cursor: not-allowed;
+    }
+
+.btn-modal-cancelar {
+    background: #E5E5E5;
+    color: #444;
+}
+
+    .btn-modal-cancelar:hover:not(:disabled) {
+        background: #D5D5D5;
+    }
+
+/* Confirmar / éxito (verde) */
+.btn-marcar-entregado {
+    background: #4CAF50;
+    color: white;
+}
+
+    .btn-marcar-entregado:hover:not(:disabled) {
+        background: #388E3C;
+    }
+
+/* Advertencia (amarillo) */
+.btn-marcar-terminado {
+    background: #FFD56B;
+    color: #C26300;
+}
+
+    .btn-marcar-terminado:hover:not(:disabled) {
+        background: #F7CB61;
+    }
+
+/* Acción delicada: desactivar (rojo pastel) */
+.btn-descartar {
+    background: #FFCDD2;
+    color: #C62828;
+}
+
+    .btn-descartar:hover:not(:disabled) {
+        background: #F4AAAA;
+    }
+
+/* Cartel de aviso (validaciones y errores) */
+.aviso-texto {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+    color: #333;
+    line-height: 1.4;
+}
+
+.btn-aviso-error {
+    background: #FFCDD2;
+    color: #C62828;
+}
+
+    .btn-aviso-error:hover:not(:disabled) {
+        background: #F4AAAA;
+    }
+
+@media (max-width: 600px) {
+    .entrega-pie {
+        flex-direction: column-reverse;
+    }
+
+    .btn-accion {
+        width: 100%;
+        justify-content: center;
+    }
+}
+
+/* =======================================================
+   10. LISTA DE DATOS FALTANTES O INCORRECTOS (modal del formulario de cliente)
+======================================================= */
+.lista-errores {
+    list-style: disc;
+    text-align: left;
+    margin: 0;
+    padding-left: 22px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #333;
+    line-height: 1.7;
 }

@@ -13,22 +13,34 @@
     margin-bottom: 1rem;
 }
 
+/* BOTÓN DE RETORNO: píldora azul, igual que en los demás módulos.
+   Está dentro de .no-print, por lo que no sale al imprimir ni en el PDF. */
 .btn-volver {
-    background: transparent;
+    background-color: #2F54EB;
+    color: #ffffff;
     border: none;
-    color: #64748b;
+    border-radius: 30px;
+    padding: 0.6rem 1.4rem;
     font-size: 0.875rem;
     font-weight: 700;
+    letter-spacing: 0.03em;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
-    padding: 0;
-    transition: color 0.2s;
+    box-shadow: 0 2px 6px rgba(47, 84, 235, 0.2);
+    transition: all 0.2s ease-in-out;
 }
 
     .btn-volver:hover {
-        color: #0f172a;
+        background-color: #1d39c4;
+        color: #ffffff;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 10px rgba(47, 84, 235, 0.3);
+    }
+
+    .btn-volver:active {
+        transform: translateY(0);
     }
 
 .card-principal {

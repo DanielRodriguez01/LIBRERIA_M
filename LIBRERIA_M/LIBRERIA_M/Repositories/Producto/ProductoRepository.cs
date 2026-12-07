@@ -1,4 +1,4 @@
-﻿using Dapper;
+using Dapper;
 using LIBRERIA_M.Data;
 using LIBRERIA_M.Models.Stock;
 
@@ -114,6 +114,31 @@ namespace LIBRERIA_M.Repositories.Producto
                 {
                     Busqueda = texto,
                     FiltroStock = "Todos"
+                },
+                commandType: System.Data.CommandType.StoredProcedure);
+        }
+
+        // Alta o edición de producto + compra automática si el stock sube (una sola transacción).
+        // El usuario llega desde el token (lo asigna el controlador).
+        public async Task<ProductoGuardadoResultadoDto?> GuardarProductoConCompra(GuardarProductoConCompraDto dto, int idUsuario)
+        {
+            using var connection = _connectionFactory.CreateConnection();
+
+            return await connection.QueryFirstOrDefaultAsync<ProductoGuardadoResultadoDto>(
+                "dbo.sp_GuardarProductoConCompra",
+                new
+                {
+                    dto.IdProducto,
+                    dto.Nombre,
+                    dto.Descripcion,
+                    dto.PrecioUnitario,
+                    dto.StockActual,
+                    dto.StockOriginal,
+                    dto.StockMinimo,
+                    dto.Imagen,
+                    dto.PrecioSugerido,
+                    dto.IdProveedor,
+                    IdUsuario = idUsuario
                 },
                 commandType: System.Data.CommandType.StoredProcedure);
         }

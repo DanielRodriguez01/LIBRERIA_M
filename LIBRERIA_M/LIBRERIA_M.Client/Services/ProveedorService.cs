@@ -1,5 +1,6 @@
-﻿using LIBRERIA_M.Client.Models.Proveedor;
+using LIBRERIA_M.Client.Models.Proveedor;
 using System.Net.Http.Json;
+using System.Text.Json;
 
 namespace LIBRERIA_M.Client.Services
 {
@@ -29,10 +30,12 @@ namespace LIBRERIA_M.Client.Services
             return await _http.GetFromJsonAsync<ProveedorDto>($"api/proveedores/{id}");
         }
 
+        // CAMBIO: ahora lee el mensaje real de la API (por ejemplo "CUIT duplicado")
+        // en lugar del texto genérico del código de estado.
         public async Task<int> CrearProveedor(CrearProveedorDto proveedor)
         {
             var response = await _http.PostAsJsonAsync("api/proveedores", proveedor);
-            response.EnsureSuccessStatusCode();
+            await ProcesarRespuestaError(response);
 
             return await response.Content.ReadFromJsonAsync<int>();
         }
@@ -76,6 +79,69 @@ namespace LIBRERIA_M.Client.Services
         {
             var response = await _http.PostAsJsonAsync("api/proveedores/pagos", dto);
             return response.IsSuccessStatusCode;
+        }
+
+        // ==========================================
+        // MANEJO DE ERRORES DE LA API (campo "mensaje")
+        // ==========================================
+        private static async Task ProcesarRespuestaError(HttpResponseMessage response)
+        {
+            if (response.IsSuccessStatusCode)
+                return;
+
+            var content = await response.Content.ReadAsStringAsync();
+
+            try
+            {
+                using var doc = JsonDocument.Parse(content);
+
+                if (doc.RootElement.ValueKind == JsonValueKind.Object
+                    && doc.RootElement.TryGetProperty("mensaje", out var mensajeProp)
+                    && mensajeProp.ValueKind == JsonValueKind.String
+                    && !string.IsNullOrWhiteSpace(mensajeProp.GetString()))
+                {
+                    throw new Exception(mensajeProp.GetString());
+                }
+            }
+            catch (JsonException)
+            {
+                // Si no es un JSON, se usa el texto tal cual
+            }
+
+            if (response.StatusCode == System.Net.HttpStatusCode.Forbidden)
+                throw new Exception("No tiene permiso para realizar esta acción.");
+
+            throw new Exception(!string.IsNullOrWhiteSpace(content)
+                ? LimpiarMensajeTecnico(content)
+                : "Ocurrió un error inesperado al procesar la solicitud.");
+        }
+
+        // Si el servidor mandó una traza técnica completa, por ejemplo:
+        //   "Microsoft.Data.SqlClient.SqlException (0x80131904): Ya existe un proveedor ... CUIT.
+        //      at Microsoft.Data.SqlClient..."
+        // se deja solo el mensaje para la persona: "Ya existe un proveedor ... CUIT."
+        private static string LimpiarMensajeTecnico(string contenido)
+        {
+            var texto = contenido.Trim();
+            var primeraLinea = texto.Split('\n')[0].Trim();
+
+            var indiceException = primeraLinea.IndexOf("Exception", StringComparison.Ordinal);
+
+            if (indiceException >= 0)
+            {
+                var indiceMensaje = primeraLinea.IndexOf(": ", indiceException, StringComparison.Ordinal);
+
+                if (indiceMensaje >= 0)
+                {
+                    var mensaje = primeraLinea.Substring(indiceMensaje + 2).Trim();
+
+                    if (!string.IsNullOrWhiteSpace(mensaje))
+                        return mensaje;
+                }
+            }
+
+            // Si trae líneas de traza ("   at ..."), solo se usa la primera
+            return texto.Contains("\n   at ", StringComparison.Ordinal) ? primeraLinea : texto;
         }
     }
 }

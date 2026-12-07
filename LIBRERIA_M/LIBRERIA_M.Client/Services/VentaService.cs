@@ -1,5 +1,6 @@
-﻿using LIBRERIA_M.Client.Models.Ventas;
+using LIBRERIA_M.Client.Models.Ventas;
 using System.Net.Http.Json;
+using System.Text.Json;
 using System.Web;
 
 namespace LIBRERIA_M.Client.Services
@@ -51,30 +52,81 @@ namespace LIBRERIA_M.Client.Services
             return await _http.GetFromJsonAsync<NumeroFacturaDto>("api/Ventas/siguiente-numero");
         }
 
+        // Si el servidor rechaza la venta (por ejemplo, falta de stock) lanza una Exception
+        // con el mensaje claro para la persona.
         public async Task<VentaDetalleCompletoDto?> CrearVenta(VentaCreacionDto ventaDto)
         {
             var response = await _http.PostAsJsonAsync("api/Ventas", ventaDto);
 
-            if (response.IsSuccessStatusCode)
-            {
-                return await response.Content.ReadFromJsonAsync<VentaDetalleCompletoDto>();
-            }
+            await ProcesarRespuestaError(response);
 
-            var error = await response.Content.ReadAsStringAsync();
-            throw new Exception(error);
+            return await response.Content.ReadFromJsonAsync<VentaDetalleCompletoDto>();
         }
 
         public async Task<RespuestaPagoVentaDto?> RegistrarPago(PagoVentaCreacionDto pagoDto)
         {
             var response = await _http.PostAsJsonAsync("api/Ventas/pago", pagoDto);
 
+            await ProcesarRespuestaError(response);
+
+            return await response.Content.ReadFromJsonAsync<RespuestaPagoVentaDto>();
+        }
+
+        // ==========================================
+        // MANEJO DE ERRORES DE LA API
+        // Lee el campo "mensaje" y, si no está, el primer error de validación del modelo.
+        // Así la persona ve "No hay stock suficiente de X" y no un texto técnico con llaves.
+        // ==========================================
+        private static async Task ProcesarRespuestaError(HttpResponseMessage response)
+        {
             if (response.IsSuccessStatusCode)
+                return;
+
+            var content = await response.Content.ReadAsStringAsync();
+
+            try
             {
-                return await response.Content.ReadFromJsonAsync<RespuestaPagoVentaDto>();
+                using var doc = JsonDocument.Parse(content);
+
+                if (doc.RootElement.ValueKind == JsonValueKind.Object)
+                {
+                    if (doc.RootElement.TryGetProperty("mensaje", out var mensajeProp)
+                        && mensajeProp.ValueKind == JsonValueKind.String
+                        && !string.IsNullOrWhiteSpace(mensajeProp.GetString()))
+                    {
+                        throw new Exception(mensajeProp.GetString());
+                    }
+
+                    if (doc.RootElement.TryGetProperty("errors", out var erroresProp)
+                        && erroresProp.ValueKind == JsonValueKind.Object)
+                    {
+                        foreach (var campo in erroresProp.EnumerateObject())
+                        {
+                            if (campo.Value.ValueKind != JsonValueKind.Array)
+                                continue;
+
+                            foreach (var error in campo.Value.EnumerateArray())
+                            {
+                                var texto = error.GetString();
+
+                                if (!string.IsNullOrWhiteSpace(texto))
+                                    throw new Exception(texto);
+                            }
+                        }
+                    }
+                }
+            }
+            catch (JsonException)
+            {
+                // Si no es un JSON, se usa el texto tal cual
             }
 
-            var error = await response.Content.ReadAsStringAsync();
-            throw new Exception(error);
+            if (response.StatusCode == System.Net.HttpStatusCode.Forbidden)
+                throw new Exception("No tiene permiso para realizar esta acción.");
+
+            throw new Exception(!string.IsNullOrWhiteSpace(content)
+                ? content
+                : "Ocurrió un error inesperado al procesar la solicitud.");
         }
     }
 }

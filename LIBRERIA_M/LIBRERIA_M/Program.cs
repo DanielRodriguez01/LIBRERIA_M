@@ -1,5 +1,3 @@
-using LIBRERIA_M.Client.Pages;
-using LIBRERIA_M.Client.Services;
 using LIBRERIA_M.Components;
 using LIBRERIA_M.Data;
 using LIBRERIA_M.Models.Auth;
@@ -16,7 +14,6 @@ using LIBRERIA_M.Seguridad;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.IdentityModel.Tokens;
-using System.Net.Http;
 using System.Security.Claims;
 using System.Text;
 
@@ -95,25 +92,9 @@ builder.Services.AddScoped<IPasswordHasher<Usuario>, PasswordHasher<Usuario>>();
 
 // ============================================================
 
-// Modificado para que tome automáticamente localhost en tu PC y ltempurl en la nube
-builder.Services.AddScoped(sp =>
-{
-    var navigationManager = sp.GetRequiredService<Microsoft.AspNetCore.Components.NavigationManager>();
-    return new HttpClient
-    {
-        BaseAddress = new Uri(navigationManager.BaseUri)
-    };
-});
-
-// Servicios para Blazor Client y prerenderizado
-builder.Services.AddScoped<ClienteService>();
-builder.Services.AddScoped<ProductoService>();
-builder.Services.AddScoped<CompraService>();
-builder.Services.AddScoped<PedidoService>();
-builder.Services.AddScoped<ProveedorService>();
-builder.Services.AddScoped<VentaService>();
-builder.Services.AddScoped<PanelControlService>();
-builder.Services.AddScoped<EstadisticasService>();
+// NOTA: antes acá se registraban un HttpClient y los servicios del Client (ClienteService, VentaService, etc.)
+// para el prerenderizado en el servidor. Ya no hacen falta: todas las pantallas corren en el navegador
+// (WebAssembly sin prerenderizado) y esos servicios se registran en el Program.cs del Client.
 
 var app = builder.Build();
 

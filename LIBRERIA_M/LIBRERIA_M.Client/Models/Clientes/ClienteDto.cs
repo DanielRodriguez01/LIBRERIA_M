@@ -18,12 +18,13 @@ namespace LIBRERIA_M.Client.Models.Clientes
         [RegularExpression(@"^\d{7,8}$", ErrorMessage = "El DNI debe contener entre 7 y 8 números.")]
         public string DNI { get; set; } = string.Empty;
 
-        [StringLength(50, ErrorMessage = "Máximo 50 caracteres.")]
+        [StringLength(30, ErrorMessage = "Máximo 30 caracteres.")]
         public string? Telefono { get; set; }
 
         [StringLength(200, ErrorMessage = "Máximo 200 caracteres.")]
         public string? Direccion { get; set; }
 
+        [StringLength(150, ErrorMessage = "Máximo 150 caracteres.")]
         [EmailAddress(ErrorMessage = "Ingrese un email válido.")]
         public string? Email { get; set; }
 
@@ -35,9 +36,9 @@ namespace LIBRERIA_M.Client.Models.Clientes
 
         public bool Estado { get; set; } = true;
 
-        
+
         public decimal Deuda { get; set; }
 
-        public DateTime FechaAlta { get; set; } 
+        public DateTime FechaAlta { get; set; }
     }
 }

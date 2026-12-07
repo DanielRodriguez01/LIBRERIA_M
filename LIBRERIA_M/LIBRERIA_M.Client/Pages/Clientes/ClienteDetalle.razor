@@ -8,7 +8,6 @@
 
 @inject NavigationManager Navigation
 @inject ClienteService ClienteService
-@inject IJSRuntime JS
 
 <PageTitle>
     @(EsNuevo ? "Crear Cliente" : "Detalle Cliente")
@@ -39,25 +38,6 @@
         }
     </div>
 
-    <!-- MENSAJE DE ERROR O ÉXITO -->
-    @if (!string.IsNullOrEmpty(mensajeError))
-    {
-        <div class="alert alert-danger alert-dismissible fade show mb-3 shadow-sm" role="alert">
-            <i class="fa-solid fa-triangle-exclamation me-2"></i>
-            <strong>Atención:</strong> @mensajeError
-            <button type="button" class="btn-close" @onclick="() => mensajeError = null"></button>
-        </div>
-    }
-
-    @if (!string.IsNullOrEmpty(mensajeExito))
-    {
-        <div class="alert alert-success alert-dismissible fade show mb-3 shadow-sm" role="alert">
-            <i class="fa-solid fa-circle-check me-2"></i>
-            @mensajeExito
-            <button type="button" class="btn-close" @onclick="() => mensajeExito = null"></button>
-        </div>
-    }
-
     @if (cargando)
     {
         <div class="text-center py-5">
@@ -70,39 +50,63 @@
         <!-- VISTA FORMULARIO: CREACIÓN O EDICIÓN COMPLETA -->
         <div class="card shadow-sm border-0 p-4">
             <h4 class="fw-bold mb-4">@(EsNuevo ? "Nuevo Cliente" : "Editar Cliente")</h4>
-            <EditForm Model="cliente" OnValidSubmit="GuardarCliente">
+            <EditForm Model="cliente" OnValidSubmit="GuardarCliente" OnInvalidSubmit="MostrarErroresFormulario" novalidate>
                 <DataAnnotationsValidator />
 
                 <div class="row g-3">
                     <div class="col-md-6">
                         <label class="form-label fw-bold">Nombre *</label>
-                        <InputText class="form-control" @bind-Value="cliente.Nombre" placeholder="Ej. Daniel" />
+                        <InputText class="form-control" @bind-Value="cliente.Nombre" @bind-Value:after='() => LimpiarErrorServidor("Nombre")' placeholder="Ej. Daniel" />
                         <ValidationMessage For="@(() => cliente.Nombre)" />
+                        @if (TieneErrorServidor("Nombre"))
+                        {
+                            <div class="validation-message">@erroresServidor["Nombre"]</div>
+                        }
                     </div>
                     <div class="col-md-6">
                         <label class="form-label fw-bold">Apellido *</label>
-                        <InputText class="form-control" @bind-Value="cliente.Apellido" placeholder="Ej. Rodriguez" />
+                        <InputText class="form-control" @bind-Value="cliente.Apellido" @bind-Value:after='() => LimpiarErrorServidor("Apellido")' placeholder="Ej. Rodriguez" />
                         <ValidationMessage For="@(() => cliente.Apellido)" />
+                        @if (TieneErrorServidor("Apellido"))
+                        {
+                            <div class="validation-message">@erroresServidor["Apellido"]</div>
+                        }
                     </div>
                     <div class="col-md-6">
                         <label class="form-label fw-bold">DNI *</label>
-                        <InputText class="form-control" @bind-Value="cliente.DNI" placeholder="Sin puntos ni espacios" />
+                        <InputText class="form-control" @bind-Value="cliente.DNI" @bind-Value:after='() => LimpiarErrorServidor("DNI")' placeholder="Sin puntos ni espacios" />
                         <ValidationMessage For="@(() => cliente.DNI)" />
+                        @if (TieneErrorServidor("DNI"))
+                        {
+                            <div class="validation-message">@erroresServidor["DNI"]</div>
+                        }
                     </div>
                     <div class="col-md-6">
                         <label class="form-label fw-bold">Teléfono</label>
-                        <InputText class="form-control" @bind-Value="cliente.Telefono" placeholder="Ej. 99994444" />
+                        <InputText class="form-control" @bind-Value="cliente.Telefono" @bind-Value:after='() => LimpiarErrorServidor("Telefono")' placeholder="Ej. 99994444" />
                         <ValidationMessage For="@(() => cliente.Telefono)" />
+                        @if (TieneErrorServidor("Telefono"))
+                        {
+                            <div class="validation-message">@erroresServidor["Telefono"]</div>
+                        }
                     </div>
                     <div class="col-md-6">
                         <label class="form-label fw-bold">Email</label>
-                        <InputText class="form-control" @bind-Value="cliente.Email" placeholder="correo@ejemplo.com" />
+                        <InputText class="form-control" @bind-Value="cliente.Email" @bind-Value:after='() => LimpiarErrorServidor("Email")' placeholder="correo@ejemplo.com" />
                         <ValidationMessage For="@(() => cliente.Email)" />
+                        @if (TieneErrorServidor("Email"))
+                        {
+                            <div class="validation-message">@erroresServidor["Email"]</div>
+                        }
                     </div>
                     <div class="col-md-6">
                         <label class="form-label fw-bold">Dirección</label>
-                        <InputText class="form-control" @bind-Value="cliente.Direccion" placeholder="Ej. Av. Mayo 111" />
+                        <InputText class="form-control" @bind-Value="cliente.Direccion" @bind-Value:after='() => LimpiarErrorServidor("Direccion")' placeholder="Ej. Av. Mayo 111" />
                         <ValidationMessage For="@(() => cliente.Direccion)" />
+                        @if (TieneErrorServidor("Direccion"))
+                        {
+                            <div class="validation-message">@erroresServidor["Direccion"]</div>
+                        }
                     </div>
                     <div class="col-md-6">
                         <label class="form-label fw-bold">Tipo de Cliente</label>
@@ -113,7 +117,12 @@
                     </div>
                     <div class="col-md-6">
                         <label class="form-label fw-bold">Descuento (%)</label>
-                        <InputNumber class="form-control" @bind-Value="cliente.PorcentajeDescuento" min="0" max="100" disabled="@(!EsClienteParticular)" />
+                        <InputNumber class="form-control" @bind-Value="cliente.PorcentajeDescuento" @bind-Value:after='() => LimpiarErrorServidor("PorcentajeDescuento")' min="0" max="100" disabled="@(!EsClienteParticular)" />
+                        <ValidationMessage For="@(() => cliente.PorcentajeDescuento)" />
+                        @if (TieneErrorServidor("PorcentajeDescuento"))
+                        {
+                            <div class="validation-message">@erroresServidor["PorcentajeDescuento"]</div>
+                        }
                     </div>
                 </div>
 
@@ -142,6 +151,7 @@
                         <div><i class="fa-solid fa-phone me-2 text-muted"></i><strong>TELÉFONO :</strong> @(string.IsNullOrEmpty(cliente.Telefono) ? "-" : cliente.Telefono)</div>
                         <div><i class="fa-solid fa-location-dot me-2 text-muted"></i><strong>DIRECCIÓN :</strong> @(string.IsNullOrEmpty(cliente.Direccion) ? "-" : cliente.Direccion)</div>
                         <div><i class="fa-solid fa-envelope me-2 text-muted"></i><strong>EMAIL :</strong> @(string.IsNullOrEmpty(cliente.Email) ? "-" : cliente.Email)</div>
+                        <div><i class="fa-solid fa-tag me-2 text-muted"></i><strong>TIPO DE CLIENTE :</strong> @TextoTipoCliente</div>
                         <div><strong>CLIENTE DESDE:</strong> @cliente.FechaAlta.ToString("dd/MM/yyyy")</div>
                     </div>
                 </div>
@@ -358,17 +368,132 @@
                     }
                     else if (pestanaActiva == "Pedidos")
                     {
-                        <div class="text-center text-muted py-5">
-                            <i class="fa-solid fa-box-open fa-2x mb-2 d-block"></i>
-                            No existen pedidos pendientes.
-                        </div>
+                        @if (!historialPedidos.Any())
+                        {
+                            <div class="text-center text-muted py-5">
+                                <i class="fa-solid fa-box-open fa-2x mb-2 d-block"></i>
+                                El cliente aún no registra pedidos.
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="table-responsive">
+                                <table class="table table-hover align-middle">
+                                    <thead>
+                                        <tr class="table-light">
+                                            <th class="text-nowrap">Nº PEDIDO</th>
+                                            <th class="text-nowrap">FECHA</th>
+                                            <th class="text-nowrap">ENTREGA</th>
+                                            <th class="text-nowrap text-center">ESTADO</th>
+                                            <th class="text-nowrap">COMPROBANTE</th>
+                                            <th class="text-nowrap text-end">TOTAL</th>
+                                            <th class="text-nowrap text-center">VER</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var ped in listaPedidosPaginada)
+                                        {
+                                            <tr>
+                                                <td class="text-nowrap fw-bold">@(string.IsNullOrWhiteSpace(ped.NumeroPedido) ? "-" : ped.NumeroPedido)</td>
+                                                <td class="text-nowrap">@ped.FechaPedido.ToString("dd/MM/yyyy")</td>
+                                                <td class="text-nowrap">@(ped.FechaEntrega.HasValue ? ped.FechaEntrega.Value.ToString("dd/MM/yyyy") : "-")</td>
+                                                <td class="text-nowrap text-center">
+                                                    <span class="@ClaseBadgePedido(ped.Estado)">@TextoEstadoPedido(ped.Estado)</span>
+                                                </td>
+                                                <td class="text-nowrap">
+                                                    @if (ped.IdVenta.HasValue && !string.IsNullOrWhiteSpace(ped.NumeroFactura))
+                                                    {
+                                                        <a href="/ventas/@ped.IdVenta.Value" class="fw-bold text-decoration-none" title="Ver el comprobante de la venta">@ped.NumeroFactura</a>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span class="text-muted">-</span>
+                                                    }
+                                                </td>
+                                                <td class="text-nowrap text-end">$ @ped.Total.ToString("N2")</td>
+                                                <td class="text-nowrap text-center">
+                                                    <button type="button" class="btn-ver-pedido" title="Ver pedido" @onclick="() => VerPedido(ped.IdPedido)">
+                                                        <i class="fa-solid fa-eye"></i>
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <!-- PIE DE TABLA CON PAGINACIÓN PARA PEDIDOS -->
+                            <div class="pie-tabla border-top pt-2">
+                                <div class="info-registros">
+                                    Mostrando @(((paginaPedidos - 1) * elementosPorPagina) + 1) a @Math.Min(paginaPedidos * elementosPorPagina, totalPedidos) de @totalPedidos pedidos
+                                </div>
+                                <div class="paginacion">
+                                    <button class="btn-pagina" @onclick="() => CambiarPaginaPedidos(paginaPedidos - 1)" disabled="@(paginaPedidos == 1)">
+                                        <i class="fa-solid fa-chevron-left"></i>
+                                    </button>
+
+                                    @foreach (var p in PaginasVisiblesPedidos)
+                                    {
+                                        var numPagina = p;
+                                        <button class="btn-pagina @(paginaPedidos == numPagina ? "activa" : "")" @onclick="() => CambiarPaginaPedidos(numPagina)">
+                                            @numPagina
+                                        </button>
+                                    }
+
+                                    <button class="btn-pagina" @onclick="() => CambiarPaginaPedidos(paginaPedidos + 1)" disabled="@(paginaPedidos == totalPaginasPedidos)">
+                                        <i class="fa-solid fa-chevron-right"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        }
                     }
                     else if (pestanaActiva == "Notas")
                     {
-                        <div class="text-center text-muted py-5">
-                            <i class="fa-solid fa-note-sticky fa-2x mb-2 d-block"></i>
-                            Sin observaciones anotadas.
-                        </div>
+                        <!-- NOTAS: solo la Dueña las escribe; la Empleada las lee -->
+                        <AuthorizeView Roles="@RolesUsuario.Duena">
+                            <Authorized>
+                                <div>
+                                    <label class="form-label small fw-bold">Notas sobre el cliente</label>
+                                    <textarea class="form-control textarea-notas"
+                                              rows="8"
+                                              maxlength="2000"
+                                              placeholder="Escribí acá lo que quieras recordar de este cliente..."
+                                              @bind="notasTexto"
+                                              @bind:event="oninput"></textarea>
+
+                                    <div class="d-flex justify-content-between align-items-center mt-2">
+                                        <small class="text-muted">@((notasTexto ?? "").Length) / @MaxCaracteresNotas caracteres</small>
+
+                                        <button type="button"
+                                                class="btn btn-info text-white fw-bold px-4"
+                                                @onclick="GuardarNotas"
+                                                disabled="@(!HayCambiosNotas || guardandoNotas)">
+                                            @if (guardandoNotas)
+                                            {
+                                                <span class="spinner-border spinner-border-sm me-1" role="status"></span>
+                                                <span>Guardando...</span>
+                                            }
+                                            else
+                                            {
+                                                <i class="fa-solid fa-floppy-disk me-1"></i>
+                                                <span>GUARDAR NOTAS</span>
+                                            }
+                                        </button>
+                                    </div>
+                                </div>
+                            </Authorized>
+                            <NotAuthorized>
+                                <div>
+                                    <label class="form-label small fw-bold">Notas sobre el cliente</label>
+                                    <textarea class="form-control textarea-notas"
+                                              rows="8"
+                                              readonly
+                                              placeholder="Sin observaciones anotadas."
+                                              value="@notasGuardadas"></textarea>
+                                    <small class="text-muted d-block mt-2">Solo la Dueña puede modificar las notas.</small>
+                                </div>
+                            </NotAuthorized>
+                        </AuthorizeView>
                     }
 
                 </div>
@@ -441,6 +566,67 @@
         </div>
     }
 
+    <!-- ========================= -->
+    <!-- MODAL DE CONFIRMACIÓN: DESACTIVAR CLIENTE -->
+    <!-- ========================= -->
+    @if (mostrarConfirmarDesactivar)
+    {
+        <div class="entrega-overlay">
+            <div class="entrega-modal" style="max-width: 480px;">
+                <div class="entrega-cabecera">
+                    <h3>DESACTIVAR CLIENTE</h3>
+                    <button type="button" class="entrega-cerrar" @onclick="CerrarConfirmarDesactivar" disabled="@desactivando">×</button>
+                </div>
+                <div class="entrega-cuerpo text-center py-4">
+                    <i class="fa-solid fa-ban text-danger fa-3x mb-3"></i>
+                    <p class="fw-bold mb-2">@($"¿Desea desactivar al cliente {cliente.Apellido}, {cliente.Nombre}?")</p>
+                    <p class="text-muted small mb-0">El cliente dejará de aparecer en el listado. No se puede desactivar si tiene saldo pendiente.</p>
+                </div>
+                <div class="entrega-pie">
+                    <button type="button" class="btn-accion btn-modal-cancelar" @onclick="CerrarConfirmarDesactivar" disabled="@desactivando">CANCELAR</button>
+                    <button type="button" class="btn-accion btn-descartar" @onclick="DesactivarCliente" disabled="@desactivando">
+                        @(desactivando ? "PROCESANDO..." : "DESACTIVAR")
+                    </button>
+                </div>
+            </div>
+        </div>
+    }
+
+    <!-- ========================= -->
+    <!-- MODAL DE AVISO (validaciones, errores y confirmaciones) -->
+    <!-- ========================= -->
+    @if (mostrarAviso)
+    {
+        <div class="entrega-overlay">
+            <div class="entrega-modal" style="max-width: 480px;">
+                <div class="entrega-cabecera">
+                    <h3>@avisoTitulo</h3>
+                    <button type="button" class="entrega-cerrar" @onclick="CerrarAviso">×</button>
+                </div>
+                <div class="entrega-cuerpo text-center py-4">
+                    <i class="@avisoIcono @avisoClaseIcono fa-3x mb-3"></i>
+                    <p class="aviso-texto">@avisoMensaje</p>
+                    @if (avisoLista.Count > 0)
+                    {
+                        <ul class="lista-errores">
+                            @foreach (var item in avisoLista)
+                            {
+                                <li>@item</li>
+                            }
+                        </ul>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(avisoDetalle))
+                    {
+                        <p class="text-muted small mb-0">@avisoDetalle</p>
+                    }
+                </div>
+                <div class="entrega-pie">
+                    <button type="button" class="btn-accion @avisoClaseBoton" @onclick="CerrarAviso">ENTENDIDO</button>
+                </div>
+            </div>
+        </div>
+    }
+
 </div>
 
 @code {
@@ -457,12 +643,11 @@
     private ClienteResumenDto resumenCliente = new();
     private List<ClienteHistorialCompraDto> historialCompras = new();
     private List<ClienteHistorialPagoDto> historialPagos = new();
+    private List<ClienteHistorialPedidoDto> historialPedidos = new();
 
     private bool cargando = false;
     private bool modoEdicion = false;
     private bool procesandoPago = false;
-    private string? mensajeError = null;
-    private string? mensajeExito = null;
     private string pestanaActiva = "Compras";
 
     // Formulario de Pago
@@ -471,10 +656,49 @@
     private string metodoPago = "Efectivo";
     private string? observacionesPago = null;
 
+    // NOTAS DEL CLIENTE (solo la Dueña las escribe)
+    private const int MaxCaracteresNotas = 2000;
+    private string notasGuardadas = "";
+    private string notasTexto = "";
+    private bool guardandoNotas = false;
+    private bool HayCambiosNotas => (notasTexto ?? "") != notasGuardadas;
+
+    // MODAL DE CONFIRMACIÓN: DESACTIVAR CLIENTE
+    private bool mostrarConfirmarDesactivar = false;
+    private bool desactivando = false;
+
+    // MODAL DE AVISO (patrón de Stock y Ventas)
+    private enum TipoAviso { Advertencia, Error, Exito }
+
+    private bool mostrarAviso;
+    private string avisoTitulo = "", avisoMensaje = "";
+    private string? avisoDetalle;
+    private List<string> avisoLista = new();
+    private string avisoIcono = "fa-solid fa-triangle-exclamation";
+    private string avisoClaseIcono = "text-warning";
+    private string avisoClaseBoton = "btn-marcar-terminado";
+
+    // ERRORES DEL FORMULARIO DE CLIENTE
+    // Mensajes que devuelve el servidor (por ejemplo DNI repetido), por casilla.
+    // Se muestran en rojo debajo de la casilla y se borran cuando la persona la modifica.
+    private readonly Dictionary<string, string> erroresServidor = new();
+
+    private static readonly (string Campo, string Etiqueta)[] CamposFormulario =
+    {
+        (nameof(ClienteDto.Nombre), "Nombre"),
+        (nameof(ClienteDto.Apellido), "Apellido"),
+        (nameof(ClienteDto.DNI), "DNI"),
+        (nameof(ClienteDto.Telefono), "Teléfono"),
+        (nameof(ClienteDto.Email), "Email"),
+        (nameof(ClienteDto.Direccion), "Dirección"),
+        (nameof(ClienteDto.PorcentajeDescuento), "Descuento")
+    };
+
     // PAGINACIÓN EN CLIENTE
     private int elementosPorPagina = 5;
     private int paginaCompras = 1;
     private int paginaPagos = 1;
+    private int paginaPedidos = 1;
 
     private int totalCompras => historialCompras.Count;
     private int totalPaginasCompras => (int)Math.Ceiling((double)totalCompras / elementosPorPagina);
@@ -486,13 +710,25 @@
     private IEnumerable<ClienteHistorialPagoDto> listaPagosPaginada =>
         historialPagos.Skip((paginaPagos - 1) * elementosPorPagina).Take(elementosPorPagina);
 
+    private int totalPedidos => historialPedidos.Count;
+    private int totalPaginasPedidos => (int)Math.Ceiling((double)totalPedidos / elementosPorPagina);
+    private IEnumerable<ClienteHistorialPedidoDto> listaPedidosPaginada =>
+        historialPedidos.Skip((paginaPedidos - 1) * elementosPorPagina).Take(elementosPorPagina);
+
     private List<int> PaginasVisiblesCompras => ObtenerPaginasVisibles(paginaCompras, totalPaginasCompras);
     private List<int> PaginasVisiblesPagos => ObtenerPaginasVisibles(paginaPagos, totalPaginasPagos);
+    private List<int> PaginasVisiblesPedidos => ObtenerPaginasVisibles(paginaPedidos, totalPaginasPedidos);
 
     private bool EsNuevo => !IdCliente.HasValue;
 
     // El descuento solo se puede definir para clientes "Particular"
     private bool EsClienteParticular => cliente.TipoCliente == "Particular";
+
+    // Texto de la tarjeta de información: "Particular (10% de descuento)" o "Normal"
+    private string TextoTipoCliente =>
+        string.Equals(cliente.TipoCliente, "Particular", StringComparison.OrdinalIgnoreCase)
+            ? $"Particular ({cliente.PorcentajeDescuento:0.##}% de descuento)"
+            : "Normal";
 
     protected override async Task OnInitializedAsync()
     {
@@ -502,12 +738,13 @@
         }
     }
 
-    private async Task CargarClienteExistente()
+    // recargarNotas = false: se usa después de registrar un pago o cancelar la edición,
+    // para no pisar lo que la Dueña haya escrito en las notas y todavía no guardó.
+    private async Task<bool> CargarClienteExistente(bool recargarNotas = true)
     {
-        if (!IdCliente.HasValue) return;
+        if (!IdCliente.HasValue) return false;
 
         cargando = true;
-        mensajeError = null;
 
         try
         {
@@ -519,15 +756,34 @@
                 var resumenTask = ClienteService.ObtenerResumenClienteAsync(IdCliente.Value);
                 var comprasTask = ClienteService.ObtenerHistorialComprasAsync(IdCliente.Value);
                 var pagosTask = ClienteService.ObtenerHistorialPagosAsync(IdCliente.Value);
+                var pedidosTask = ClienteService.ObtenerHistorialPedidosAsync(IdCliente.Value);
+                Task<ClienteNotasDto?>? notasTask = recargarNotas
+                    ? ClienteService.ObtenerNotasAsync(IdCliente.Value)
+                    : null;
 
-                await Task.WhenAll(resumenTask, comprasTask, pagosTask);
+                var tareas = new List<Task> { resumenTask, comprasTask, pagosTask, pedidosTask };
+                if (notasTask != null)
+                {
+                    tareas.Add(notasTask);
+                }
+
+                await Task.WhenAll(tareas);
 
                 resumenCliente = await resumenTask ?? new ClienteResumenDto { IdCliente = IdCliente.Value };
                 historialCompras = await comprasTask ?? new List<ClienteHistorialCompraDto>();
                 historialPagos = await pagosTask ?? new List<ClienteHistorialPagoDto>();
+                historialPedidos = await pedidosTask ?? new List<ClienteHistorialPedidoDto>();
+
+                if (notasTask != null)
+                {
+                    var notas = await notasTask;
+                    notasGuardadas = notas?.Notas ?? "";
+                    notasTexto = notasGuardadas;
+                }
 
                 paginaCompras = 1;
                 paginaPagos = 1;
+                paginaPedidos = 1;
 
                 // Preselecciona la primera venta con saldo pendiente (igual que en Proveedores)
                 var ventaConDeuda = historialCompras.FirstOrDefault(v => v.SaldoPendiente > 0);
@@ -541,15 +797,24 @@
                     idVentaSeleccionada = 0;
                     montoPago = 0.00m;
                 }
+
+                return true;
             }
             else
             {
                 Navigation.NavigateTo("/clientes");
+                return false;
             }
         }
         catch (Exception ex)
         {
-            mensajeError = $"Error al cargar cliente: {ex.Message}";
+            Console.WriteLine($"Error al cargar cliente: {ex.Message}");
+            MostrarAviso(
+                "NO SE PUDO CARGAR EL CLIENTE",
+                "No se pudo cargar la información del cliente.",
+                "Volvé al listado e intentá nuevamente.",
+                TipoAviso.Error);
+            return false;
         }
         finally
         {
@@ -578,6 +843,14 @@
         }
     }
 
+    private void CambiarPaginaPedidos(int nuevaPagina)
+    {
+        if (nuevaPagina >= 1 && nuevaPagina <= totalPaginasPedidos)
+        {
+            paginaPedidos = nuevaPagina;
+        }
+    }
+
     private List<int> ObtenerPaginasVisibles(int paginaActual, int totalPaginas)
     {
         var paginas = new List<int>();
@@ -603,8 +876,94 @@
         return paginas;
     }
 
+    // ---------- PEDIDOS DEL CLIENTE ----------
+
+    // Colores de estado de Pedidos: Pendiente rojo, Terminado amarillo, Entregado verde, Cancelado gris
+    private string ClaseBadgePedido(string? estado)
+    {
+        return (estado ?? string.Empty).Trim().ToUpperInvariant() switch
+        {
+            "PENDIENTE" => "badge bg-danger",
+            "TERMINADO" => "badge bg-warning text-dark",
+            "ENTREGADO" => "badge bg-success",
+            "CANCELADO" => "badge badge-cancelado",
+            _ => "badge bg-secondary"
+        };
+    }
+
+    private string TextoEstadoPedido(string? estado)
+    {
+        return string.IsNullOrWhiteSpace(estado) ? "SIN ESTADO" : estado.Trim().ToUpperInvariant();
+    }
+
+    private void VerPedido(int idPedido)
+    {
+        Navigation.NavigateTo($"/pedidos/{idPedido}");
+    }
+
+    // ---------- NOTAS DEL CLIENTE ----------
+
+    private async Task GuardarNotas()
+    {
+        if (!IdCliente.HasValue || guardandoNotas) return;
+
+        if ((notasTexto ?? "").Length > MaxCaracteresNotas)
+        {
+            MostrarAviso(
+                "NOTAS DEMASIADO LARGAS",
+                $"Las notas no pueden superar los {MaxCaracteresNotas} caracteres.",
+                "Acortá el texto y volvé a guardar.",
+                TipoAviso.Advertencia);
+            return;
+        }
+
+        guardandoNotas = true;
+
+        try
+        {
+            await ClienteService.ActualizarNotasAsync(IdCliente.Value, notasTexto);
+
+            // Se vuelven a leer para mostrar exactamente lo que quedó guardado
+            // (la base de datos quita los espacios sobrantes al principio y al final)
+            try
+            {
+                var notas = await ClienteService.ObtenerNotasAsync(IdCliente.Value);
+                notasGuardadas = notas?.Notas ?? "";
+            }
+            catch (Exception exLectura)
+            {
+                Console.WriteLine($"No se pudieron releer las notas: {exLectura.Message}");
+                notasGuardadas = (notasTexto ?? "").Trim();
+            }
+
+            notasTexto = notasGuardadas;
+
+            MostrarAviso(
+                "NOTAS GUARDADAS",
+                "Las notas del cliente se guardaron correctamente.",
+                null,
+                TipoAviso.Exito);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error al guardar las notas: {ex.Message}");
+            MostrarAviso(
+                "NO SE PUDIERON GUARDAR LAS NOTAS",
+                MensajeParaPersona(ex.Message),
+                "No se guardó ningún cambio.",
+                TipoAviso.Error);
+        }
+        finally
+        {
+            guardandoNotas = false;
+        }
+    }
+
+    // ---------- EDICIÓN Y ALTA DEL CLIENTE ----------
+
     private void HabilitarEdicion()
     {
+        erroresServidor.Clear();
         modoEdicion = true;
     }
 
@@ -616,8 +975,9 @@
         }
         else
         {
+            erroresServidor.Clear();
             modoEdicion = false;
-            await CargarClienteExistente();
+            await CargarClienteExistente(recargarNotas: false);
         }
     }
 
@@ -632,8 +992,6 @@
 
     private async Task GuardarCliente()
     {
-        mensajeError = null;
-
         // Los clientes "Normal" no tienen descuento
         if (!EsClienteParticular)
         {
@@ -655,31 +1013,127 @@
         }
         catch (Exception ex)
         {
-            mensajeError = ex.Message;
+            Console.WriteLine($"Error al guardar el cliente: {ex.Message}");
+            var mensaje = MensajeParaPersona(ex.Message);
+            var campoConError = CampoDelMensaje(mensaje);
+
+            if (campoConError != null)
+            {
+                // El error corresponde a una casilla: se marca en rojo debajo de ella y se lista en el modal
+                erroresServidor[campoConError] = mensaje;
+
+                var etiqueta = CamposFormulario.First(c => c.Campo == campoConError).Etiqueta;
+                var dniRepetido = campoConError == nameof(ClienteDto.DNI)
+                                  && mensaje.Contains("existe", StringComparison.OrdinalIgnoreCase);
+
+                MostrarAviso(
+                    dniRepetido ? "DNI REPETIDO" : "REVISÁ LOS DATOS",
+                    "No se pudo guardar el cliente. Revisá lo siguiente:",
+                    "El mensaje en rojo debajo de la casilla te indica dónde corregir.",
+                    TipoAviso.Advertencia,
+                    new List<string> { $"{etiqueta}: {mensaje}" });
+            }
+            else
+            {
+                MostrarAviso("NO SE PUDO GUARDAR EL CLIENTE", mensaje, "No se guardó ningún cambio.", TipoAviso.Error);
+            }
         }
     }
 
-    private async Task ConfirmarDesactivacion()
+    // Se ejecuta cuando la persona aprieta GUARDAR y el formulario tiene datos faltantes o incorrectos:
+    // un modal los lista todos (además de los mensajes en rojo debajo de cada casilla).
+    private void MostrarErroresFormulario(EditContext contexto)
+    {
+        var errores = new List<string>();
+
+        foreach (var (campo, etiqueta) in CamposFormulario)
+        {
+            foreach (var mensaje in contexto.GetValidationMessages(new FieldIdentifier(contexto.Model, campo)))
+            {
+                errores.Add($"{etiqueta}: {mensaje}");
+            }
+        }
+
+        bool hayFaltantes = errores.Any(e => e.Contains("obligatori", StringComparison.OrdinalIgnoreCase));
+        bool hayIncorrectos = errores.Any(e => !e.Contains("obligatori", StringComparison.OrdinalIgnoreCase));
+
+        string titulo = hayFaltantes && hayIncorrectos
+            ? "FALTAN DATOS O HAY DATOS INCORRECTOS"
+            : hayFaltantes ? "FALTAN DATOS" : "DATOS INCORRECTOS";
+
+        MostrarAviso(
+            titulo,
+            "No se pudo guardar el cliente. Revisá lo siguiente:",
+            "Los mensajes en rojo debajo de cada casilla te indican dónde corregir.",
+            TipoAviso.Advertencia,
+            errores);
+    }
+
+    private bool TieneErrorServidor(string campo) => erroresServidor.ContainsKey(campo);
+
+    private void LimpiarErrorServidor(string campo) => erroresServidor.Remove(campo);
+
+    // Averigua a qué casilla corresponde un mensaje del servidor (null si no corresponde a ninguna)
+    private static string? CampoDelMensaje(string mensaje)
+    {
+        var m = mensaje.ToLowerInvariant();
+
+        if (m.Contains("apellido")) return nameof(ClienteDto.Apellido);
+        if (m.Contains("nombre")) return nameof(ClienteDto.Nombre);
+        if (m.Contains("dni")) return nameof(ClienteDto.DNI);
+        if (m.Contains("teléfono") || m.Contains("telefono")) return nameof(ClienteDto.Telefono);
+        if (m.Contains("email") || m.Contains("correo")) return nameof(ClienteDto.Email);
+        if (m.Contains("dirección") || m.Contains("direccion")) return nameof(ClienteDto.Direccion);
+        if (m.Contains("descuento")) return nameof(ClienteDto.PorcentajeDescuento);
+
+        return null;
+    }
+
+    // ---------- DESACTIVAR CLIENTE ----------
+
+    // Abre el cartel de confirmación (reemplaza al confirm del navegador)
+    private void ConfirmarDesactivacion()
     {
         if (!IdCliente.HasValue) return;
+        mostrarConfirmarDesactivar = true;
+    }
 
-        bool confirmado = await JS.InvokeAsync<bool>(
-            "confirm",
-            $"¿Está seguro de desactivar al cliente {cliente.Apellido}, {cliente.Nombre}?");
-
-        if (confirmado)
+    private void CerrarConfirmarDesactivar()
+    {
+        if (!desactivando)
         {
-            try
-            {
-                await ClienteService.DesactivarClienteAsync(cliente.IdCliente);
-                Navigation.NavigateTo("/clientes");
-            }
-            catch (Exception ex)
-            {
-                mensajeError = ex.Message;
-            }
+            mostrarConfirmarDesactivar = false;
         }
     }
+
+    private async Task DesactivarCliente()
+    {
+        if (!IdCliente.HasValue || desactivando) return;
+
+        desactivando = true;
+
+        try
+        {
+            await ClienteService.DesactivarClienteAsync(cliente.IdCliente);
+            Navigation.NavigateTo("/clientes");
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error al desactivar el cliente: {ex.Message}");
+            mostrarConfirmarDesactivar = false;
+            MostrarAviso(
+                "NO SE PUDO DESACTIVAR",
+                MensajeParaPersona(ex.Message),
+                "El cliente sigue activo.",
+                TipoAviso.Advertencia);
+        }
+        finally
+        {
+            desactivando = false;
+        }
+    }
+
+    // ---------- REGISTRAR PAGO ----------
 
     // Al elegir una factura del desplegable, el monto se autocompleta con su saldo pendiente
     private void OnVentaSeleccionadaChanged(ChangeEventArgs e)
@@ -698,22 +1152,52 @@
 
         if (idVentaSeleccionada <= 0)
         {
-            mensajeError = "Por favor, seleccione una factura con saldo pendiente.";
+            MostrarAviso(
+                "FALTA ELEGIR LA VENTA",
+                "Elegí la venta con saldo pendiente que querés cobrar.",
+                null,
+                TipoAviso.Advertencia);
             return;
         }
 
         if (montoPago <= 0)
         {
-            mensajeError = "Ingrese un monto a pagar mayor a cero.";
+            MostrarAviso(
+                "MONTO NO VÁLIDO",
+                "Ingresá un monto a pagar mayor a cero.",
+                null,
+                TipoAviso.Advertencia);
+            return;
+        }
+
+        var ventaSeleccionada = historialCompras.FirstOrDefault(v => v.IdVenta == idVentaSeleccionada);
+        if (ventaSeleccionada == null || ventaSeleccionada.SaldoPendiente <= 0)
+        {
+            MostrarAviso(
+                "LA VENTA NO TIENE SALDO",
+                "La venta elegida no tiene saldo pendiente para cobrar.",
+                "Elegí otra venta de la lista.",
+                TipoAviso.Advertencia);
+            return;
+        }
+
+        // Un pago nunca puede ser mayor que el saldo de la venta (RN05)
+        if (montoPago > ventaSeleccionada.SaldoPendiente)
+        {
+            MostrarAviso(
+                "EL PAGO SUPERA EL SALDO",
+                $"El saldo de esta venta es $ {ventaSeleccionada.SaldoPendiente:N2} y estás intentando cobrar $ {montoPago:N2}.",
+                "Ingresá un monto igual o menor al saldo.",
+                TipoAviso.Advertencia);
             return;
         }
 
         procesandoPago = true;
-        mensajeError = null;
-        mensajeExito = null;
 
         try
         {
+            var montoRegistrado = montoPago;
+
             var pagoDto = new RegistrarPagoClienteDto
             {
                 IdCliente = IdCliente.Value,
@@ -726,13 +1210,25 @@
 
             await ClienteService.RegistrarPagoClienteAsync(pagoDto);
 
-            mensajeExito = $"Pago de $ {montoPago:N2} registrado correctamente.";
             LimpiarFormularioPago();
-            await CargarClienteExistente();
+
+            MostrarAviso(
+                "PAGO REGISTRADO",
+                $"Se registró el pago de $ {montoRegistrado:N2} correctamente.",
+                null,
+                TipoAviso.Exito);
+
+            // Se actualizan resumen e historiales sin tocar las notas que se estén escribiendo
+            await CargarClienteExistente(recargarNotas: false);
         }
         catch (Exception ex)
         {
-            mensajeError = $"Error al registrar el pago: {ex.Message}";
+            Console.WriteLine($"Error al registrar el pago: {ex.Message}");
+            MostrarAviso(
+                "NO SE PUDO REGISTRAR EL PAGO",
+                MensajeParaPersona(ex.Message),
+                "No se guardó ningún cambio.",
+                TipoAviso.Error);
         }
         finally
         {
@@ -751,5 +1247,58 @@
     private void Volver()
     {
         Navigation.NavigateTo("/clientes");
+    }
+
+    // ---------- AVISOS EN MODAL ----------
+
+    private void MostrarAviso(string titulo, string mensaje, string? detalle = null, TipoAviso tipo = TipoAviso.Advertencia, List<string>? lista = null)
+    {
+        avisoTitulo = titulo;
+        avisoMensaje = mensaje;
+        avisoDetalle = detalle;
+        avisoLista = lista ?? new List<string>();
+
+        switch (tipo)
+        {
+            case TipoAviso.Error:
+                avisoIcono = "fa-solid fa-circle-xmark";
+                avisoClaseIcono = "text-danger";
+                avisoClaseBoton = "btn-aviso-error";
+                break;
+            case TipoAviso.Exito:
+                avisoIcono = "fa-solid fa-circle-check";
+                avisoClaseIcono = "text-success";
+                avisoClaseBoton = "btn-marcar-entregado";
+                break;
+            default:
+                avisoIcono = "fa-solid fa-triangle-exclamation";
+                avisoClaseIcono = "text-warning";
+                avisoClaseBoton = "btn-marcar-terminado";
+                break;
+        }
+
+        mostrarAviso = true;
+    }
+
+    private void CerrarAviso() => mostrarAviso = false;
+
+    // Nunca se muestran textos técnicos (trazas, JSON, errores de SQL) a la persona
+    private static string MensajeParaPersona(string? mensaje)
+    {
+        const string generico = "No se pudo completar la operación. Revisá los datos e intentá nuevamente.";
+
+        if (string.IsNullOrWhiteSpace(mensaje)) return generico;
+
+        var texto = mensaje.Trim();
+
+        bool esTecnico = texto.Length > 300
+            || texto.Contains("Exception", StringComparison.OrdinalIgnoreCase)
+            || texto.Contains("truncated", StringComparison.OrdinalIgnoreCase)
+            || texto.Contains("Microsoft.", StringComparison.Ordinal)
+            || texto.Contains("System.", StringComparison.Ordinal)
+            || texto.StartsWith("{")
+            || texto.StartsWith("<");
+
+        return esTecnico ? generico : texto;
     }
 }

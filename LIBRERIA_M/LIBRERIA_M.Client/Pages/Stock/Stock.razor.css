@@ -148,9 +148,12 @@
 
 /* ==========================================
    TABLA
+   MEJORA A: table-layout fixed + anchos en porcentaje,
+   para que las columnas queden proporcionadas en pantallas anchas
 ========================================== */
 .tabla-stock {
     width: 100%;
+    table-layout: fixed;
     border-collapse: collapse;
     background: white;
     border-radius: 12px;
@@ -182,20 +185,22 @@
     }
 
 /* ==========================================
-   ANCHO Y ALINEACIÓN DE COLUMNAS
+   ANCHO Y ALINEACIÓN DE COLUMNAS (en %)
+   Código 10 + Nombre 24 + Stock 12 + Estado 22 + Precio 18 + Acciones 14 = 100
 ========================================== */
 .col-codigo {
-    width: 110px;
+    width: 10%;
     text-align: left;
 }
 
 .col-nombre {
-    width: 340px;
+    width: 24%;
     text-align: left;
+    overflow-wrap: anywhere;
 }
 
 .col-stock {
-    width: 100px;
+    width: 12%;
     text-align: center;
 }
 
@@ -204,7 +209,7 @@ th.col-stock, td.col-stock {
 }
 
 .col-estado {
-    width: 180px;
+    width: 22%;
     text-align: center;
 }
 
@@ -213,7 +218,7 @@ th.col-estado, td.col-estado {
 }
 
 .col-precio {
-    width: 170px;
+    width: 18%;
     text-align: right;
 }
 
@@ -223,7 +228,7 @@ th.col-precio, td.col-precio {
 }
 
 .col-acciones {
-    width: 120px;
+    width: 14%;
     text-align: center;
 }
 
@@ -380,5 +385,14 @@ th.col-acciones, td.col-acciones {
 
     .card-principal, .card-secundaria {
         padding: 15px;
+    }
+
+    /* En celular las columnas vuelven a ajustarse al contenido */
+    .tabla-stock {
+        table-layout: auto;
+    }
+
+    .col-codigo, .col-nombre, .col-stock, .col-estado, .col-precio, .col-acciones {
+        width: auto;
     }
 }

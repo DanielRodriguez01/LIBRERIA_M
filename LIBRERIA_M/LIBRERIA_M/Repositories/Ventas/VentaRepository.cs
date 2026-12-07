@@ -1,4 +1,4 @@
-﻿using System.Data;
+using System.Data;
 using Dapper;
 using LIBRERIA_M.Data;
 using LIBRERIA_M.Models.Ventas;
@@ -62,6 +62,39 @@ namespace LIBRERIA_M.Repositories.Ventas
                     IdVenta = idVenta
                 },
                 commandType: CommandType.StoredProcedure);
+        }
+
+        // Crea la venta completa (cabecera, productos, stock, pagos y totales) en UNA sola transacción.
+        // Del detalle solo viajan el producto y la cantidad: el precio de venta y el descuento
+        // los calcula la base de datos.
+        public async Task<int> CrearVentaCompleta(VentaCreacionDto venta)
+        {
+            using var connection = _connectionFactory.CreateConnection();
+
+            var tablaDetalle = new DataTable();
+            tablaDetalle.Columns.Add("IdProducto", typeof(int));
+            tablaDetalle.Columns.Add("Cantidad", typeof(int));
+
+            foreach (var item in venta.Detalles)
+            {
+                tablaDetalle.Rows.Add(item.IdProducto, item.Cantidad);
+            }
+
+            var parameters = new DynamicParameters();
+            parameters.Add("IdCliente", venta.IdCliente);
+            parameters.Add("IdUsuario", venta.IdUsuario);
+            parameters.Add("Observaciones", venta.Observaciones);
+            parameters.Add("MontoEfectivo", venta.MontoEfectivo);
+            parameters.Add("MontoTransferencia", venta.MontoTransferencia);
+            parameters.Add("Detalle", tablaDetalle.AsTableValuedParameter("dbo.TVP_DetalleVentaNueva"));
+            parameters.Add("IdVentaGenerada", dbType: DbType.Int32, direction: ParameterDirection.Output);
+
+            await connection.ExecuteAsync(
+                "dbo.sp_CrearVentaCompleta",
+                parameters,
+                commandType: CommandType.StoredProcedure);
+
+            return parameters.Get<int>("IdVentaGenerada");
         }
 
         public async Task<RespuestaPagoVentaDto?> RegistrarPagoVenta(PagoVentaCreacionDto pago)
