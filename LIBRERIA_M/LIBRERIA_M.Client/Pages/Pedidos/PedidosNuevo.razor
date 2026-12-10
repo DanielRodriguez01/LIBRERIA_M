@@ -4,32 +4,32 @@
 @using global::LIBRERIA_M.Client.Services
 @using LIBRERIA_M.Client.Models.Stock
 @using LIBRERIA_M.Client.Models.Pedidos
+@using LIBRERIA_M.Client.Components
 @using System.Globalization
+@using System.Text.Json
 
 @inject PedidoService PedidoService
 @inject ClienteService ClienteService
 @inject ProductoService ProductoService
 @inject NavigationManager Navigation
-@inject IJSRuntime JS
 
 <PageTitle>Nuevo Pedido - Librería</PageTitle>
 
 <div class="page-container">
 
+    <div class="header-acciones-top">
+        <button type="button" class="btn-secundario" @onclick="Volver">
+            <i class="fa-solid fa-arrow-left"></i> Volver al listado
+        </button>
+    </div>
+
     <h2 class="titulo-modulo">
         PEDIDOS (NUEVO)
     </h2>
 
-    <div class="toolbar-volver">
-        <button class="btn-volver" @onclick="Volver">
-            <i class="fa-solid fa-arrow-left"></i> VOLVER AL LISTADO PEDIDOS
-        </button>
-    </div>
-
     <div class="card-principal">
 
-        <EditForm Model="nuevoPedido" OnValidSubmit="GuardarPedido">
-            <DataAnnotationsValidator />
+        <EditForm Model="nuevoPedido" OnSubmit="GuardarPedido" novalidate>
 
             <!-- ========================================== -->
             <!-- CAMPOS SUPERIORES DEL FORMULARIO -->
@@ -46,7 +46,7 @@
                             <option value="@c.IdCliente">@c.Nombre @c.Apellido</option>
                         }
                     </InputSelect>
-                    <ValidationMessage For="() => nuevoPedido.IdCliente" class="text-danger-msg" />
+                    <span class="text-danger-msg">@Error("Cliente")</span>
                 </div>
 
                 <!-- Origen -->
@@ -58,7 +58,6 @@
                         <option value="PRESENCIAL">PRESENCIAL</option>
                         <option value="TELEFONO">TELEFONO</option>
                     </InputSelect>
-                    <ValidationMessage For="() => nuevoPedido.OrigenPedido" class="text-danger-msg" />
                 </div>
 
                 <!-- N° Pedido (Autogenerado o informativo) -->
@@ -76,7 +75,8 @@
                 <!-- Fecha de Entrega -->
                 <div class="form-group">
                     <label class="form-label">FECHA DE ENTREGA <span class="text-danger">*</span></label>
-                    <InputDate class="input-form" @bind-Value="nuevoPedido.FechaEntrega" />
+                    <InputDate class="input-form" @bind-Value="nuevoPedido.FechaEntrega" @bind-Value:after='() => Limpiar("Fecha de entrega")' />
+                    <span class="text-danger-msg">@Error("Fecha de entrega")</span>
                 </div>
 
                 <!-- Estado (Badge Informativo) -->
@@ -112,13 +112,15 @@
                                 <InputText class="input-form"
                                            placeholder="Escriba la dirección a enviar el pedido"
                                            maxlength="250"
-                                           @bind-Value="nuevoPedido.DireccionEntrega" />
+                                           @bind-Value="nuevoPedido.DireccionEntrega"
+                                           @bind-Value:after='() => Limpiar("Dirección")' />
+                                <span class="text-danger-msg">@Error("Dirección")</span>
                             </div>
 
                             <div class="bloque-envio-horario">
                                 <label class="form-label">HORARIO DE ENTREGA</label>
                                 <div class="selector-horario">
-                                    <select class="input-form" @bind="horaEntrega">
+                                    <select class="input-form" @bind="horaEntrega" @bind:after='() => Limpiar("Horario")'>
                                         <option value="0">HORA</option>
                                         @for (int h = 1; h <= 12; h++)
                                         {
@@ -126,7 +128,7 @@
                                         }
                                     </select>
 
-                                    <select class="input-form" @bind="minutoEntrega">
+                                    <select class="input-form" @bind="minutoEntrega" @bind:after='() => Limpiar("Horario")'>
                                         <option value="-1">MIN</option>
                                         @foreach (var m in minutosDisponibles)
                                         {
@@ -139,14 +141,10 @@
                                         <option value="PM">PM</option>
                                     </select>
                                 </div>
+                                <span class="text-danger-msg">@Error("Horario")</span>
                             </div>
 
                         </div>
-
-                        @if (!string.IsNullOrEmpty(mensajeErrorEntrega))
-                        {
-                            <span class="text-danger-msg">@mensajeErrorEntrega</span>
-                        }
                     }
                 </div>
 
@@ -155,8 +153,9 @@
                     <label class="form-label">DETALLE PEDIDO</label>
                     <InputTextArea class="textarea-form"
                                    placeholder="ESCRIBIR DETALLE DEL PEDIDO..."
-                                   @bind-Value="nuevoPedido.Observaciones" />
-                    <ValidationMessage For="() => nuevoPedido.Observaciones" class="text-danger-msg" />
+                                   @bind-Value="nuevoPedido.Observaciones"
+                                   @bind-Value:after='() => Limpiar("Detalle")' />
+                    <span class="text-danger-msg">@Error("Detalle")</span>
                 </div>
 
             </div>
@@ -205,8 +204,8 @@
                                             <td class="text-right">@subtotalItem.ToString("C", formatoMoneda)</td>
                                             <td class="text-right">@descuentoItem.ToString("C", formatoMoneda)</td>
                                             <td class="text-center">
-                                                <button type="button" class="btn-eliminar-item" @onclick="() => QuitarItem(item)">
-                                                    <i class="fa-solid fa-xmark"></i>
+                                                <button type="button" class="btn-eliminar-item" title="Quitar producto" @onclick="() => QuitarItem(item)">
+                                                    <i class="fa-regular fa-trash-can"></i>
                                                 </button>
                                             </td>
                                         </tr>
@@ -231,7 +230,7 @@
                         </div>
 
                         <div class="cant-prod-fix">
-                            <input type="number" class="input-text text-center" placeholder="Cant." @bind="cantidadAgregar" min="1" />
+                            <input type="number" class="input-text text-center" placeholder="Cant." @bind="cantidadAgregar" @bind:after='() => Limpiar("Cantidad")' min="1" />
                         </div>
 
                         <button type="button" class="btn-agregar-prod" @onclick="AgregarItem">
@@ -239,6 +238,9 @@
                         </button>
 
                     </div>
+
+                    <div class="text-danger-msg">@Error("Productos")</div>
+                    <div class="text-danger-msg">@Error("Cantidad")</div>
                 </div>
 
                 <!-- Columna Derecha: Resumen de Totales -->
@@ -282,6 +284,14 @@
     </div>
 </div>
 
+<AvisoModal Visible="mostrarAviso"
+            Titulo="@avisoTitulo"
+            Mensaje="@avisoMensaje"
+            Detalle="@avisoDetalle"
+            Lista="avisoLista"
+            Tipo="@avisoTipo"
+            OnCerrar="() => mostrarAviso = false" />
+
 @code {
     private CrearPedidoDTO nuevoPedido = new()
     {
@@ -312,8 +322,16 @@
     private int horaEntrega = 0;        // 0 = sin elegir, 1 a 12
     private int minutoEntrega = -1;     // -1 = sin elegir, 0 a 55
     private string periodoEntrega = "AM";
-    private string? mensajeErrorEntrega;
     private readonly int[] minutosDisponibles = Enumerable.Range(0, 12).Select(i => i * 5).ToArray();
+
+    // Errores por casilla (texto rojo)
+    private readonly Dictionary<string, string> errores = new();
+
+    // Aviso en modal
+    private bool mostrarAviso;
+    private string avisoTitulo = "", avisoMensaje = "", avisoTipo = "Advertencia";
+    private string? avisoDetalle;
+    private List<string>? avisoLista;
 
     private readonly CultureInfo formatoMoneda = new CultureInfo("es-AR")
     {
@@ -342,6 +360,7 @@
         catch (Exception ex)
         {
             Console.WriteLine($"Error al cargar la lista de clientes: {ex.Message}");
+            MostrarAviso("NO SE PUDIERON CARGAR LOS DATOS", "No se pudo cargar la lista de clientes. Volvé al listado e intentá de nuevo.", tipo: "Error");
         }
     }
 
@@ -355,11 +374,14 @@
         catch (Exception ex)
         {
             Console.WriteLine($"Error al cargar productos: {ex.Message}");
+            MostrarAviso("NO SE PUDIERON CARGAR LOS DATOS", "No se pudo cargar la lista de productos. Volvé al listado e intentá de nuevo.", tipo: "Error");
         }
     }
 
     private void OnProductoCambiado()
     {
+        Limpiar("Productos");
+
         var prod = listaProductos.FirstOrDefault(p => p.IdProducto == idProductoSeleccionado);
         if (prod != null)
         {
@@ -370,6 +392,8 @@
 
     private void OnClienteCambiado()
     {
+        Limpiar("Cliente");
+
         var cliente = clientes.FirstOrDefault(c => c.IdCliente == nuevoPedido.IdCliente);
         descuentoClienteActual = (cliente != null && cliente.TipoCliente == "Particular")
             ? cliente.PorcentajeDescuento
@@ -382,13 +406,13 @@
     private void SeleccionarRetiro()
     {
         nuevoPedido.TipoEntrega = "RETIRO";
-        mensajeErrorEntrega = null;
+        Limpiar("Dirección");
+        Limpiar("Horario");
     }
 
     private void SeleccionarEnvio()
     {
         nuevoPedido.TipoEntrega = "ENVIO";
-        mensajeErrorEntrega = null;
     }
 
     // Convierte hora (1-12) + minutos + AM/PM al formato de 24 horas que guarda la base
@@ -408,13 +432,15 @@
     {
         if (idProductoSeleccionado <= 0)
         {
-            JS.InvokeVoidAsync("alert", "Por favor seleccione un producto válido.");
+            errores["Productos"] = "Elegí un producto de la lista.";
+            MostrarAviso("FALTA ELEGIR EL PRODUCTO", "Elegí un producto de la lista antes de agregarlo.");
             return;
         }
 
         if (cantidadAgregar <= 0)
         {
-            JS.InvokeVoidAsync("alert", "La cantidad debe ser mayor a cero.");
+            errores["Cantidad"] = "La cantidad tiene que ser mayor a cero.";
+            MostrarAviso("CANTIDAD NO VÁLIDA", "La cantidad tiene que ser mayor a cero.");
             return;
         }
 
@@ -441,6 +467,8 @@
         idProductoSeleccionado = 0;
         cantidadAgregar = 1;
         precioUnitarioAgregar = 0;
+        Limpiar("Productos");
+        Limpiar("Cantidad");
 
         CalcularTotales();
     }
@@ -458,45 +486,67 @@
         total = subtotal - descuento;
     }
 
-    private async Task GuardarPedido()
+    // ---------- VALIDACIONES ----------
+
+    private string? Error(string campo) => errores.GetValueOrDefault(campo);
+
+    private void Limpiar(string campo) => errores.Remove(campo);
+
+    // Junta TODOS los problemas, así la persona los corrige de una vez
+    private void Validar()
     {
-        mensajeErrorEntrega = null;
+        errores.Clear();
 
         if (nuevoPedido.IdCliente <= 0)
-        {
-            await JS.InvokeVoidAsync("alert", "Por favor, seleccione un cliente válido.");
-            return;
-        }
+            errores["Cliente"] = "Elegí el cliente del pedido.";
 
-        // Modalidad de entrega: si se envía, la dirección y el horario son obligatorios
+        DateTime? entrega = nuevoPedido.FechaEntrega;
+        if (entrega == null || entrega.Value.Year < 2000)
+            errores["Fecha de entrega"] = "Elegí la fecha de entrega.";
+
         if (EsEnvio)
         {
             if (string.IsNullOrWhiteSpace(nuevoPedido.DireccionEntrega))
-            {
-                mensajeErrorEntrega = "Escriba la dirección a enviar el pedido.";
-                return;
-            }
+                errores["Dirección"] = "Escriba la dirección a enviar el pedido.";
 
-            var horario = ConstruirHorario();
-            if (horario == null)
-            {
-                mensajeErrorEntrega = "Seleccione el horario de entrega (hora, minutos y AM/PM).";
-                return;
-            }
+            if (ConstruirHorario() == null)
+                errores["Horario"] = "Elegí la hora, los minutos y AM/PM.";
+        }
 
-            nuevoPedido.DireccionEntrega = nuevoPedido.DireccionEntrega.Trim();
-            nuevoPedido.HorarioEntrega = horario;
+        if ((nuevoPedido.Observaciones?.Trim().Length ?? 0) > 300)
+            errores["Detalle"] = "No puede superar los 300 caracteres.";
+
+        if (!listaDetallesPedido.Any())
+        {
+            errores["Productos"] = idProductoSeleccionado > 0
+                ? "Tocá «+ AGREGAR PRODUCTO» para sumar el producto elegido."
+                : "Agregá al menos un producto al pedido.";
+        }
+    }
+
+    private async Task GuardarPedido()
+    {
+        if (guardando) return;
+
+        Validar();
+
+        if (errores.Count > 0)
+        {
+            MostrarAviso("FALTAN DATOS", "No se pudo guardar el pedido. Revisá lo siguiente:",
+                "Los mensajes en rojo te indican dónde corregir.",
+                lista: errores.Select(e => $"{e.Key}: {e.Value}").ToList());
+            return;
+        }
+
+        if (EsEnvio)
+        {
+            nuevoPedido.DireccionEntrega = nuevoPedido.DireccionEntrega?.Trim();
+            nuevoPedido.HorarioEntrega = ConstruirHorario();
         }
         else
         {
             nuevoPedido.DireccionEntrega = null;
             nuevoPedido.HorarioEntrega = null;
-        }
-
-        if (!listaDetallesPedido.Any())
-        {
-            await JS.InvokeVoidAsync("alert", "Debe agregar al menos un producto al pedido.");
-            return;
         }
 
         guardando = true;
@@ -516,18 +566,72 @@
             }
             else
             {
-                var errorMsg = await response.Content.ReadAsStringAsync();
-                await JS.InvokeVoidAsync("alert", $"Error al crear el pedido: {errorMsg}");
+                var contenido = await response.Content.ReadAsStringAsync();
+                Console.WriteLine($"Error al crear el pedido: {contenido}");
+                MostrarAviso("NO SE PUDO GUARDAR EL PEDIDO", LeerMensaje(contenido), "No se guardó nada.", "Error");
             }
         }
         catch (Exception ex)
         {
-            await JS.InvokeVoidAsync("alert", $"Ocurrió un error inesperado: {ex.Message}");
+            Console.WriteLine($"Error al crear el pedido: {ex.Message}");
+            MostrarAviso("NO SE PUDO GUARDAR EL PEDIDO", "Ocurrió un problema al guardar. Intentá nuevamente.",
+                "Revisá en el listado que el pedido no se haya creado.", "Error");
         }
         finally
         {
             guardando = false;
         }
+    }
+
+    // ---------- AVISOS ----------
+
+    private void MostrarAviso(string titulo, string mensaje, string? detalle = null,
+        string tipo = "Advertencia", List<string>? lista = null)
+    {
+        avisoTitulo = titulo;
+        avisoMensaje = mensaje;
+        avisoDetalle = detalle;
+        avisoTipo = tipo;
+        avisoLista = lista;
+        mostrarAviso = true;
+    }
+
+    // Nunca se muestran textos técnicos a la persona
+    private static string LeerMensaje(string contenido)
+    {
+        const string generico = "No se pudo completar la operación. Revisá los datos e intentá nuevamente.";
+        var texto = contenido.Trim();
+
+        try
+        {
+            using var doc = JsonDocument.Parse(texto);
+            var raiz = doc.RootElement;
+
+            if (raiz.ValueKind == JsonValueKind.Object
+                && raiz.TryGetProperty("mensaje", out var mensaje)
+                && mensaje.ValueKind == JsonValueKind.String)
+            {
+                texto = mensaje.GetString() ?? "";
+            }
+            else if (raiz.ValueKind == JsonValueKind.String)
+            {
+                texto = raiz.GetString() ?? "";
+            }
+        }
+        catch (JsonException)
+        {
+            // Era texto plano
+        }
+
+        bool esTecnico = texto.Length == 0
+            || texto.Length > 300
+            || texto.Contains("Exception", StringComparison.OrdinalIgnoreCase)
+            || texto.Contains("Microsoft.", StringComparison.Ordinal)
+            || texto.Contains("System.", StringComparison.Ordinal)
+            || texto.StartsWith("{")
+            || texto.StartsWith("<");
+
+        return esTecnico ? generico : texto;
     }
 
     private void Volver()

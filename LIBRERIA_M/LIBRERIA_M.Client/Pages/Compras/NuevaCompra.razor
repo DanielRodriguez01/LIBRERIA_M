@@ -19,22 +19,12 @@
 <div class="page-container">
 
     <div class="header-acciones-top mb-4">
-        <button class="btn-volver" @onclick='() => Navigation.NavigateTo("/compras")'>
+        <button type="button" class="btn-volver" @onclick='() => Navigation.NavigateTo("/compras")'>
             <i class="fa-solid fa-arrow-left me-2"></i> Volver al listado
         </button>
     </div>
 
-    @if (!string.IsNullOrEmpty(mensajeError))
-    {
-        <div class="alert alert-danger alert-dismissible fade show mb-4 shadow-sm" role="alert">
-            <i class="fa-solid fa-triangle-exclamation me-2"></i>
-            <strong>Atención:</strong> @mensajeError
-            <button type="button" class="btn-close" @onclick="() => mensajeError = null"></button>
-        </div>
-    }
-
-    <EditForm Model="compraDto" OnValidSubmit="GuardarCompra">
-        <DataAnnotationsValidator />
+    <EditForm Model="compraDto" OnSubmit="IntentarGuardar" novalidate>
 
         <!-- 1. ENCABEZADO DE COMPRA -->
         <div class="card-principal mb-4">
@@ -42,7 +32,6 @@
 
             <div class="row g-3">
                 <div class="col-md-4">
-                    @* Selector de proveedores activos + "+ Nuevo Proveedor" (componente compartido con Stock) *@
                     <ProveedorSelector @bind-IdProveedor="compraDto.IdProveedor" />
                 </div>
 
@@ -52,8 +41,8 @@
                 </div>
 
                 <div class="col-md-4">
-                    <label class="form-label fw-bold">N° FACTURA <span class="text-danger">*</span></label>
-                    <InputText class="form-control form-control-rounded" placeholder="Ej: F001-000123" @bind-Value="compraDto.NumeroFactura" />
+                    <label class="form-label fw-bold">Nº COMPROBANTE</label>
+                    <input type="text" class="form-control form-control-rounded campo-auto" placeholder="Se completa automáticamente" disabled />
                 </div>
 
                 <div class="col-md-4">
@@ -93,7 +82,7 @@
 
                 <div class="col-md-2">
                     <label class="form-label fw-bold">CANTIDAD <span class="text-danger">*</span></label>
-                    <input type="number" class="form-control form-control-rounded" min="1" @bind="itemTemporal.Cantidad" @bind:after="RecalcularTotales" />
+                    <input type="number" class="form-control form-control-rounded" min="1" @bind="itemTemporal.Cantidad" />
                 </div>
 
                 <div class="col-md-2">
@@ -137,11 +126,10 @@
                         <tbody>
                             @foreach (var item in compraDto.Detalles)
                             {
-                                var nombreProducto = ObtenerNombreProducto(item.IdProducto);
                                 <tr>
-                                    <td class="fw-semibold">@nombreProducto</td>
+                                    <td class="fw-semibold">@ObtenerNombreProducto(item.IdProducto)</td>
                                     <td class="text-center" style="max-width: 100px;">
-                                        <input type="number" class="form-control form-control-sm input-grid text-center" min="1" @bind="item.Cantidad" @bind:after="RecalcularTotales" />
+                                        <input type="number" class="form-control form-control-sm input-grid text-center" min="1" @bind="item.Cantidad" />
                                     </td>
                                     <td class="text-end">$ @item.CostoUnitario.ToString("N2")</td>
                                     <td class="text-end fw-bold">$ @item.Subtotal.ToString("N2")</td>
@@ -165,7 +153,7 @@
                     <div class="row g-3">
                         <div class="col-md-6">
                             <label class="form-label fw-bold">MONTO PAGADO ($)</label>
-                            <InputNumber class="form-control form-control-rounded" @bind-Value="compraDto.MontoInicialPagado" @bind-Value:after="RecalcularTotales" />
+                            <input type="number" step="0.01" min="0" class="form-control form-control-rounded" @bind="compraDto.MontoInicialPagado" />
                         </div>
                         <div class="col-md-6 d-flex flex-column justify-content-center">
                             <div class="resumen-linea">
@@ -185,9 +173,7 @@
                 <div class="card-principal h-100 d-flex flex-column justify-content-center align-items-start">
                     <div class="d-flex align-items-center mb-2">
                         <span class="fw-bold me-2">ESTADO:</span>
-                        <span class="badge-estado @(SaldoCalculado > 0 ? "badge-deuda" : "badge-pagado")">
-                            @(SaldoCalculado > 0 ? "CON DEUDA" : "PAGADO")
-                        </span>
+                        <span class="badge-estado @ClaseEstado">@TextoEstado</span>
                     </div>
                     <small class="text-muted">EL SALDO PENDIENTE SE GENERARÁ AUTOMÁTICAMENTE</small>
                 </div>
@@ -225,123 +211,179 @@
                     <h5 class="modal-title fw-bold">
                         <i class="fa-solid fa-box me-2 text-primary"></i>Nuevo Producto (Alta Rápida)
                     </h5>
-                    <button type="button" class="btn-close" @onclick="CerrarModalNuevoProducto"></button>
+                    <button type="button" class="btn-close" @onclick="CerrarModalNuevoProducto" disabled="@guardandoProducto"></button>
                 </div>
-                <EditForm Model="nuevoProductoDto" OnValidSubmit="GuardarNuevoProducto">
-                    <DataAnnotationsValidator />
-                    <div class="modal-body">
-                        @if (!string.IsNullOrEmpty(mensajeErrorModalProducto))
+                <div @onsubmit:stopPropagation="true">
+                    <EditForm Model="nuevoProductoDto" OnSubmit="GuardarNuevoProducto" novalidate>
+                        <div class="modal-body">
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Nombre del Producto <span class="text-danger">*</span></label>
+                                <input class="form-control form-control-rounded" placeholder="Ej: Cuaderno A4 Tapa Dura"
+                                       @bind="nuevoProductoDto.Nombre" @bind:event="oninput" @bind:after='() => LimpiarErrorProducto("Nombre")' />
+                                <div class="texto-error">@ErrorProducto("Nombre")</div>
+                            </div>
+
+                            <div class="row g-2 mb-3">
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold">Precio Unitario / Venta ($) <span class="text-danger">*</span></label>
+                                    <input type="number" step="0.01" class="form-control form-control-rounded"
+                                           @bind="nuevoProductoDto.PrecioUnitario" @bind:after='() => LimpiarErrorProducto("Precio")' />
+                                    <div class="texto-error">@ErrorProducto("Precio")</div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold">Stock Mínimo <span class="text-danger">*</span></label>
+                                    <input type="number" min="0" class="form-control form-control-rounded"
+                                           @bind="nuevoProductoDto.StockMinimo" @bind:after='() => LimpiarErrorProducto("Stock mínimo")' />
+                                    <div class="texto-error">@ErrorProducto("Stock mínimo")</div>
+                                </div>
+                            </div>
+
+                            <div class="mb-2">
+                                <label class="form-label fw-bold">Descripción (Opcional)</label>
+                                <textarea class="form-control form-control-rounded" rows="2" placeholder="Detalles breves del producto..."
+                                          @bind="nuevoProductoDto.Descripcion" @bind:event="oninput" @bind:after='() => LimpiarErrorProducto("Descripción")'></textarea>
+                                <div class="texto-error">@ErrorProducto("Descripción")</div>
+                            </div>
+                        </div>
+                        <div class="modal-footer bg-light">
+                            <button type="button" class="btn btn-secondary rounded-pill px-4" @onclick="CerrarModalNuevoProducto" disabled="@guardandoProducto">
+                                Cancelar
+                            </button>
+                            <button type="submit" class="btn btn-primary rounded-pill px-4" disabled="@guardandoProducto">
+                                @(guardandoProducto ? "Guardando..." : "Guardar Producto")
+                            </button>
+                        </div>
+                    </EditForm>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<!-- MODAL DE AVISO (validaciones, errores y éxito) -->
+@if (mostrarAviso)
+{
+    <div class="entrega-overlay">
+        <div class="entrega-modal">
+            <div class="entrega-cabecera">
+                <h3>@avisoTitulo</h3>
+                <button type="button" class="entrega-cerrar" @onclick="CerrarAviso">×</button>
+            </div>
+            <div class="entrega-cuerpo text-center">
+                <i class="@IconoAviso fa-3x"></i>
+                <p class="aviso-texto">@avisoMensaje</p>
+                @if (avisoLista.Count > 0)
+                {
+                    <ul class="lista-errores">
+                        @foreach (var linea in avisoLista)
                         {
-                            <div class="alert alert-danger p-2 mb-3 small">
-                                <i class="fa-solid fa-triangle-exclamation me-1"></i> @mensajeErrorModalProducto
-                            </div>
+                            <li>@linea</li>
                         }
-
-                        <div class="mb-3">
-                            <label class="form-label fw-bold">Nombre del Producto <span class="text-danger">*</span></label>
-                            <InputText class="form-control form-control-rounded" placeholder="Ej: Cuaderno A4 Tapa Dura" @bind-Value="nuevoProductoDto.Nombre" />
-                            <ValidationMessage For="@(() => nuevoProductoDto.Nombre)" class="text-danger small" />
-                        </div>
-
-                        <div class="row g-2 mb-3">
-                            <div class="col-md-6">
-                                <label class="form-label fw-bold">Precio Unitario / Venta ($) <span class="text-danger">*</span></label>
-                                <InputNumber class="form-control form-control-rounded" @bind-Value="nuevoProductoDto.PrecioUnitario" />
-                                <ValidationMessage For="@(() => nuevoProductoDto.PrecioUnitario)" class="text-danger small" />
-                            </div>
-                            <div class="col-md-6">
-                                <label class="form-label fw-bold">Stock Mínimo <span class="text-danger">*</span></label>
-                                <InputNumber class="form-control form-control-rounded" min="0" @bind-Value="nuevoProductoDto.StockMinimo" />
-                                <ValidationMessage For="@(() => nuevoProductoDto.StockMinimo)" class="text-danger small" />
-                            </div>
-                        </div>
-
-                        <div class="mb-2">
-                            <label class="form-label fw-bold">Descripción (Opcional)</label>
-                            <InputTextArea class="form-control form-control-rounded" rows="2" placeholder="Detalles breves del producto..." @bind-Value="nuevoProductoDto.Descripcion" />
-                            <ValidationMessage For="@(() => nuevoProductoDto.Descripcion)" class="text-danger small" />
-                        </div>
-                    </div>
-                    <div class="modal-footer bg-light">
-                        <button type="button" class="btn btn-secondary rounded-pill px-4" @onclick="CerrarModalNuevoProducto" disabled="@guardandoProducto">
-                            Cancelar
-                        </button>
-                        <button type="submit" class="btn btn-primary rounded-pill px-4" disabled="@guardandoProducto">
-                            @if (guardandoProducto)
-                            {
-                                <span class="spinner-border spinner-border-sm me-1" role="status"></span>
-                                <span>Guardando...</span>
-                            }
-                            else
-                            {
-                                <span>Guardar Producto</span>
-                            }
-                        </button>
-                    </div>
-                </EditForm>
+                    </ul>
+                }
+                @if (!string.IsNullOrWhiteSpace(avisoDetalle))
+                {
+                    <p class="text-muted small mb-0">@avisoDetalle</p>
+                }
+            </div>
+            <div class="entrega-pie">
+                <button type="button" class="btn-aviso @ClaseBotonAviso" @onclick="CerrarAviso">ENTENDIDO</button>
             </div>
         </div>
     </div>
 }
 
 @code {
+    private enum TipoAviso { Advertencia, Error, Exito }
+
     private CrearCompraDto compraDto = new();
     private CrearDetalleCompraDto itemTemporal = new() { Cantidad = 1 };
     private List<ProductoDto> listaProductos = new();
-
-    private string? mensajeError;
     private bool guardando = false;
 
-    // Estado y modelos para el modal de nuevo producto
+    // Alta rápida de producto
     private bool mostrarModalProducto = false;
     private bool guardandoProducto = false;
-    private string? mensajeErrorModalProducto;
     private ProductoDto nuevoProductoDto = new();
+    private readonly Dictionary<string, string> erroresProducto = new();
+
+    // Aviso en modal
+    private bool mostrarAviso = false;
+    private bool volverAlListado = false;
+    private string avisoTitulo = "", avisoMensaje = "";
+    private string? avisoDetalle;
+    private List<string> avisoLista = new();
+    private TipoAviso avisoTipo = TipoAviso.Advertencia;
+
+    private string IconoAviso => avisoTipo switch
+    {
+        TipoAviso.Error => "fa-solid fa-circle-xmark text-danger",
+        TipoAviso.Exito => "fa-solid fa-circle-check text-success",
+        _ => "fa-solid fa-triangle-exclamation text-warning"
+    };
+
+    private string ClaseBotonAviso => avisoTipo switch
+    {
+        TipoAviso.Error => "btn-aviso-error",
+        TipoAviso.Exito => "btn-marcar-entregado",
+        _ => "btn-marcar-terminado"
+    };
+
+    private decimal TotalCalculado => compraDto.Detalles.Sum(x => x.Subtotal);
+    private decimal SaldoCalculado => Math.Max(0, TotalCalculado - compraDto.MontoInicialPagado);
+
+    private string TextoEstado =>
+        compraDto.MontoInicialPagado <= 0 ? "PENDIENTE"
+        : compraDto.MontoInicialPagado >= TotalCalculado ? "PAGADO"
+        : "PARCIAL";
+
+    private string ClaseEstado => TextoEstado switch
+    {
+        "PAGADO" => "badge-pagado",
+        "PARCIAL" => "badge-parcial",
+        _ => "badge-deuda"
+    };
 
     protected override async Task OnInitializedAsync()
     {
         try
         {
             listaProductos = await ProductoService.ObtenerProductos();
-            compraDto.IdUsuario = 1;
         }
         catch (Exception ex)
         {
-            mensajeError = $"Error al cargar los datos iniciales: {ex.Message}";
+            Console.WriteLine(ex.Message);
+            MostrarAviso("NO SE PUDIERON CARGAR LOS PRODUCTOS",
+                "No se pudo cargar la lista de productos. Volvé al listado e intentá de nuevo.",
+                tipo: TipoAviso.Error);
         }
     }
+
+    // ---------- PRODUCTO, COSTO Y PRECIO SUGERIDO ----------
 
     private void OnProductoSeleccionado(ChangeEventArgs e)
     {
-        if (int.TryParse(e.Value?.ToString(), out int idProducto))
-        {
-            itemTemporal.IdProducto = idProducto;
-            var prod = listaProductos.FirstOrDefault(p => p.IdProducto == idProducto);
-            if (prod != null)
-            {
-                itemTemporal.CostoUnitario = prod.CostoPromedio;
-                CalcularSugeridoAuto();
-            }
-        }
+        if (!int.TryParse(e.Value?.ToString(), out int idProducto)) return;
+
+        itemTemporal.IdProducto = idProducto;
+        var prod = listaProductos.FirstOrDefault(p => p.IdProducto == idProducto);
+        if (prod == null) return;
+
+        // Costo de partida: costo promedio; si el producto nunca se compró, su precio unitario (costo)
+        itemTemporal.CostoUnitario = prod.CostoPromedio > 0 ? prod.CostoPromedio : prod.PrecioUnitario;
+
+        // Se muestra el precio sugerido actual para no pisar uno puesto a mano
+        itemTemporal.PrecioVentaSugerido = prod.PrecioSugerido.HasValue && prod.PrecioSugerido.Value > 0
+            ? prod.PrecioSugerido.Value
+            : Math.Round(itemTemporal.CostoUnitario * 2, 2);
     }
 
+    // Cada vez que cambia el costo, el sugerido pasa al doble (después se puede ajustar a mano)
     private void OnCostoCambiado()
     {
-        CalcularSugeridoAuto();
-        RecalcularTotales();
-    }
-
-    private void CalcularSugeridoAuto()
-    {
-        if (itemTemporal.CostoUnitario > 0 && itemTemporal.PrecioVentaSugerido == 0)
-        {
-            itemTemporal.PrecioVentaSugerido = itemTemporal.CostoUnitario * 2;
-        }
-    }
-
-    private void RecalcularTotales()
-    {
-        StateHasChanged();
+        itemTemporal.PrecioVentaSugerido = itemTemporal.CostoUnitario > 0
+            ? Math.Round(itemTemporal.CostoUnitario * 2, 2)
+            : 0;
     }
 
     private string ObtenerNombreProducto(int idProducto)
@@ -352,23 +394,19 @@
 
     private void AgregarItem()
     {
-        mensajeError = null;
+        var problemas = new List<string>();
 
-        if (itemTemporal.IdProducto <= 0)
-        {
-            mensajeError = "Debe seleccionar un producto válido.";
-            return;
-        }
+        if (itemTemporal.IdProducto <= 0) problemas.Add("Producto: elegí un producto de la lista.");
+        else if (compraDto.Detalles.Any(d => d.IdProducto == itemTemporal.IdProducto))
+            problemas.Add("Producto: ya está en la compra. Si querés cambiar la cantidad, editala en la tabla.");
 
-        if (itemTemporal.Cantidad <= 0)
-        {
-            mensajeError = "La cantidad debe ser mayor a 0.";
-            return;
-        }
+        if (itemTemporal.Cantidad <= 0) problemas.Add("Cantidad: tiene que ser mayor a cero.");
+        if (itemTemporal.CostoUnitario <= 0) problemas.Add("Costo unitario: tiene que ser mayor a cero.");
+        if (itemTemporal.PrecioVentaSugerido <= 0) problemas.Add("Precio sugerido: tiene que ser mayor a cero.");
 
-        if (itemTemporal.CostoUnitario <= 0)
+        if (problemas.Count > 0)
         {
-            mensajeError = "El costo unitario debe ser mayor a $ 0.";
+            MostrarAviso("REVISÁ EL PRODUCTO", "No se pudo agregar el producto. Revisá lo siguiente:", lista: problemas);
             return;
         }
 
@@ -383,47 +421,82 @@
         itemTemporal = new CrearDetalleCompraDto { Cantidad = 1 };
     }
 
-    private void QuitarItem(CrearDetalleCompraDto item)
-    {
-        compraDto.Detalles.Remove(item);
-        RecalcularTotales();
-    }
+    private void QuitarItem(CrearDetalleCompraDto item) => compraDto.Detalles.Remove(item);
+
+    // ---------- ALTA RÁPIDA DE PRODUCTO ----------
 
     private void AbrirModalNuevoProducto()
     {
-        nuevoProductoDto = new ProductoDto
-        {
-            StockActual = 0,
-            StockMinimo = 5,
-            Estado = "Activo",
-            CostoPromedio = 0
-        };
-        mensajeErrorModalProducto = null;
+        nuevoProductoDto = new ProductoDto { StockActual = 0, StockMinimo = 5, Estado = "Activo", CostoPromedio = 0 };
+        erroresProducto.Clear();
         mostrarModalProducto = true;
     }
 
     private void CerrarModalNuevoProducto()
     {
-        mostrarModalProducto = false;
-        mensajeErrorModalProducto = null;
+        if (!guardandoProducto) mostrarModalProducto = false;
+    }
+
+    private string? ErrorProducto(string campo) => erroresProducto.GetValueOrDefault(campo);
+    private void LimpiarErrorProducto(string campo) => erroresProducto.Remove(campo);
+
+    private void ValidarProducto()
+    {
+        erroresProducto.Clear();
+        var nombre = nuevoProductoDto.Nombre?.Trim() ?? "";
+
+        if (nombre.Length == 0) erroresProducto["Nombre"] = "El nombre es obligatorio.";
+        else if (nombre.Length > 150) erroresProducto["Nombre"] = "No puede superar los 150 caracteres.";
+        else if (listaProductos.Any(p => string.Equals(p.Nombre?.Trim(), nombre, StringComparison.OrdinalIgnoreCase)))
+            erroresProducto["Nombre"] = "Ya existe un producto con ese nombre.";
+
+        if (nuevoProductoDto.PrecioUnitario <= 0) erroresProducto["Precio"] = "Tiene que ser mayor a cero.";
+        else if (nuevoProductoDto.PrecioUnitario > 999999999) erroresProducto["Precio"] = "El valor es demasiado grande.";
+
+        if (nuevoProductoDto.StockMinimo < 0 || nuevoProductoDto.StockMinimo > 999999)
+            erroresProducto["Stock mínimo"] = "Tiene que estar entre 0 y 999999.";
+
+        if ((nuevoProductoDto.Descripcion?.Trim().Length ?? 0) > 300)
+            erroresProducto["Descripción"] = "No puede superar los 300 caracteres.";
+    }
+
+    private static string CampoDelMensaje(string mensaje)
+    {
+        var m = mensaje.ToLowerInvariant();
+        if (m.Contains("mínimo")) return "Stock mínimo";
+        if (m.Contains("precio")) return "Precio";
+        if (m.Contains("descripci")) return "Descripción";
+        return "Nombre";
     }
 
     private async Task GuardarNuevoProducto()
     {
-        mensajeErrorModalProducto = null;
+        if (guardandoProducto) return;
+
+        ValidarProducto();
+        if (erroresProducto.Count > 0)
+        {
+            MostrarAviso("REVISÁ LOS DATOS", "No se pudo guardar el producto. Revisá lo siguiente:",
+                "Los mensajes en rojo debajo de cada casilla te indican dónde corregir.",
+                lista: erroresProducto.Select(e => $"{e.Key}: {e.Value}").ToList());
+            return;
+        }
+
         guardandoProducto = true;
 
         try
         {
+            nuevoProductoDto.Nombre = nuevoProductoDto.Nombre.Trim();
             nuevoProductoDto.Estado = "Activo";
             nuevoProductoDto.CostoPromedio = 0;
+            nuevoProductoDto.PrecioSugerido = Math.Round(nuevoProductoDto.PrecioUnitario * 2, 2);
 
             await ProductoService.CrearProducto(nuevoProductoDto);
 
             listaProductos = await ProductoService.ObtenerProductos();
 
             var prodCreado = listaProductos
-                .Where(p => p.Nombre.Trim().Equals(nuevoProductoDto.Nombre.Trim(), StringComparison.OrdinalIgnoreCase))
+                .Where(p => p.Nombre.Trim().Equals(nuevoProductoDto.Nombre, StringComparison.OrdinalIgnoreCase))
                 .OrderByDescending(p => p.IdProducto)
                 .FirstOrDefault();
 
@@ -431,14 +504,20 @@
             {
                 itemTemporal.IdProducto = prodCreado.IdProducto;
                 itemTemporal.CostoUnitario = nuevoProductoDto.PrecioUnitario;
-                itemTemporal.PrecioVentaSugerido = nuevoProductoDto.PrecioUnitario * 2;
+                itemTemporal.PrecioVentaSugerido = Math.Round(nuevoProductoDto.PrecioUnitario * 2, 2);
             }
 
-            CerrarModalNuevoProducto();
+            mostrarModalProducto = false;
         }
         catch (Exception ex)
         {
-            mensajeErrorModalProducto = $"Error al guardar el producto: {ex.Message}";
+            Console.WriteLine(ex.Message);
+            var mensaje = MensajeParaPersona(ex.Message);
+            erroresProducto[CampoDelMensaje(mensaje)] = mensaje;
+
+            MostrarAviso("NO SE PUDO GUARDAR EL PRODUCTO", "Revisá lo siguiente:",
+                "No se guardó ningún cambio.", TipoAviso.Advertencia,
+                erroresProducto.Select(e => $"{e.Key}: {e.Value}").ToList());
         }
         finally
         {
@@ -446,45 +525,91 @@
         }
     }
 
-    private decimal TotalCalculado => compraDto.Detalles.Sum(x => x.Subtotal);
-    private decimal SaldoCalculado => Math.Max(0, TotalCalculado - compraDto.MontoInicialPagado);
+    // ---------- GUARDAR LA COMPRA ----------
 
-    private async Task GuardarCompra()
+    private async Task IntentarGuardar()
     {
-        mensajeError = null;
+        if (guardando) return;
 
-        if (compraDto.IdProveedor <= 0)
-        {
-            mensajeError = "Por favor seleccione un proveedor.";
-            return;
-        }
+        var problemas = new List<string>();
 
-        if (!compraDto.Detalles.Any())
+        if (compraDto.IdProveedor <= 0) problemas.Add("Proveedor: elegí el proveedor de la compra.");
+        if (!compraDto.Detalles.Any()) problemas.Add("Productos: agregá al menos un producto.");
+        if (compraDto.Detalles.Any(d => d.Cantidad <= 0)) problemas.Add("Cantidad: cada producto tiene que tener una cantidad mayor a cero.");
+        if (compraDto.MontoInicialPagado < 0) problemas.Add("Monto pagado: no puede ser negativo.");
+        else if (compraDto.Detalles.Any() && compraDto.MontoInicialPagado > TotalCalculado)
+            problemas.Add("Monto pagado: no puede superar el total de la compra.");
+        if ((compraDto.NumeroRemito?.Trim().Length ?? 0) > 50) problemas.Add("Remito: no puede superar los 50 caracteres.");
+        if ((compraDto.Observaciones?.Trim().Length ?? 0) > 500) problemas.Add("Observaciones: no pueden superar los 500 caracteres.");
+
+        if (problemas.Count > 0)
         {
-            mensajeError = "Debe añadir al menos un producto al detalle de la compra.";
+            MostrarAviso("REVISÁ LOS DATOS", "No se pudo guardar la compra. Revisá lo siguiente:", lista: problemas);
             return;
         }
 
         guardando = true;
+
         try
         {
-            var exito = await CompraService.CrearCompra(compraDto);
-            if (exito)
-            {
-                Navigation.NavigateTo("/compras");
-            }
-            else
-            {
-                mensajeError = "No se pudo registrar la compra en el servidor.";
-            }
+            var resultado = await CompraService.CrearCompra(compraDto);
+
+            MostrarAviso("COMPRA GUARDADA CON ÉXITO",
+                string.IsNullOrWhiteSpace(resultado.NumeroFactura)
+                    ? "La compra se registró correctamente."
+                    : $"La compra se registró con el comprobante {resultado.NumeroFactura}.",
+                "Podés pagarla desde el listado de Compras.", TipoAviso.Exito, volver: true);
         }
         catch (Exception ex)
         {
-            mensajeError = $"Ocurrió un error al guardar: {ex.Message}";
+            Console.WriteLine(ex.Message);
+            MostrarAviso("NO SE PUDO GUARDAR LA COMPRA", MensajeParaPersona(ex.Message),
+                "No se guardó ningún cambio.", TipoAviso.Error);
         }
         finally
         {
             guardando = false;
         }
+    }
+
+    // ---------- AVISOS ----------
+
+    private void MostrarAviso(string titulo, string mensaje, string? detalle = null,
+        TipoAviso tipo = TipoAviso.Advertencia, List<string>? lista = null, bool volver = false)
+    {
+        avisoTitulo = titulo;
+        avisoMensaje = mensaje;
+        avisoDetalle = detalle;
+        avisoTipo = tipo;
+        avisoLista = lista ?? new List<string>();
+        volverAlListado = volver;
+        mostrarAviso = true;
+    }
+
+    private void CerrarAviso()
+    {
+        mostrarAviso = false;
+
+        if (volverAlListado)
+            Navigation.NavigateTo("/compras");
+    }
+
+    // Nunca se muestran textos técnicos a la persona
+    private static string MensajeParaPersona(string? mensaje)
+    {
+        const string generico = "No se pudo completar la operación. Revisá los datos e intentá nuevamente.";
+
+        if (string.IsNullOrWhiteSpace(mensaje)) return generico;
+
+        var texto = mensaje.Trim();
+
+        bool esTecnico = texto.Length > 300
+            || texto.Contains("Exception", StringComparison.OrdinalIgnoreCase)
+            || texto.Contains("Microsoft.", StringComparison.Ordinal)
+            || texto.Contains("System.", StringComparison.Ordinal)
+            || texto.StartsWith("{")
+            || texto.StartsWith("<");
+
+        return esTecnico ? generico : texto;
     }
 }

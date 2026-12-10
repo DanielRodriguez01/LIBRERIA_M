@@ -8,6 +8,7 @@
 @using Microsoft.AspNetCore.Components.Forms
 @using LIBRERIA_M.Client.Models
 @using LIBRERIA_M.Client.Services
+@using LIBRERIA_M.Client.Components
 
 @inject CompraService CompraService
 @inject NavigationManager Navigation
@@ -24,15 +25,6 @@
     </div>
 
     <h1 class="titulo-modulo mb-4">REGISTRAR PAGO (COMPRA #@Id)</h1>
-
-    @if (!string.IsNullOrEmpty(mensajeError))
-    {
-        <div class="alert alert-danger alert-dismissible fade show mb-4 shadow-sm" role="alert">
-            <i class="fa-solid fa-triangle-exclamation me-2"></i>
-            <strong>Atención:</strong> @mensajeError
-            <button type="button" class="btn-close" @onclick="() => mensajeError = null"></button>
-        </div>
-    }
 
     @if (cargando)
     {
@@ -89,8 +81,7 @@
         <div class="card-principal mb-4">
             <h5 class="subtitulo-card mb-3"><i class="fa-solid fa-hand-holding-dollar me-2"></i>Ingreso del Nuevo Pago</h5>
 
-            <EditForm Model="pagoDto" OnValidSubmit="GuardarPago">
-                <DataAnnotationsValidator />
+            <EditForm Model="pagoDto" OnSubmit="GuardarPago" novalidate>
 
                 <div class="row g-3 mb-4">
                     <div class="col-md-4">
@@ -100,7 +91,7 @@
 
                     <div class="col-md-4">
                         <label class="form-label fw-bold">Monto a Abonar ($) *</label>
-                        <InputNumber class="form-control" @bind-Value="pagoDto.Monto" />
+                        <input type="number" step="0.01" min="0" class="form-control" @bind="pagoDto.Monto" />
                     </div>
 
                     <div class="col-md-4 text-center d-flex flex-column justify-content-center">
@@ -138,6 +129,13 @@
     }
 </div>
 
+<AvisoModal Visible="mostrarAviso"
+            Titulo="@avisoTitulo"
+            Mensaje="@avisoMensaje"
+            Detalle="@avisoDetalle"
+            Tipo="@avisoTipo"
+            OnCerrar="CerrarAviso" />
+
 @code {
     [Parameter] public int Id { get; set; }
 
@@ -146,7 +144,12 @@
 
     private bool cargando = true;
     private bool guardando = false;
-    private string? mensajeError;
+
+    // Aviso en modal
+    private bool mostrarAviso;
+    private bool volverAlListado;
+    private string avisoTitulo = "", avisoMensaje = "", avisoTipo = "Advertencia";
+    private string? avisoDetalle;
 
     protected override async Task OnInitializedAsync()
     {
@@ -156,7 +159,6 @@
     private async Task CargarCompra()
     {
         cargando = true;
-        mensajeError = null;
 
         try
         {
@@ -173,7 +175,9 @@
         }
         catch (Exception ex)
         {
-            mensajeError = $"Error al obtener datos de la compra: {ex.Message}";
+            Console.WriteLine($"Error al obtener datos de la compra: {ex.Message}");
+            MostrarAviso("NO SE PUDO CARGAR LA COMPRA", "No se pudo cargar la información de la compra.",
+                "Volvé al listado e intentá nuevamente.", "Error");
         }
         finally
         {
@@ -192,17 +196,19 @@
 
     private async Task GuardarPago()
     {
-        mensajeError = null;
+        if (guardando) return;
 
         if (pagoDto.Monto <= 0)
         {
-            mensajeError = "El monto ingresado debe ser mayor a $ 0.";
+            MostrarAviso("MONTO NO VÁLIDO", "Ingresá un monto a pagar mayor a cero.");
             return;
         }
 
         if (compra != null && pagoDto.Monto > compra.SaldoPendiente)
         {
-            mensajeError = $"El pago excede el saldo pendiente actual ($ {compra.SaldoPendiente:N2}).";
+            MostrarAviso("EL PAGO SUPERA EL SALDO",
+                $"El saldo de esta compra es $ {compra.SaldoPendiente:N2} y estás intentando pagar $ {pagoDto.Monto:N2}.",
+                "Ingresá un monto igual o menor al saldo.");
             return;
         }
 
@@ -210,23 +216,42 @@
 
         try
         {
-            var exito = await CompraService.RegistrarPago(pagoDto);
-            if (exito)
-            {
-                Navigation.NavigateTo("/compras");
-            }
-            else
-            {
-                mensajeError = "No se pudo registrar el pago en el servidor.";
-            }
+            await CompraService.RegistrarPago(pagoDto);
+
+            MostrarAviso("PAGO REGISTRADO", $"Se registró el pago de $ {pagoDto.Monto:N2} correctamente.",
+                null, "Exito", volver: true);
         }
         catch (Exception ex)
         {
-            mensajeError = $"Ocurrió un error al procesar el pago: {ex.Message}";
+            Console.WriteLine($"Error al registrar el pago: {ex.Message}");
+
+            var mensaje = ex.Message.Length < 250 && !ex.Message.Contains("Exception")
+                ? ex.Message
+                : "No se pudo completar la operación. Revisá los datos e intentá nuevamente.";
+
+            MostrarAviso("NO SE PUDO REGISTRAR EL PAGO", mensaje, "No se guardó ningún cambio.", "Error");
         }
         finally
         {
             guardando = false;
         }
+    }
+
+    private void MostrarAviso(string titulo, string mensaje, string? detalle = null, string tipo = "Advertencia", bool volver = false)
+    {
+        avisoTitulo = titulo;
+        avisoMensaje = mensaje;
+        avisoDetalle = detalle;
+        avisoTipo = tipo;
+        volverAlListado = volver;
+        mostrarAviso = true;
+    }
+
+    private void CerrarAviso()
+    {
+        mostrarAviso = false;
+
+        if (volverAlListado)
+            Navigation.NavigateTo("/compras");
     }
 }

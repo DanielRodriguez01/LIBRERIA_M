@@ -30,8 +30,7 @@ namespace LIBRERIA_M.Client.Services
             return await _http.GetFromJsonAsync<ProveedorDto>($"api/proveedores/{id}");
         }
 
-        // CAMBIO: ahora lee el mensaje real de la API (por ejemplo "CUIT duplicado")
-        // en lugar del texto genérico del código de estado.
+        // Lee el mensaje real de la API (por ejemplo "Ya existe un proveedor registrado con ese CUIT.")
         public async Task<int> CrearProveedor(CrearProveedorDto proveedor)
         {
             var response = await _http.PostAsJsonAsync("api/proveedores", proveedor);
@@ -43,19 +42,19 @@ namespace LIBRERIA_M.Client.Services
         public async Task ActualizarProveedor(ActualizarProveedorDto proveedor)
         {
             var response = await _http.PutAsJsonAsync($"api/proveedores/{proveedor.IdProveedor}", proveedor);
-            response.EnsureSuccessStatusCode();
+            await ProcesarRespuestaError(response);
         }
 
         public async Task DesactivarProveedor(int idProveedor)
         {
             var response = await _http.PatchAsync($"api/proveedores/{idProveedor}/desactivar", null);
-            response.EnsureSuccessStatusCode();
+            await ProcesarRespuestaError(response);
         }
 
         public async Task ActivarProveedor(int idProveedor)
         {
             var response = await _http.PatchAsync($"api/proveedores/{idProveedor}/activar", null);
-            response.EnsureSuccessStatusCode();
+            await ProcesarRespuestaError(response);
         }
 
         public async Task<ProveedorResumenDto?> ObtenerResumenProveedor(int idProveedor)
@@ -75,10 +74,12 @@ namespace LIBRERIA_M.Client.Services
             return pagos ?? new List<ProveedorHistorialPagoDto>();
         }
 
+        // Si falla, lanza una Exception con el mensaje real; si sale bien devuelve true.
         public async Task<bool> RegistrarPagoProveedor(RegistrarPagoProveedorDto dto)
         {
             var response = await _http.PostAsJsonAsync("api/proveedores/pagos", dto);
-            return response.IsSuccessStatusCode;
+            await ProcesarRespuestaError(response);
+            return true;
         }
 
         // ==========================================
@@ -116,10 +117,7 @@ namespace LIBRERIA_M.Client.Services
                 : "Ocurrió un error inesperado al procesar la solicitud.");
         }
 
-        // Si el servidor mandó una traza técnica completa, por ejemplo:
-        //   "Microsoft.Data.SqlClient.SqlException (0x80131904): Ya existe un proveedor ... CUIT.
-        //      at Microsoft.Data.SqlClient..."
-        // se deja solo el mensaje para la persona: "Ya existe un proveedor ... CUIT."
+        // Si el servidor mandó una traza técnica completa, se deja solo el mensaje para la persona
         private static string LimpiarMensajeTecnico(string contenido)
         {
             var texto = contenido.Trim();
@@ -140,7 +138,6 @@ namespace LIBRERIA_M.Client.Services
                 }
             }
 
-            // Si trae líneas de traza ("   at ..."), solo se usa la primera
             return texto.Contains("\n   at ", StringComparison.Ordinal) ? primeraLinea : texto;
         }
     }

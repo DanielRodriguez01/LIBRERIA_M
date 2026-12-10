@@ -24,7 +24,7 @@
 
     <!-- Botón de retorno ubicado arriba a la izquierda -->
     <div class="header-acciones-top mb-4">
-        <button class="btn-secundario" @onclick="Volver">
+        <button type="button" class="btn-secundario" @onclick="Volver">
             <i class="fa-solid fa-arrow-left me-1"></i> Volver al listado
         </button>
     </div>
@@ -35,234 +35,114 @@
 
     <div class="card-formulario">
 
-        <EditForm Model="producto"
-                  OnValidSubmit="IntentarGuardar">
-
-            <DataAnnotationsValidator />
+        <EditForm Model="producto" OnSubmit="IntentarGuardar" novalidate>
 
             <div class="row">
 
-                <!-- ========================= -->
                 <!-- Columna Izquierda -->
-                <!-- ========================= -->
-
                 <div class="col-md-6">
 
                     <div class="mb-4">
-
-                        <label class="form-label">
-                            Código
-                        </label>
-
-                        @if (EsEdicion)
-                        {
-                            <input class="form-control"
-                                   value="@producto.Codigo"
-                                   disabled />
-                        }
-                        else
-                        {
-                            <input class="form-control"
-                                   value="(Automático)"
-                                   disabled />
-                        }
-
+                        <label class="form-label">Código</label>
+                        <input class="form-control" value="@(EsEdicion ? producto.Codigo : "(Automático)")" disabled />
                         <small class="text-muted">
-
-                            @if (EsEdicion)
-                            {
-                                <span>
-                                    El código del producto no puede modificarse.
-                                </span>
-                            }
-                            else
-                            {
-                                <span>
-                                    El código será generado automáticamente.
-                                </span>
-                            }
-
+                            @(EsEdicion ? "El código del producto no puede modificarse." : "El código será generado automáticamente.")
                         </small>
-
                     </div>
 
                     <div class="mb-4">
-
-                        <label class="form-label">
-                            Nombre *
-                        </label>
-
-                        <InputText class="form-control"
-                                   @bind-Value="producto.Nombre" />
-
-                        <ValidationMessage For="@(() => producto.Nombre)" />
-
+                        <label class="form-label">Nombre *</label>
+                        <input class="form-control" @bind="producto.Nombre" @bind:event="oninput" @bind:after='() => LimpiarError("Nombre")' />
+                        <div class="text-danger small mt-1">@Error("Nombre")</div>
                     </div>
 
                     <div class="mb-4">
-
-                        <label class="form-label">
-                            Stock Actual *
-                        </label>
-
-                        <InputNumber class="form-control"
-                                     @bind-Value="producto.StockActual"
-                                     min="0"
-                                     max="999999" />
-
-                        <ValidationMessage For="@(() => producto.StockActual)" />
-
+                        <label class="form-label">Stock Actual *</label>
+                        <input type="number" class="form-control" min="0" max="999999" @bind="producto.StockActual" @bind:after='() => LimpiarError("Stock actual")' />
+                        <div class="text-danger small mt-1">@Error("Stock actual")</div>
                         <small class="text-muted">
-
                             Si aumenta el stock se registra una compra al proveedor.
                             Si lo reduce, se toma como ajuste de inventario.
-
                         </small>
-
                     </div>
 
                     <div class="mb-4">
-
-                        <label class="form-label">
-                            Stock Mínimo *
-                        </label>
-
-                        <InputNumber class="form-control"
-                                     @bind-Value="producto.StockMinimo"
-                                     min="0"
-                                     max="999999" />
-
-                        <ValidationMessage For="@(() => producto.StockMinimo)" />
-
+                        <label class="form-label">Stock Mínimo *</label>
+                        <input type="number" class="form-control" min="0" max="999999" @bind="producto.StockMinimo" @bind:after='() => LimpiarError("Stock mínimo")' />
+                        <div class="text-danger small mt-1">@Error("Stock mínimo")</div>
                         <small class="text-muted">
-
                             Ingrese la cantidad mínima de stock.
                             Cuando el stock actual sea igual o menor,
                             el sistema marcará automáticamente el producto
                             como Stock Bajo.
-
                         </small>
-
                     </div>
 
                     <div class="row mb-4">
-
                         <div class="col-md-6">
-
-                            <label class="form-label">
-                                Precio Unitario *
-                            </label>
-
-                            <InputNumber class="form-control"
-                                         Value="@producto.PrecioUnitario"
-                                         ValueChanged="@((decimal val) => OnPrecioUnitarioChanged(val))"
-                                         ValueExpression="@(() => producto.PrecioUnitario)" />
-
-                            <ValidationMessage For="@(() => producto.PrecioUnitario)" />
-
+                            <label class="form-label">Precio Unitario *</label>
+                            <input type="number" step="0.01" class="form-control"
+                                   @bind:get="producto.PrecioUnitario" @bind:set="OnPrecioUnitarioChanged" />
+                            <div class="text-danger small mt-1">@Error("Precio unitario")</div>
                         </div>
 
                         <div class="col-md-6">
-
-                            <label class="form-label">
-                                Precio Sugerido
-                            </label>
-
-                            <InputNumber class="form-control"
-                                         @bind-Value="producto.PrecioSugerido" />
-
-                            <ValidationMessage For="@(() => producto.PrecioSugerido)" />
-
+                            <label class="form-label">Precio Sugerido *</label>
+                            <input type="number" step="0.01" class="form-control" @bind="producto.PrecioSugerido" @bind:after='() => LimpiarError("Precio sugerido")' />
+                            <div class="text-danger small mt-1">@Error("Precio sugerido")</div>
                         </div>
-
                     </div>
 
                 </div>
 
-                <!-- ========================= -->
                 <!-- Columna Derecha -->
-                <!-- ========================= -->
-
                 <div class="col-md-6">
 
                     <div class="card-imagen">
-
                         <h5>Imagen del Producto</h5>
 
                         @if (!string.IsNullOrEmpty(imagenVistaPrevia))
                         {
-                            <img src="@imagenVistaPrevia"
-                                 class="imagen-preview"
-                                 alt="Vista previa del producto" />
+                            <img src="@imagenVistaPrevia" class="imagen-preview" alt="Vista previa del producto" />
                         }
                         else
                         {
                             <i class="fa-regular fa-image fa-4x icono-imagen"></i>
                         }
 
-                        <InputFile id="input-imagen"
-                                   OnChange="SeleccionarImagen"
-                                   accept="image/png,image/jpeg,image/jpg"
-                                   class="input-imagen-oculto" />
+                        <InputFile id="input-imagen" OnChange="SeleccionarImagen"
+                                   accept="image/png,image/jpeg,image/jpg" class="input-imagen-oculto" />
 
-                        <label for="input-imagen"
-                               class="btn-subir">
-
+                        <label for="input-imagen" class="btn-subir">
                             <i class="fa-solid fa-upload"></i>
-
                             <span>Subir Imagen</span>
-
                         </label>
 
-                        <small class="texto-imagen">
-                            Formatos permitidos: JPG, JPEG o PNG. Máximo 5 MB.
-                        </small>
-
+                        <small class="texto-imagen">Formatos permitidos: JPG, JPEG o PNG. Máximo 5 MB.</small>
                     </div>
 
                     <div class="mt-4 mb-4">
-
-                        <label class="form-label">
-                            Estado del Stock
-                        </label>
-
+                        <label class="form-label">Estado del Stock</label>
                         <div class="mt-2">
-
-                            <span class="@ObtenerClaseEstado()">
-                                @EstadoCalculado
-                            </span>
-
+                            <span class="@ObtenerClaseEstado()">@EstadoCalculado</span>
                         </div>
-
                         <small class="text-muted">
-
                             El estado se calcula automáticamente según
                             el Stock Actual y el Stock Mínimo.
-
                         </small>
-
                     </div>
 
                     <div class="mb-4">
-
-                        <label class="form-label">
-                            Descripción (Opcional)
-                        </label>
-
-                        <InputTextArea class="form-control"
-                                       rows="5"
-                                       @bind-Value="producto.Descripcion" />
-
+                        <label class="form-label">Descripción (Opcional)</label>
+                        <textarea class="form-control" rows="5" @bind="producto.Descripcion" @bind:event="oninput" @bind:after='() => LimpiarError("Descripción")'></textarea>
+                        <div class="text-danger small mt-1">@Error("Descripción")</div>
                     </div>
 
                 </div>
 
             </div>
 
-            <!-- ========================= -->
             <!-- Compra al proveedor (se habilita cuando el stock aumenta) -->
-            <!-- ========================= -->
-
             <div class="bloque-compra mb-4">
 
                 <h5 class="titulo-bloque-compra">
@@ -278,7 +158,6 @@
                                            Deshabilitado="@(!HayAumento)" />
 
                         <small class="text-muted d-block mt-2">
-
                             @if (HayAumento)
                             {
                                 <span>
@@ -294,11 +173,8 @@
                             }
                             else
                             {
-                                <span>
-                                    Se habilita cuando el stock aumenta.
-                                </span>
+                                <span>Se habilita cuando el stock aumenta.</span>
                             }
-
                         </small>
 
                     </div>
@@ -334,20 +210,10 @@
 
             <div class="text-end mt-4">
 
-                <button type="button"
-                        class="btn-cancelar me-3"
-                        @onclick="Volver">
+                <button type="button" class="btn-cancelar me-3" @onclick="Volver">Cancelar</button>
 
-                    Cancelar
-
-                </button>
-
-                <button type="submit"
-                        class="btn-confirmar"
-                        disabled="@guardando">
-
+                <button type="submit" class="btn-confirmar" disabled="@guardando">
                     @(EsEdicion ? "Guardar Cambios" : "Confirmar")
-
                 </button>
 
             </div>
@@ -384,27 +250,13 @@
     </div>
 }
 
-@if (mostrarAviso)
-{
-    <!-- MODAL DE AVISO (validaciones y errores; mismo estilo que los demás carteles) -->
-    <div class="entrega-overlay">
-        <div class="entrega-modal" style="max-width: 480px;">
-            <div class="entrega-cabecera">
-                <h3>@avisoTitulo</h3>
-                <button type="button" class="entrega-cerrar" @onclick="CerrarAviso">×</button>
-            </div>
-            <div class="entrega-cuerpo text-center py-4">
-                <i class="@avisoIcono @avisoClaseIcono fa-3x mb-3"></i>
-                <p class="aviso-texto">@avisoMensaje</p>
-            </div>
-            <div class="entrega-pie">
-                <button type="button" class="btn-accion @avisoClaseBoton" @onclick="CerrarAviso">
-                    ENTENDIDO
-                </button>
-            </div>
-        </div>
-    </div>
-}
+<AvisoModal Visible="mostrarAviso"
+            Titulo="@avisoTitulo"
+            Mensaje="@avisoMensaje"
+            Detalle="@avisoDetalle"
+            Lista="avisoLista"
+            Tipo="@(avisoEsError ? "Error" : "Advertencia")"
+            OnCerrar="() => mostrarAviso = false" />
 
 @code
 {
@@ -431,13 +283,16 @@
 
     private bool guardando = false;
 
-    // Cartel de aviso (validaciones y errores)
+    // Errores por casilla (texto rojo debajo de cada una)
+    private readonly Dictionary<string, string> errores = new();
+
+    // Aviso en modal (validaciones y errores)
     private bool mostrarAviso = false;
+    private bool avisoEsError = false;
     private string avisoTitulo = string.Empty;
     private string avisoMensaje = string.Empty;
-    private string avisoIcono = "fa-solid fa-triangle-exclamation";
-    private string avisoClaseIcono = "text-warning";
-    private string avisoClaseBoton = "btn-marcar-terminado";
+    private string? avisoDetalle;
+    private List<string>? avisoLista;
 
     // Cartel de confirmación
     private bool mostrarConfirmacion = false;
@@ -502,10 +357,6 @@
                 producto = productoExistente;
                 stockOriginal = productoExistente.StockActual;
 
-                // ==========================================
-                // CARGAR IMAGEN EXISTENTE
-                // ==========================================
-
                 if (!string.IsNullOrWhiteSpace(producto.Imagen))
                 {
                     imagenVistaPrevia = PrepararImagen(producto.Imagen);
@@ -524,13 +375,23 @@
     }
 
     // ==========================================
+    // ERRORES POR CASILLA
+    // ==========================================
+
+    private string? Error(string campo) => errores.GetValueOrDefault(campo);
+
+    private void LimpiarError(string campo) => errores.Remove(campo);
+
+    // ==========================================
     // CAMBIO DE PRECIO UNITARIO Y SUGERIDO AUTOMÁTICO
     // ==========================================
 
     private void OnPrecioUnitarioChanged(decimal nuevoPrecioUnitario)
     {
         producto.PrecioUnitario = nuevoPrecioUnitario;
-        producto.PrecioSugerido = nuevoPrecioUnitario * 2;
+        producto.PrecioSugerido = Math.Round(nuevoPrecioUnitario * 2, 2);
+        LimpiarError("Precio unitario");
+        LimpiarError("Precio sugerido");
     }
 
     private void OnNombreProveedorChanged(string nombre)
@@ -649,30 +510,48 @@
     // CARTEL DE AVISO (modal)
     // ==========================================
 
-    private void MostrarAviso(string titulo, string mensaje, bool esError = false)
+    private void MostrarAviso(string titulo, string mensaje, string? detalle = null, bool esError = false, List<string>? lista = null)
     {
         avisoTitulo = titulo;
         avisoMensaje = mensaje;
-
-        if (esError)
-        {
-            avisoIcono = "fa-solid fa-circle-xmark";
-            avisoClaseIcono = "text-danger";
-            avisoClaseBoton = "btn-aviso-error";
-        }
-        else
-        {
-            avisoIcono = "fa-solid fa-triangle-exclamation";
-            avisoClaseIcono = "text-warning";
-            avisoClaseBoton = "btn-marcar-terminado";
-        }
-
+        avisoDetalle = detalle;
+        avisoEsError = esError;
+        avisoLista = lista;
         mostrarAviso = true;
     }
 
-    private void CerrarAviso()
+    // ==========================================
+    // VALIDAR EL FORMULARIO (todo lo que falte o esté mal, junto)
+    // ==========================================
+
+    private List<string> Validar()
     {
-        mostrarAviso = false;
+        errores.Clear();
+
+        var nombre = producto.Nombre?.Trim() ?? "";
+
+        if (nombre.Length == 0) errores["Nombre"] = "El nombre es obligatorio.";
+        else if (nombre.Length > 150) errores["Nombre"] = "No puede superar los 150 caracteres.";
+
+        if (producto.StockActual < 0 || producto.StockActual > 999999)
+            errores["Stock actual"] = "Tiene que estar entre 0 y 999999.";
+
+        if (producto.StockMinimo < 0 || producto.StockMinimo > 999999)
+            errores["Stock mínimo"] = "Tiene que estar entre 0 y 999999.";
+
+        if (producto.PrecioUnitario <= 0) errores["Precio unitario"] = "Tiene que ser mayor a cero.";
+        else if (producto.PrecioUnitario > 999999999) errores["Precio unitario"] = "El valor es demasiado grande.";
+
+        if (!producto.PrecioSugerido.HasValue || producto.PrecioSugerido.Value <= 0)
+            errores["Precio sugerido"] = "Tiene que ser mayor a cero.";
+
+        if ((producto.Descripcion?.Trim().Length ?? 0) > 300)
+            errores["Descripción"] = "No puede superar los 300 caracteres.";
+
+        if (HayAumento && idProveedor <= 0)
+            errores["Proveedor"] = "Elegí el proveedor al que le compraste la mercadería.";
+
+        return errores.Select(e => $"{e.Key}: {e.Value}").ToList();
     }
 
     // ==========================================
@@ -684,23 +563,16 @@
         if (guardando)
             return;
 
-        if (HayAumento)
-        {
-            if (idProveedor <= 0)
-            {
-                MostrarAviso(
-                    "FALTA ELEGIR EL PROVEEDOR",
-                    "Para aumentar el stock tenés que elegir el proveedor al que le compraste la mercadería. Seleccionalo en el bloque COMPRA AL PROVEEDOR.");
-                return;
-            }
+        var problemas = Validar();
 
-            if (producto.PrecioUnitario <= 0)
-            {
-                MostrarAviso(
-                    "FALTA EL COSTO",
-                    "Para registrar la compra, el Precio Unitario (lo que te costó cada unidad) tiene que ser mayor a cero.");
-                return;
-            }
+        if (problemas.Count > 0)
+        {
+            MostrarAviso(
+                "REVISÁ LOS DATOS",
+                "No se pudo guardar el producto. Revisá lo siguiente:",
+                "Los mensajes en rojo debajo de cada casilla te indican dónde corregir.",
+                lista: problemas);
+            return;
         }
 
         PrepararConfirmacion();
@@ -807,11 +679,21 @@
         }
         catch (Exception ex)
         {
+            Console.WriteLine(ex.Message);
+
             mostrarConfirmacion = false;
+
+            var mensaje = ex.Message.Length < 250 && !ex.Message.Contains("Exception")
+                ? ex.Message
+                : "No se pudo completar la operación. Revisá los datos e intentá nuevamente.";
+
+            if (mensaje.Contains("nombre", StringComparison.OrdinalIgnoreCase))
+                errores["Nombre"] = mensaje;
 
             MostrarAviso(
                 "NO SE PUDO GUARDAR",
-                ex.Message,
+                mensaje,
+                "No se guardó ningún cambio.",
                 esError: true);
         }
         finally

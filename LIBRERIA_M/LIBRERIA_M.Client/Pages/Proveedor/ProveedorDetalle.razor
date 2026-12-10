@@ -10,33 +10,14 @@
 @using Microsoft.AspNetCore.Components.Forms
 @using LIBRERIA_M.Client.Models.Proveedor
 @using LIBRERIA_M.Client.Services
+@using LIBRERIA_M.Client.Components
 
 @inject ProveedorService ProveedorService
 @inject NavigationManager Navigation
-@inject IJSRuntime JS
 
 <PageTitle>@(EsNuevo ? "Nuevo Proveedor" : (modoEdicion ? "Editar Proveedor" : proveedor.Nombre))</PageTitle>
 
 <div class="container-fluid py-3">
-
-    <!-- MENSAJES GLOBALES DE ERROR Y ÉXITO -->
-    @if (!string.IsNullOrEmpty(mensajeError))
-    {
-        <div class="alert alert-danger alert-dismissible fade show shadow-sm mb-3" role="alert">
-            <i class="fa-solid fa-triangle-exclamation me-2"></i>
-            <strong>Error:</strong> @mensajeError
-            <button type="button" class="btn-close" @onclick="() => mensajeError = null"></button>
-        </div>
-    }
-
-    @if (!string.IsNullOrEmpty(mensajeExito))
-    {
-        <div class="alert alert-success alert-dismissible fade show shadow-sm mb-3" role="alert">
-            <i class="fa-solid fa-circle-check me-2"></i>
-            @mensajeExito
-            <button type="button" class="btn-close" @onclick="() => mensajeExito = null"></button>
-        </div>
-    }
 
     @if (cargando)
     {
@@ -50,9 +31,8 @@
         <!-- =======================================================
              VISTA FORMULARIO: CREACIÓN O EDICIÓN DE PROVEEDOR
         ======================================================= -->
-        <!-- Botón de retorno ubicado arriba a la izquierda -->
         <div class="header-acciones-top mb-4">
-            <button class="btn-secundario" @onclick="CancelarAccion">
+            <button type="button" class="btn-secundario" @onclick="CancelarAccion">
                 <i class="fa-solid fa-arrow-left me-1"></i> Volver al listado
             </button>
         </div>
@@ -64,38 +44,42 @@
 
         <div class="card shadow-sm border-0">
             <div class="card-body p-4">
-                <EditForm Model="modeloFormulario" OnValidSubmit="GuardarProveedor">
-                    <DataAnnotationsValidator />
+                <EditForm Model="modeloFormulario" OnSubmit="GuardarProveedor" novalidate>
 
                     <div class="row g-3">
                         <div class="col-md-4">
                             <label class="form-label fw-bold">CUIT / Identificación Tributaria <span class="text-danger">*</span></label>
-                            <InputText class="form-control" @bind-Value="modeloFormulario.CUIT" placeholder="Ej: 30-12345678-9" />
-                            <ValidationMessage For="@(() => modeloFormulario.CUIT)" class="text-danger small" />
+                            <input class="form-control" inputmode="numeric" placeholder="Ej: 30-12345678-9"
+                                   @bind:get="modeloFormulario.CUIT" @bind:set="EscribirCuit" @bind:event="oninput" />
+                            <div class="text-danger small mt-1">@Error("CUIT")</div>
                         </div>
 
                         <div class="col-md-8">
                             <label class="form-label fw-bold">Razón Social / Nombre <span class="text-danger">*</span></label>
-                            <InputText class="form-control" @bind-Value="modeloFormulario.Nombre" placeholder="Razón social o nombre comercial" />
-                            <ValidationMessage For="@(() => modeloFormulario.Nombre)" class="text-danger small" />
+                            <input class="form-control" placeholder="Razón social o nombre comercial"
+                                   @bind="modeloFormulario.Nombre" @bind:event="oninput" @bind:after='() => Limpiar("Nombre")' />
+                            <div class="text-danger small mt-1">@Error("Nombre")</div>
                         </div>
 
                         <div class="col-md-6">
                             <label class="form-label fw-bold">Teléfono de Contacto</label>
-                            <InputText class="form-control" @bind-Value="modeloFormulario.Telefono" placeholder="Ej: +54 351 1234567" />
-                            <ValidationMessage For="@(() => modeloFormulario.Telefono)" class="text-danger small" />
+                            <input class="form-control" placeholder="Ej: +54 351 1234567"
+                                   @bind="modeloFormulario.Telefono" @bind:event="oninput" @bind:after='() => Limpiar("Teléfono")' />
+                            <div class="text-danger small mt-1">@Error("Teléfono")</div>
                         </div>
 
                         <div class="col-md-6">
                             <label class="form-label fw-bold">Email de Contacto</label>
-                            <InputText class="form-control" type="email" @bind-Value="modeloFormulario.Email" placeholder="ejemplo@proveedor.com" />
-                            <ValidationMessage For="@(() => modeloFormulario.Email)" class="text-danger small" />
+                            <input class="form-control" placeholder="ejemplo@proveedor.com"
+                                   @bind="modeloFormulario.Email" @bind:event="oninput" @bind:after='() => Limpiar("Email")' />
+                            <div class="text-danger small mt-1">@Error("Email")</div>
                         </div>
 
                         <div class="col-12">
                             <label class="form-label fw-bold">Dirección Física / Comercial</label>
-                            <InputText class="form-control" @bind-Value="modeloFormulario.Direccion" placeholder="Calle, Número, Barrio, Ciudad" />
-                            <ValidationMessage For="@(() => modeloFormulario.Direccion)" class="text-danger small" />
+                            <input class="form-control" placeholder="Calle, Número, Barrio, Ciudad"
+                                   @bind="modeloFormulario.Direccion" @bind:event="oninput" @bind:after='() => Limpiar("Dirección")' />
+                            <div class="text-danger small mt-1">@Error("Dirección")</div>
                         </div>
                     </div>
 
@@ -260,7 +244,7 @@
                                     <thead>
                                         <tr>
                                             <th>Fecha</th>
-                                            <th>N° Factura / Remito</th>
+                                            <th>Nº Comprobante / Remito</th>
                                             <th>Estado</th>
                                             <th class="text-end">Total Compra</th>
                                             <th class="text-end">Saldo Pendiente</th>
@@ -295,7 +279,7 @@
                                             <tr>
                                                 <td colspan="5" class="text-center text-muted py-4">
                                                     <i class="fa-solid fa-box-open fa-2x d-block mb-2 text-muted"></i>
-                                                    No hay facturas o remitos registrados recientemente.
+                                                    No hay compras registradas recientemente.
                                                 </td>
                                             </tr>
                                         }
@@ -303,7 +287,7 @@
                                 </table>
                             </div>
 
-                            <!-- CONTROLES DE PAGINACIÓN COMPRAS (estilo unificado con Proveedores.razor) -->
+                            <!-- CONTROLES DE PAGINACIÓN COMPRAS -->
                             <div class="pie-tabla mt-3 pt-2 border-top">
                                 <span class="info-registros">
                                     Mostrando @listaComprasPaginada.Count() de @listaCompras.Count compras
@@ -343,7 +327,7 @@
                                         <tr>
                                             <th>Fecha</th>
                                             <th>Método de Pago</th>
-                                            <th>Factura Asociada</th>
+                                            <th>Comprobante Asociado</th>
                                             <th class="text-end">Monto Abonado</th>
                                         </tr>
                                     </thead>
@@ -373,7 +357,7 @@
                                 </table>
                             </div>
 
-                            <!-- CONTROLES DE PAGINACIÓN PAGOS (estilo unificado con Proveedores.razor) -->
+                            <!-- CONTROLES DE PAGINACIÓN PAGOS -->
                             <div class="pie-tabla mt-3 pt-2 border-top">
                                 <span class="info-registros">
                                     Mostrando @listaPagosPaginada.Count() de @listaPagos.Count pagos
@@ -464,7 +448,7 @@
 
                     <div class="mb-3">
                         <label class="form-label small fw-bold">Detalle / Concepto / Referencia</label>
-                        <textarea class="form-control" rows="3" @bind="conceptoPago" placeholder="Pago a cuenta, cancelación de factura X..."></textarea>
+                        <textarea class="form-control" rows="3" @bind="conceptoPago" placeholder="Pago a cuenta, cancelación del comprobante X..."></textarea>
                     </div>
 
                     <button class="btn btn-info text-white w-100 fw-bold py-2 mt-2"
@@ -489,6 +473,14 @@
 
 </div>
 
+<AvisoModal Visible="mostrarAviso"
+            Titulo="@avisoTitulo"
+            Mensaje="@avisoMensaje"
+            Detalle="@avisoDetalle"
+            Lista="avisoLista"
+            Tipo="@avisoTipo"
+            OnCerrar="CerrarAviso" />
+
 @code {
     [Parameter] public int? IdProveedor { get; set; }
 
@@ -504,10 +496,17 @@
     private bool guardando = false;
     private bool guardandoPago = false;
 
-    private string? mensajeError;
-    private string? mensajeExito;
-
     private string tabActiva = "compras";
+
+    // Errores por casilla del formulario (texto rojo)
+    private readonly Dictionary<string, string> errores = new();
+
+    // Aviso en modal
+    private bool mostrarAviso;
+    private bool volverAlListado;
+    private string avisoTitulo = "", avisoMensaje = "", avisoTipo = "Advertencia";
+    private string? avisoDetalle;
+    private List<string>? avisoLista;
 
     // Formulario de Pago
     private int idCompraSeleccionada = 0;
@@ -584,8 +583,6 @@
     private async Task CargarDatos()
     {
         cargando = true;
-        mensajeError = null;
-        mensajeExito = null;
 
         try
         {
@@ -644,7 +641,8 @@
                 }
                 else
                 {
-                    mensajeError = "No se encontró el proveedor solicitado.";
+                    MostrarAviso("PROVEEDOR NO ENCONTRADO", "No se encontró el proveedor solicitado.",
+                        "Volvé al listado e intentá nuevamente.", "Error", volver: true);
                 }
             }
             else
@@ -655,7 +653,9 @@
         }
         catch (Exception ex)
         {
-            mensajeError = $"Error al cargar información: {ex.Message}";
+            Console.WriteLine($"Error al cargar información: {ex.Message}");
+            MostrarAviso("NO SE PUDO CARGAR LA INFORMACIÓN", "No se pudo cargar la información del proveedor.",
+                "Volvé al listado e intentá nuevamente.", "Error");
         }
         finally
         {
@@ -675,6 +675,8 @@
 
     private void HabilitarModoEdicion()
     {
+        errores.Clear();
+
         modeloFormulario = new ProveedorDto
         {
             IdProveedor = proveedor.IdProveedor,
@@ -698,57 +700,149 @@
         }
         else
         {
+            errores.Clear();
             modoEdicion = false;
             Navigation.NavigateTo($"/proveedores/detalle/{IdProveedor}", false);
         }
     }
 
+    // ---------- FORMULARIO: ERRORES, CUIT Y VALIDACIONES ----------
+
+    private string? Error(string campo) => errores.GetValueOrDefault(campo);
+
+    private void Limpiar(string campo) => errores.Remove(campo);
+
+    private static string SoloNumeros(string? texto) => new((texto ?? "").Where(char.IsAsciiDigit).ToArray());
+
+    // Los guiones aparecen solos: XX-XXXXXXXX-X
+    private void EscribirCuit(string? valor)
+    {
+        valor ??= "";
+        var borrando = valor.Length < (modeloFormulario.CUIT?.Length ?? 0);
+        var d = SoloNumeros(valor);
+        if (d.Length > 11) d = d[..11];
+
+        var texto = d;
+        if (d.Length > 10) texto = $"{d[..2]}-{d[2..10]}-{d[10..]}";
+        else if (d.Length > 2) texto = $"{d[..2]}-{d[2..]}";
+
+        // Al borrar no se vuelve a agregar el guion final
+        if (!borrando && (d.Length == 2 || d.Length == 10)) texto += "-";
+
+        modeloFormulario.CUIT = texto;
+        Limpiar("CUIT");
+    }
+
+    private async Task Validar(int idActual)
+    {
+        errores.Clear();
+
+        var nombre = modeloFormulario.Nombre?.Trim() ?? "";
+        var email = modeloFormulario.Email?.Trim() ?? "";
+        var cuit = SoloNumeros(modeloFormulario.CUIT);
+
+        if (nombre.Length == 0) errores["Nombre"] = "El nombre es obligatorio.";
+        else if (nombre.Length > 150) errores["Nombre"] = "No puede superar los 150 caracteres.";
+
+        if (cuit.Length == 0) errores["CUIT"] = "El CUIT es obligatorio.";
+        else if (cuit.Length != 11) errores["CUIT"] = "El CUIT tiene que tener 11 números.";
+        else
+        {
+            try
+            {
+                var todos = await ProveedorService.ListarProveedores(false);
+                if (todos.Any(p => p.IdProveedor != idActual && SoloNumeros(p.CUIT) == cuit))
+                    errores["CUIT"] = "Ya existe un proveedor con ese CUIT.";
+            }
+            catch (Exception ex)
+            {
+                // La base de datos vuelve a controlarlo al guardar
+                Console.WriteLine(ex.Message);
+            }
+        }
+
+        if ((modeloFormulario.Telefono?.Trim().Length ?? 0) > 30) errores["Teléfono"] = "No puede superar los 30 caracteres.";
+
+        if (email.Length > 150) errores["Email"] = "No puede superar los 150 caracteres.";
+        else if (email.Length > 0 && !System.Text.RegularExpressions.Regex.IsMatch(email, @"^[^@\s]+@[^@\s]+\.[^@\s]+$"))
+            errores["Email"] = "El email no tiene un formato válido.";
+
+        if ((modeloFormulario.Direccion?.Trim().Length ?? 0) > 200) errores["Dirección"] = "No puede superar los 200 caracteres.";
+    }
+
+    private static string CampoDelMensaje(string mensaje)
+    {
+        var m = mensaje.ToLowerInvariant();
+        if (m.Contains("cuit")) return "CUIT";
+        if (m.Contains("tel")) return "Teléfono";
+        if (m.Contains("email")) return "Email";
+        if (m.Contains("direcci")) return "Dirección";
+        return "Nombre";
+    }
+
     private async Task GuardarProveedor()
     {
+        if (guardando) return;
         guardando = true;
-        mensajeError = null;
-        mensajeExito = null;
 
         try
         {
+            int targetId = EsNuevo
+                ? 0
+                : (IdProveedor.HasValue && IdProveedor.Value > 0
+                    ? IdProveedor.Value
+                    : (proveedor.IdProveedor > 0 ? proveedor.IdProveedor : modeloFormulario.IdProveedor));
+
+            await Validar(targetId);
+
+            if (errores.Count > 0)
+            {
+                MostrarAviso("REVISÁ LOS DATOS", "No se pudo guardar el proveedor. Revisá lo siguiente:",
+                    "Los mensajes en rojo debajo de cada casilla te indican dónde corregir.", "Advertencia",
+                    lista: errores.Select(e => $"{e.Key}: {e.Value}").ToList());
+                return;
+            }
+
             if (EsNuevo)
             {
-                var crearDto = new CrearProveedorDto
+                await ProveedorService.CrearProveedor(new CrearProveedorDto
                 {
-                    Nombre = modeloFormulario.Nombre,
+                    Nombre = modeloFormulario.Nombre.Trim(),
                     CUIT = modeloFormulario.CUIT,
                     Telefono = modeloFormulario.Telefono,
                     Email = modeloFormulario.Email,
                     Direccion = modeloFormulario.Direccion
-                };
-
-                await ProveedorService.CrearProveedor(crearDto);
-                Navigation.NavigateTo("/proveedores");
+                });
             }
             else
             {
-                int targetId = IdProveedor.HasValue && IdProveedor.Value > 0
-                    ? IdProveedor.Value
-                    : (proveedor.IdProveedor > 0 ? proveedor.IdProveedor : modeloFormulario.IdProveedor);
+                modeloFormulario.IdProveedor = targetId;
 
-                var actualizarDto = new ActualizarProveedorDto
+                await ProveedorService.ActualizarProveedor(new ActualizarProveedorDto
                 {
                     IdProveedor = targetId,
-                    Nombre = modeloFormulario.Nombre,
+                    Nombre = modeloFormulario.Nombre.Trim(),
                     CUIT = modeloFormulario.CUIT,
                     Telefono = modeloFormulario.Telefono,
                     Email = modeloFormulario.Email,
                     Direccion = modeloFormulario.Direccion
-                };
-
-                modeloFormulario.IdProveedor = targetId;
-                await ProveedorService.ActualizarProveedor(actualizarDto);
-                Navigation.NavigateTo("/proveedores");
+                });
             }
+
+            MostrarAviso("PROVEEDOR GUARDADO",
+                EsNuevo ? "El proveedor se registró correctamente." : "Los cambios se guardaron correctamente.",
+                null, "Exito", volver: true);
         }
         catch (Exception ex)
         {
-            mensajeError = $"Error al guardar: {ex.Message}";
+            Console.WriteLine($"Error al guardar: {ex.Message}");
+
+            var mensaje = MensajeParaPersona(ex.Message);
+            errores[CampoDelMensaje(mensaje)] = mensaje;
+
+            MostrarAviso("NO SE PUDO GUARDAR EL PROVEEDOR", "Revisá lo siguiente:",
+                "No se guardó ningún cambio.", "Advertencia",
+                lista: errores.Select(e => $"{e.Key}: {e.Value}").ToList());
         }
         finally
         {
@@ -761,26 +855,40 @@
         tabActiva = tab;
     }
 
+    // ---------- REGISTRAR PAGO ----------
+
     private async Task RegistrarPago()
     {
+        if (guardandoPago) return;
+
         if (idCompraSeleccionada <= 0)
         {
-            mensajeError = "Por favor, seleccione una compra/comprobante con saldo pendiente.";
+            MostrarAviso("FALTA ELEGIR LA COMPRA", "Elegí la compra con saldo pendiente que querés pagar.");
             return;
         }
 
         if (montoPago <= 0)
         {
-            mensajeError = "Ingrese un monto mayor a cero para registrar el pago.";
+            MostrarAviso("MONTO NO VÁLIDO", "Ingresá un monto a pagar mayor a cero.");
+            return;
+        }
+
+        var compraElegida = listaCompras.FirstOrDefault(c => c.IdCompra == idCompraSeleccionada);
+        if (compraElegida != null && montoPago > compraElegida.SaldoPendiente)
+        {
+            MostrarAviso("EL PAGO SUPERA EL SALDO",
+                $"El saldo de esta compra es $ {compraElegida.SaldoPendiente:N2} y estás intentando pagar $ {montoPago:N2}.",
+                "Ingresá un monto igual o menor al saldo.");
             return;
         }
 
         guardandoPago = true;
-        mensajeError = null;
 
         try
         {
-            var pagoDto = new RegistrarPagoProveedorDto
+            var montoRegistrado = montoPago;
+
+            await ProveedorService.RegistrarPagoProveedor(new RegistrarPagoProveedorDto
             {
                 IdProveedor = proveedor.IdProveedor,
                 IdCompra = idCompraSeleccionada,
@@ -788,31 +896,66 @@
                 TipoPago = medioPago,
                 Observaciones = conceptoPago,
                 FechaPago = DateTime.Now
-            };
+            });
 
-            bool exito = await ProveedorService.RegistrarPagoProveedor(pagoDto);
+            conceptoPago = string.Empty;
+            await CargarDatos();
 
-            if (exito)
-            {
-                mensajeExito = $"Pago de ${montoPago:N2} registrado exitosamente.";
-                montoPago = 0;
-                conceptoPago = string.Empty;
-                idCompraSeleccionada = 0;
-
-                await CargarDatos();
-            }
-            else
-            {
-                mensajeError = "No se pudo registrar el pago. Verifique los datos.";
-            }
+            MostrarAviso("PAGO REGISTRADO", $"Se registró el pago de $ {montoRegistrado:N2} correctamente.", null, "Exito");
         }
         catch (Exception ex)
         {
-            mensajeError = $"Error al registrar el pago: {ex.Message}";
+            Console.WriteLine($"Error al registrar el pago: {ex.Message}");
+            MostrarAviso("NO SE PUDO REGISTRAR EL PAGO", MensajeParaPersona(ex.Message),
+                "No se guardó ningún cambio.", "Error");
         }
         finally
         {
             guardandoPago = false;
         }
+    }
+
+    // ---------- AVISOS ----------
+
+    private void MostrarAviso(string titulo, string mensaje, string? detalle = null, string tipo = "Advertencia",
+        List<string>? lista = null, bool volver = false)
+    {
+        avisoTitulo = titulo;
+        avisoMensaje = mensaje;
+        avisoDetalle = detalle;
+        avisoTipo = tipo;
+        avisoLista = lista;
+        volverAlListado = volver;
+        mostrarAviso = true;
+    }
+
+    private void CerrarAviso()
+    {
+        mostrarAviso = false;
+
+        if (volverAlListado)
+        {
+            volverAlListado = false;
+            Navigation.NavigateTo("/proveedores");
+        }
+    }
+
+    // Nunca se muestran textos técnicos a la persona
+    private static string MensajeParaPersona(string? mensaje)
+    {
+        const string generico = "No se pudo completar la operación. Revisá los datos e intentá nuevamente.";
+
+        if (string.IsNullOrWhiteSpace(mensaje)) return generico;
+
+        var texto = mensaje.Trim();
+
+        bool esTecnico = texto.Length > 300
+            || texto.Contains("Exception", StringComparison.OrdinalIgnoreCase)
+            || texto.Contains("Microsoft.", StringComparison.Ordinal)
+            || texto.Contains("System.", StringComparison.Ordinal)
+            || texto.StartsWith("{")
+            || texto.StartsWith("<");
+
+        return esTecnico ? generico : texto;
     }
 }

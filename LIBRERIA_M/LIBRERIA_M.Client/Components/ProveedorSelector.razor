@@ -1,14 +1,4 @@
-@* ==========================================================================
-   Selector de proveedores ACTIVOS + enlace "+ Nuevo Proveedor" + modal de alta rápida.
-   Se usa igual en Nueva Compra y en Stock (estilo uniforme).
-
-   Uso:  <ProveedorSelector @bind-IdProveedor="idProveedor" />
-   Opcionales:
-     NombreProveedorChanged -> devuelve el nombre del proveedor elegido (para mostrarlo en carteles)
-     Deshabilitado          -> bloquea el selector y el enlace
-     Etiqueta               -> texto de la etiqueta (por defecto PROVEEDOR)
-========================================================================== *@
-
+@* Selector de proveedores ACTIVOS + "+ Nuevo Proveedor" + alta rápida (Nueva Compra y Stock) *@
 @using LIBRERIA_M.Client.Models.Proveedor
 @using LIBRERIA_M.Client.Services
 @using Microsoft.AspNetCore.Components.Forms
@@ -18,29 +8,25 @@
 
 <div class="d-flex justify-content-between align-items-center mb-1">
     <label class="form-label fw-bold mb-0">@Etiqueta <span class="text-danger">*</span></label>
-    <button type="button" class="btn-link-action" @onclick="AbrirModalNuevoProveedor" disabled="@Deshabilitado">
+    <button type="button" class="btn-link-action" @onclick="Abrir" disabled="@Deshabilitado">
         <i class="fa-solid fa-plus me-1"></i>Nuevo Proveedor
     </button>
 </div>
 
-<select class="form-select form-control-rounded"
-        value="@IdProveedor"
-        @onchange="OnProveedorSeleccionado"
-        disabled="@Deshabilitado">
+<select class="form-select form-control-rounded" value="@IdProveedor" @onchange="Seleccionar" disabled="@Deshabilitado">
     <option value="0">-- Seleccionar Proveedor --</option>
-    @foreach (var p in listaProveedores)
+    @foreach (var p in lista)
     {
         <option value="@p.IdProveedor">@p.Nombre</option>
     }
 </select>
 
-@if (!string.IsNullOrEmpty(mensajeErrorCarga))
+@if (!string.IsNullOrEmpty(errorCarga))
 {
-    <small class="text-danger d-block mt-1">@mensajeErrorCarga</small>
+    <small class="text-danger d-block mt-1">@errorCarga</small>
 }
 
-<!-- MODAL NUEVO PROVEEDOR -->
-@if (mostrarModalProveedor)
+@if (abierto)
 {
     <div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.5);">
         <div class="modal-dialog modal-dialog-centered">
@@ -49,66 +35,53 @@
                     <h5 class="modal-title fw-bold">
                         <i class="fa-solid fa-truck-field me-2 text-primary"></i>Nuevo Proveedor
                     </h5>
-                    <button type="button" class="btn-close" @onclick="CerrarModalNuevoProveedor"></button>
+                    <button type="button" class="btn-close" @onclick="Cerrar" disabled="@guardando"></button>
                 </div>
 
-                @* El envío de este formulario NO debe llegar al formulario de la pantalla que contiene al selector *@
+                @* Evita que este envío dispare el formulario de la pantalla *@
                 <div @onsubmit:stopPropagation="true">
-                    <EditForm Model="nuevoProveedorDto" OnValidSubmit="GuardarNuevoProveedor">
-                        <DataAnnotationsValidator />
+                    <EditForm Model="nuevo" OnSubmit="Guardar" novalidate>
                         <div class="modal-body">
-                            @if (!string.IsNullOrEmpty(mensajeErrorModalProveedor))
-                            {
-                                <div class="alert alert-danger p-2 mb-3 small">
-                                    <i class="fa-solid fa-triangle-exclamation me-1"></i> @mensajeErrorModalProveedor
-                                </div>
-                            }
-
                             <div class="mb-3">
                                 <label class="form-label fw-bold">Nombre / Razón Social <span class="text-danger">*</span></label>
-                                <InputText class="form-control form-control-rounded" placeholder="Nombre de la empresa o proveedor" @bind-Value="nuevoProveedorDto.Nombre" />
-                                <ValidationMessage For="@(() => nuevoProveedorDto.Nombre)" class="text-danger small" />
+                                <input class="form-control form-control-rounded" placeholder="Nombre de la empresa o proveedor"
+                                       @bind="nuevo.Nombre" @bind:event="oninput" @bind:after='() => Limpiar("Nombre")' />
+                                <div class="texto-error">@Error("Nombre")</div>
                             </div>
 
                             <div class="row g-2 mb-3">
                                 <div class="col-md-6">
-                                    <label class="form-label fw-bold">CUIT</label>
-                                    <InputText class="form-control form-control-rounded" placeholder="Ej: 30-12345678-9" @bind-Value="nuevoProveedorDto.CUIT" />
-                                    <ValidationMessage For="@(() => nuevoProveedorDto.CUIT)" class="text-danger small" />
+                                    <label class="form-label fw-bold">CUIT <span class="text-danger">*</span></label>
+                                    <input class="form-control form-control-rounded" placeholder="Ej: 30-12345678-9" inputmode="numeric"
+                                           @bind:get="nuevo.CUIT" @bind:set="EscribirCuit" @bind:event="oninput" />
+                                    <div class="texto-error">@Error("CUIT")</div>
                                 </div>
                                 <div class="col-md-6">
                                     <label class="form-label fw-bold">Teléfono</label>
-                                    <InputText class="form-control form-control-rounded" placeholder="Ej: 3511234567" @bind-Value="nuevoProveedorDto.Telefono" />
-                                    <ValidationMessage For="@(() => nuevoProveedorDto.Telefono)" class="text-danger small" />
+                                    <input class="form-control form-control-rounded" placeholder="Ej: 3511234567"
+                                           @bind="nuevo.Telefono" @bind:event="oninput" @bind:after='() => Limpiar("Teléfono")' />
+                                    <div class="texto-error">@Error("Teléfono")</div>
                                 </div>
                             </div>
 
                             <div class="mb-3">
                                 <label class="form-label fw-bold">Email</label>
-                                <InputText class="form-control form-control-rounded" placeholder="ejemplo@proveedor.com" @bind-Value="nuevoProveedorDto.Email" />
-                                <ValidationMessage For="@(() => nuevoProveedorDto.Email)" class="text-danger small" />
+                                <input class="form-control form-control-rounded" placeholder="ejemplo@proveedor.com"
+                                       @bind="nuevo.Email" @bind:event="oninput" @bind:after='() => Limpiar("Email")' />
+                                <div class="texto-error">@Error("Email")</div>
                             </div>
 
                             <div class="mb-2">
                                 <label class="form-label fw-bold">Dirección</label>
-                                <InputText class="form-control form-control-rounded" placeholder="Calle, Número, Ciudad" @bind-Value="nuevoProveedorDto.Direccion" />
-                                <ValidationMessage For="@(() => nuevoProveedorDto.Direccion)" class="text-danger small" />
+                                <input class="form-control form-control-rounded" placeholder="Calle, Número, Ciudad"
+                                       @bind="nuevo.Direccion" @bind:event="oninput" @bind:after='() => Limpiar("Dirección")' />
+                                <div class="texto-error">@Error("Dirección")</div>
                             </div>
                         </div>
                         <div class="modal-footer bg-light">
-                            <button type="button" class="btn btn-secondary rounded-pill px-4" @onclick="CerrarModalNuevoProveedor" disabled="@guardandoProveedor">
-                                Cancelar
-                            </button>
-                            <button type="submit" class="btn btn-primary rounded-pill px-4" disabled="@guardandoProveedor">
-                                @if (guardandoProveedor)
-                                {
-                                    <span class="spinner-border spinner-border-sm me-1" role="status"></span>
-                                    <span>Guardando...</span>
-                                }
-                                else
-                                {
-                                    <span>Guardar Proveedor</span>
-                                }
+                            <button type="button" class="btn btn-secondary rounded-pill px-4" @onclick="Cerrar" disabled="@guardando">Cancelar</button>
+                            <button type="submit" class="btn btn-primary rounded-pill px-4" disabled="@guardando">
+                                @(guardando ? "Guardando..." : "Guardar Proveedor")
                             </button>
                         </div>
                     </EditForm>
@@ -118,104 +91,177 @@
     </div>
 }
 
+@if (mostrarAviso)
+{
+    <div class="entrega-overlay">
+        <div class="entrega-modal">
+            <div class="entrega-cabecera">
+                <h3>@avisoTitulo</h3>
+                <button type="button" class="entrega-cerrar" @onclick="() => mostrarAviso = false">×</button>
+            </div>
+            <div class="entrega-cuerpo">
+                <i class="fa-solid fa-triangle-exclamation text-warning fa-3x text-center"></i>
+                <p class="aviso-texto">No se pudo guardar el proveedor. Revisá lo siguiente:</p>
+                <ul class="lista-errores">
+                    @foreach (var e in errores)
+                    {
+                        <li>@e.Key: @e.Value</li>
+                    }
+                    @if (errorGeneral != null)
+                    {
+                        <li>@errorGeneral</li>
+                    }
+                </ul>
+            </div>
+            <div class="entrega-pie">
+                <button type="button" class="btn-entendido" @onclick="() => mostrarAviso = false">ENTENDIDO</button>
+            </div>
+        </div>
+    </div>
+}
+
 @code {
-    [Parameter]
-    public int IdProveedor { get; set; }
+    [Parameter] public int IdProveedor { get; set; }
+    [Parameter] public EventCallback<int> IdProveedorChanged { get; set; }
+    [Parameter] public EventCallback<string> NombreProveedorChanged { get; set; }
+    [Parameter] public bool Deshabilitado { get; set; }
+    [Parameter] public string Etiqueta { get; set; } = "PROVEEDOR";
 
-    [Parameter]
-    public EventCallback<int> IdProveedorChanged { get; set; }
+    private List<ProveedorSelectorDto> lista = new();
+    private string? errorCarga, errorGeneral;
+    private bool abierto, guardando, mostrarAviso;
+    private string avisoTitulo = "";
+    private CrearProveedorDto nuevo = new();
+    private readonly Dictionary<string, string> errores = new();
 
-    [Parameter]
-    public EventCallback<string> NombreProveedorChanged { get; set; }
+    protected override Task OnInitializedAsync() => Cargar();
 
-    [Parameter]
-    public bool Deshabilitado { get; set; }
-
-    [Parameter]
-    public string Etiqueta { get; set; } = "PROVEEDOR";
-
-    private List<ProveedorSelectorDto> listaProveedores = new();
-    private string? mensajeErrorCarga;
-
-    // Estado y modelo del modal de nuevo proveedor
-    private bool mostrarModalProveedor = false;
-    private bool guardandoProveedor = false;
-    private string? mensajeErrorModalProveedor;
-    private CrearProveedorDto nuevoProveedorDto = new();
-
-    protected override async Task OnInitializedAsync()
-    {
-        await CargarProveedores();
-    }
-
-    private async Task CargarProveedores()
+    private async Task Cargar()
     {
         try
         {
-            listaProveedores = await CompraService.ObtenerProveedoresSelector();
-            mensajeErrorCarga = null;
+            lista = await CompraService.ObtenerProveedoresSelector();
+            errorCarga = null;
         }
         catch (Exception ex)
         {
-            mensajeErrorCarga = $"No se pudieron cargar los proveedores: {ex.Message}";
+            Console.WriteLine(ex.Message);
+            errorCarga = "No se pudieron cargar los proveedores.";
         }
     }
 
-    private async Task OnProveedorSeleccionado(ChangeEventArgs e)
-    {
-        var id = int.TryParse(e.Value?.ToString(), out var valor) ? valor : 0;
+    private Task Seleccionar(ChangeEventArgs e) =>
+        Avisar(int.TryParse(e.Value?.ToString(), out var id) ? id : 0);
 
+    private async Task Avisar(int id)
+    {
         await IdProveedorChanged.InvokeAsync(id);
-        await NotificarNombreAsync(id);
+        await NombreProveedorChanged.InvokeAsync(lista.FirstOrDefault(p => p.IdProveedor == id)?.Nombre ?? "");
     }
 
-    private async Task NotificarNombreAsync(int id)
+    private void Abrir()
     {
-        var nombre = listaProveedores.FirstOrDefault(p => p.IdProveedor == id)?.Nombre ?? string.Empty;
-        await NombreProveedorChanged.InvokeAsync(nombre);
+        nuevo = new();
+        errores.Clear();
+        errorGeneral = null;
+        abierto = true;
     }
 
-    private void AbrirModalNuevoProveedor()
+    private void Cerrar() => abierto = false;
+
+    private string? Error(string campo) => errores.GetValueOrDefault(campo);
+    private void Limpiar(string campo) => errores.Remove(campo);
+
+    private static string SoloNumeros(string? texto) => new((texto ?? "").Where(char.IsAsciiDigit).ToArray());
+
+    // Los guiones aparecen solos: XX-XXXXXXXX-X
+    private void EscribirCuit(string? valor)
     {
-        nuevoProveedorDto = new CrearProveedorDto();
-        mensajeErrorModalProveedor = null;
-        mostrarModalProveedor = true;
+        valor ??= "";
+        var borrando = valor.Length < (nuevo.CUIT?.Length ?? 0);
+        var d = SoloNumeros(valor);
+        if (d.Length > 11) d = d[..11];
+
+        var texto = d;
+        if (d.Length > 10) texto = $"{d[..2]}-{d[2..10]}-{d[10..]}";
+        else if (d.Length > 2) texto = $"{d[..2]}-{d[2..]}";
+
+        // Al borrar no se vuelve a agregar el guion final
+        if (!borrando && (d.Length == 2 || d.Length == 10)) texto += "-";
+
+        nuevo.CUIT = texto;
+        Limpiar("CUIT");
     }
 
-    private void CerrarModalNuevoProveedor()
+    private async Task Validar()
     {
-        mostrarModalProveedor = false;
-        mensajeErrorModalProveedor = null;
+        errores.Clear();
+        errorGeneral = null;
+
+        var nombre = nuevo.Nombre?.Trim() ?? "";
+        var email = nuevo.Email?.Trim() ?? "";
+        var cuit = SoloNumeros(nuevo.CUIT);
+
+        if (nombre.Length == 0) errores["Nombre"] = "El nombre es obligatorio.";
+        else if (nombre.Length > 150) errores["Nombre"] = "No puede superar los 150 caracteres.";
+
+        if (cuit.Length == 0) errores["CUIT"] = "El CUIT es obligatorio.";
+        else if (cuit.Length != 11) errores["CUIT"] = "El CUIT tiene que tener 11 números.";
+        else
+        {
+            try
+            {
+                var todos = await ProveedorService.ListarProveedores(false);
+                if (todos.Any(p => SoloNumeros(p.CUIT) == cuit))
+                    errores["CUIT"] = "Ya existe un proveedor con ese CUIT.";
+            }
+            catch (Exception ex)
+            {
+                // La base de datos vuelve a controlarlo al guardar
+                Console.WriteLine(ex.Message);
+            }
+        }
+
+        if ((nuevo.Telefono?.Trim().Length ?? 0) > 30) errores["Teléfono"] = "No puede superar los 30 caracteres.";
+
+        if (email.Length > 150) errores["Email"] = "No puede superar los 150 caracteres.";
+        else if (email.Length > 0 && !System.Text.RegularExpressions.Regex.IsMatch(email, @"^[^@\s]+@[^@\s]+\.[^@\s]+$"))
+            errores["Email"] = "El email no tiene un formato válido.";
+
+        if ((nuevo.Direccion?.Trim().Length ?? 0) > 200) errores["Dirección"] = "No puede superar los 200 caracteres.";
     }
 
-    private async Task GuardarNuevoProveedor()
+    private async Task Guardar()
     {
-        mensajeErrorModalProveedor = null;
-        guardandoProveedor = true;
+        if (guardando) return;
+        guardando = true;
 
         try
         {
-            int idNuevoProveedor = await ProveedorService.CrearProveedor(nuevoProveedorDto);
+            await Validar();
 
-            if (idNuevoProveedor > 0)
+            if (errores.Count > 0)
             {
-                await CargarProveedores();
-                await IdProveedorChanged.InvokeAsync(idNuevoProveedor);
-                await NotificarNombreAsync(idNuevoProveedor);
-                CerrarModalNuevoProveedor();
+                avisoTitulo = "REVISÁ LOS DATOS";
+                mostrarAviso = true;
+                return;
             }
-            else
-            {
-                mensajeErrorModalProveedor = "No se pudo registrar el proveedor.";
-            }
+
+            var id = await ProveedorService.CrearProveedor(nuevo);
+            await Cargar();
+            await Avisar(id);
+            Cerrar();
         }
         catch (Exception ex)
         {
-            mensajeErrorModalProveedor = ex.Message;
+            Console.WriteLine(ex.Message);
+            errorGeneral = ex.Message.Length < 200 ? ex.Message : "Intentá nuevamente.";
+            avisoTitulo = "NO SE PUDO GUARDAR";
+            mostrarAviso = true;
         }
         finally
         {
-            guardandoProveedor = false;
+            guardando = false;
         }
     }
 }

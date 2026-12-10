@@ -252,6 +252,7 @@
                                         <th class="small fw-bold">ORIGEN</th>
                                         <th class="small fw-bold text-end">TOTAL</th>
                                         <th class="small fw-bold text-center">ESTADO</th>
+                                        <th class="small fw-bold text-center">ACCIONES</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -267,6 +268,22 @@
                                             <td class="text-end fw-bold">$ @ped.Total.ToString("N2")</td>
                                             <td class="text-center">
                                                 <span class="badge bg-warning text-dark px-3 py-2 fw-bold">@ped.Estado.ToUpper()</span>
+                                            </td>
+                                            <td class="text-center">
+
+                                                <div class="acciones-cell">
+
+                                                    <button class="btn-editar"
+                                                            type="button"
+                                                            title="Ver detalle del pedido"
+                                                            @onclick="() => VerDetallePedido(ped.IdPedido)">
+
+                                                        <i class="fa-solid fa-eye"></i>
+
+                                                    </button>
+
+                                                </div>
+
                                             </td>
                                         </tr>
                                     }
@@ -462,6 +479,12 @@
     private bool DebeMostrarPuntosInicialesPedidos => TotalPaginasPedidos > 5 && PaginasVisiblesPedidos.FirstOrDefault() > 2;
     private bool DebeMostrarPuntosFinalesPedidos => TotalPaginasPedidos > 5 && PaginasVisiblesPedidos.LastOrDefault() < TotalPaginasPedidos - 1;
     private string ObtenerClasePaginaPedidos(int pagina) => paginaPedidosActual == pagina ? "btn-pagina activa" : "btn-pagina";
+
+    // --- NAVEGACIÓN AL DETALLE DEL PEDIDO ---
+    private void VerDetallePedido(int idPedido)
+    {
+        Navigation.NavigateTo($"/pedidos/{idPedido}");
+    }
 
     private void AjustarPaginas()
     {

@@ -7,7 +7,7 @@ namespace LIBRERIA_M.Repositories.Compra
     {
         Task<IEnumerable<CompraListadoDto>> ListarCompras(string? busqueda, int? idProveedor, DateTime? fechaDesde, DateTime? fechaHasta, string? estado);
         Task<CompraDetalleCompletoDto?> ObtenerCompraPorId(int idCompra);
-        Task<int> CrearCompra(CrearCompraDto compraDto);
+        Task<CompraResultadoDto?> CrearCompra(CrearCompraDto compraDto);
         Task<bool> RegistrarPago(RegistrarPagoProveedorDto pagoDto);
         Task<IEnumerable<ProveedorSelectorDto>> ObtenerProveedoresSelector();
     }

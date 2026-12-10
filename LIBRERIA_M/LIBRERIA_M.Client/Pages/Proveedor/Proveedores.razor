@@ -4,10 +4,10 @@
 @using Microsoft.AspNetCore.Components.Forms
 @using LIBRERIA_M.Client.Models.Proveedor
 @using LIBRERIA_M.Client.Services
+@using LIBRERIA_M.Client.Components
 
 @inject ProveedorService ProveedorService
 @inject NavigationManager Navigation
-@inject IJSRuntime JS
 
 <PageTitle>Proveedores</PageTitle>
 
@@ -15,16 +15,6 @@
 
     <!-- TÍTULO DE LA VISTA -->
     <h1 class="titulo-modulo">PROVEEDORES (LISTADO)</h1>
-
-    <!-- MENSAJE DE ERROR GLOBAL -->
-    @if (!string.IsNullOrEmpty(mensajeError))
-    {
-        <div class="alert alert-danger alert-dismissible fade show mb-4 shadow-sm" role="alert">
-            <i class="fa-solid fa-triangle-exclamation me-2"></i>
-            <strong>Atención:</strong> @mensajeError
-            <button type="button" class="btn-close" @onclick="() => mensajeError = null"></button>
-        </div>
-    }
 
     <!-- CARD CONTENEDORA PRINCIPAL -->
     <div class="card-principal">
@@ -136,7 +126,8 @@
                                             {
                                                 <button class="btn-accion btn-eliminar"
                                                         title="Desactivar Proveedor"
-                                                        @onclick="() => ConfirmarCambioEstado(p, false)">
+                                                        disabled="@verificandoDeuda"
+                                                        @onclick="() => IntentarDesactivar(p)">
                                                     <i class="fa-regular fa-trash-can"></i>
                                                 </button>
                                             }
@@ -144,7 +135,7 @@
                                             {
                                                 <button class="btn-accion text-success"
                                                         title="Activar Proveedor"
-                                                        @onclick="() => ConfirmarCambioEstado(p, true)">
+                                                        @onclick="() => PedirConfirmacion(p, true)">
                                                     <i class="fa-solid fa-rotate-left"></i>
                                                 </button>
                                             }
@@ -194,17 +185,60 @@
 
 </div>
 
+<!-- NO SE PUEDE DESACTIVAR: TIENE DEUDA -->
+<AvisoModal Visible="proveedorConDeuda != null"
+            Titulo="NO SE PUEDE DESACTIVAR"
+            Mensaje="@($"El proveedor {proveedorConDeuda?.Nombre} tiene una deuda pendiente de $ {deudaPendiente:N2}.")"
+            Detalle="Primero tenés que pagarla y después vas a poder desactivarlo."
+            Tipo="Advertencia"
+            TextoAceptar="VER DEUDA"
+            MostrarCancelar="true"
+            OnCerrar="() => proveedorConDeuda = null"
+            OnAceptar="VerDeuda" />
+
+<!-- CONFIRMAR ACTIVAR / DESACTIVAR -->
+<AvisoModal Visible="proveedorPendiente != null"
+            Titulo="@(activarPendiente ? "ACTIVAR PROVEEDOR" : "DESACTIVAR PROVEEDOR")"
+            Mensaje="@($"¿Desea {(activarPendiente ? "activar" : "desactivar")} al proveedor {proveedorPendiente?.Nombre}?")"
+            Detalle="@(activarPendiente ? "Volverá a estar disponible para nuevas compras." : "No se podrán registrar compras nuevas con este proveedor.")"
+            Tipo="@(activarPendiente ? "Confirmar" : "Peligro")"
+            TextoAceptar="@(activarPendiente ? "ACTIVAR" : "DESACTIVAR")"
+            MostrarCancelar="true"
+            Procesando="procesando"
+            OnCerrar="CerrarConfirmacion"
+            OnAceptar="EjecutarCambioEstado" />
+
+<!-- AVISOS (éxito y errores) -->
+<AvisoModal Visible="mostrarAviso"
+            Titulo="@avisoTitulo"
+            Mensaje="@avisoMensaje"
+            Tipo="@avisoTipo"
+            OnCerrar="() => mostrarAviso = false" />
+
 @code {
     private List<ProveedorDto> listaProveedoresCompleta = new();
 
     private string filtroActivo = "Todos";
     private string textoBusqueda = string.Empty;
-    private string? mensajeError = null;
 
     private bool cargando = true;
 
     private int paginaActual = 1;
     private const int registrosPorPagina = 5;
+
+    // Confirmación de activar / desactivar
+    private ProveedorDto? proveedorPendiente;
+    private bool activarPendiente;
+    private bool procesando;
+
+    // Bloqueo de la desactivación por deuda
+    private ProveedorDto? proveedorConDeuda;
+    private decimal deudaPendiente;
+    private bool verificandoDeuda;
+
+    // Aviso en modal
+    private bool mostrarAviso;
+    private string avisoTitulo = "", avisoMensaje = "", avisoTipo = "Advertencia";
 
     protected override async Task OnInitializedAsync()
     {
@@ -214,17 +248,16 @@
     private async Task CargarProveedores()
     {
         cargando = true;
-        mensajeError = null;
         try
         {
-            bool soloActivos = filtroActivo == "Activos";
             listaProveedoresCompleta = await ProveedorService.ListarProveedores(filtroActivo == "Activos");
 
             AjustarPaginaActual();
         }
         catch (Exception ex)
         {
-            mensajeError = $"Error al obtener datos: {ex.Message}";
+            Console.WriteLine($"Error al obtener proveedores: {ex.Message}");
+            MostrarAviso("NO SE PUDO CARGAR EL LISTADO", "No se pudieron obtener los proveedores. Intentá nuevamente.", "Error");
         }
         finally
         {
@@ -358,34 +391,108 @@
             : "btn-pagina";
     }
 
-    private async Task ConfirmarCambioEstado(ProveedorDto proveedor, bool activar)
+    // ---------- ACTIVAR / DESACTIVAR ----------
+
+    // Antes de preguntar, se revisa si al proveedor se le debe algo
+    private async Task IntentarDesactivar(ProveedorDto proveedor)
     {
-        mensajeError = null;
-        string accion = activar ? "activar" : "desactivar";
+        if (verificandoDeuda) return;
+        verificandoDeuda = true;
 
-        bool confirmado = await JS.InvokeAsync<bool>(
-                    "confirm",
-                    $"¿Está seguro de {accion} al proveedor '{proveedor.Nombre}'?");
-
-        if (confirmado)
+        try
         {
-            try
-            {
-                if (activar)
-                {
-                    await ProveedorService.ActivarProveedor(proveedor.IdProveedor);
-                }
-                else
-                {
-                    await ProveedorService.DesactivarProveedor(proveedor.IdProveedor);
-                }
+            var resumen = await ProveedorService.ObtenerResumenProveedor(proveedor.IdProveedor);
 
-                await CargarProveedores();
-            }
-            catch (Exception ex)
+            if (resumen == null)
             {
-                mensajeError = ex.Message;
+                MostrarAviso("NO SE PUDO VERIFICAR", "No se pudo revisar la deuda del proveedor. Intentá nuevamente.", "Error");
+            }
+            else if (resumen.SaldoPendiente > 0)
+            {
+                deudaPendiente = resumen.SaldoPendiente;
+                proveedorConDeuda = proveedor;
+            }
+            else
+            {
+                PedirConfirmacion(proveedor, false);
             }
         }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error al verificar la deuda: {ex.Message}");
+            MostrarAviso("NO SE PUDO VERIFICAR", "No se pudo revisar la deuda del proveedor. Intentá nuevamente.", "Error");
+        }
+        finally
+        {
+            verificandoDeuda = false;
+        }
+    }
+
+    // Lleva a la ficha del proveedor, donde se registra el pago
+    private void VerDeuda()
+    {
+        if (proveedorConDeuda == null) return;
+
+        var id = proveedorConDeuda.IdProveedor;
+        proveedorConDeuda = null;
+        Navigation.NavigateTo($"/proveedores/detalle/{id}");
+    }
+
+    private void PedirConfirmacion(ProveedorDto proveedor, bool activar)
+    {
+        proveedorPendiente = proveedor;
+        activarPendiente = activar;
+    }
+
+    private void CerrarConfirmacion()
+    {
+        if (!procesando)
+            proveedorPendiente = null;
+    }
+
+    private async Task EjecutarCambioEstado()
+    {
+        if (proveedorPendiente == null || procesando) return;
+
+        procesando = true;
+        var nombre = proveedorPendiente.Nombre;
+        var activar = activarPendiente;
+
+        try
+        {
+            if (activar)
+                await ProveedorService.ActivarProveedor(proveedorPendiente.IdProveedor);
+            else
+                await ProveedorService.DesactivarProveedor(proveedorPendiente.IdProveedor);
+
+            proveedorPendiente = null;
+            await CargarProveedores();
+
+            MostrarAviso(activar ? "PROVEEDOR ACTIVADO" : "PROVEEDOR DESACTIVADO",
+                $"El proveedor {nombre} se {(activar ? "activó" : "desactivó")} correctamente.", "Exito");
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error al cambiar el estado: {ex.Message}");
+            proveedorPendiente = null;
+
+            var mensaje = ex.Message.Length < 250 && !ex.Message.Contains("Exception")
+                ? ex.Message
+                : "No se pudo completar la operación. Intentá nuevamente.";
+
+            MostrarAviso("NO SE PUDO COMPLETAR", mensaje, "Error");
+        }
+        finally
+        {
+            procesando = false;
+        }
+    }
+
+    private void MostrarAviso(string titulo, string mensaje, string tipo)
+    {
+        avisoTitulo = titulo;
+        avisoMensaje = mensaje;
+        avisoTipo = tipo;
+        mostrarAviso = true;
     }
 }

@@ -103,6 +103,38 @@
     display: inline-block;
 }
 
+
+/* ==========================================
+   BOTONES DE ACCIÓN Y CELDAS
+========================================== */
+.acciones-cell {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+}
+
+.btn-editar {
+    width: 34px;
+    height: 34px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: #3B82F6;
+    font-size: 16px;
+    cursor: pointer;
+    transition: .2s;
+}
+
+    .btn-editar:hover {
+        background: #EEF5FF;
+        color: #2563EB;
+        transform: scale(1.08);
+    }
+
 /* ==========================================
    PAGINACIÓN
 ========================================== */

@@ -5,11 +5,11 @@ using LIBRERIA_M.Repositories.Compra;
 using LIBRERIA_M.Seguridad;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Data.SqlClient;
 
 namespace LIBRERIA_M.Controllers
 {
-    // Compras: acceso SOLO para la Dueña (CU28 a CU32). La Empleada recibe 403.
-    // El usuario que registra cada compra o pago se toma SIEMPRE del token (RNF12).
+    // Compras: SOLO la Dueña. El usuario sale siempre del token.
     [Authorize(Roles = RolesUsuario.Duena)]
     [ApiController]
     [Route("api/[controller]")]
@@ -24,32 +24,34 @@ namespace LIBRERIA_M.Controllers
 
         [HttpGet]
         public async Task<IActionResult> ListarCompras(
-            [FromQuery] string? busqueda,
-            [FromQuery] int? idProveedor,
-            [FromQuery] DateTime? fechaDesde,
-            [FromQuery] DateTime? fechaHasta,
+            [FromQuery] string? busqueda, [FromQuery] int? idProveedor,
+            [FromQuery] DateTime? fechaDesde, [FromQuery] DateTime? fechaHasta,
             [FromQuery] string? estado)
         {
-            var result = await _compraRepository.ListarCompras(busqueda, idProveedor, fechaDesde, fechaHasta, estado);
-            return Ok(result);
+            return Ok(await _compraRepository.ListarCompras(busqueda, idProveedor, fechaDesde, fechaHasta, estado));
         }
 
         [HttpGet("{id:int}")]
         public async Task<IActionResult> ObtenerCompraPorId(int id)
         {
-            var compra = await _compraRepository.ObtenerCompraPorId(id);
-            if (compra == null) return NotFound("Compra no encontrada.");
-
-            return Ok(compra);
+            try
+            {
+                var compra = await _compraRepository.ObtenerCompraPorId(id);
+                if (compra == null) return NotFound(new { mensaje = "Compra no encontrada." });
+                return Ok(compra);
+            }
+            catch (SqlException ex)
+            {
+                return BadRequest(new { mensaje = TraducirErrorSql(ex) });
+            }
         }
 
         [HttpPost]
         public async Task<IActionResult> CrearCompra([FromBody] CrearCompraDto dto)
         {
-            if (dto == null || dto.Detalles == null || !dto.Detalles.Any())
-                return BadRequest("La compra debe incluir al menos un producto.");
+            if (dto?.Detalles == null || !dto.Detalles.Any())
+                return BadRequest(new { mensaje = "La compra debe incluir al menos un producto." });
 
-            // El usuario sale del token; lo que mande la pantalla se ignora.
             var idUsuario = User.ObtenerIdUsuario();
             if (idUsuario <= 0)
                 return Unauthorized(new { mensaje = "La sesión no es válida. Iniciá sesión nuevamente." });
@@ -58,12 +60,14 @@ namespace LIBRERIA_M.Controllers
 
             try
             {
-                var idGenerado = await _compraRepository.CrearCompra(dto);
-                return Ok(new { IdCompra = idGenerado, Mensaje = "Compra registrada exitosamente." });
+                var compra = await _compraRepository.CrearCompra(dto);
+                if (compra == null) return BadRequest(new { mensaje = "No se pudo registrar la compra." });
+
+                return Ok(new { compra.IdCompra, compra.NumeroFactura, mensaje = "Compra registrada exitosamente." });
             }
-            catch (Exception ex)
+            catch (SqlException ex)
             {
-                return BadRequest(ex.Message);
+                return BadRequest(new { mensaje = TraducirErrorSql(ex) });
             }
         }
 
@@ -71,9 +75,8 @@ namespace LIBRERIA_M.Controllers
         public async Task<IActionResult> RegistrarPago([FromBody] RegistrarPagoProveedorDto dto)
         {
             if (dto == null || dto.Monto <= 0)
-                return BadRequest("El monto del pago debe ser mayor a cero.");
+                return BadRequest(new { mensaje = "El monto del pago debe ser mayor a cero." });
 
-            // El usuario sale del token; lo que mande la pantalla se ignora.
             var idUsuario = User.ObtenerIdUsuario();
             if (idUsuario <= 0)
                 return Unauthorized(new { mensaje = "La sesión no es válida. Iniciá sesión nuevamente." });
@@ -82,22 +85,24 @@ namespace LIBRERIA_M.Controllers
 
             try
             {
-                var exito = await _compraRepository.RegistrarPago(dto);
-                if (!exito) return BadRequest("No se pudo registrar el pago.");
+                if (!await _compraRepository.RegistrarPago(dto))
+                    return BadRequest(new { mensaje = "No se pudo registrar el pago." });
 
-                return Ok(new { Mensaje = "Pago registrado correctamente." });
+                return Ok(new { mensaje = "Pago registrado correctamente." });
             }
-            catch (Exception ex)
+            catch (SqlException ex)
             {
-                return BadRequest(ex.Message);
+                return BadRequest(new { mensaje = TraducirErrorSql(ex) });
             }
         }
 
         [HttpGet("proveedores")]
         public async Task<IActionResult> ObtenerProveedoresSelector()
         {
-            var proveedores = await _compraRepository.ObtenerProveedoresSelector();
-            return Ok(proveedores);
+            return Ok(await _compraRepository.ObtenerProveedoresSelector());
         }
+
+        private static string TraducirErrorSql(SqlException ex) =>
+            ex.Number >= 50000 ? ex.Message : "No se pudo completar la operación. Intentá nuevamente.";
     }
 }

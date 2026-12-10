@@ -27,10 +27,7 @@ namespace LIBRERIA_M.Repositories.Compra
             parameters.Add("@Estado", estado);
 
             return await connection.QueryAsync<CompraListadoDto>(
-                "dbo.sp_ListarCompras",
-                parameters,
-                commandType: CommandType.StoredProcedure
-            );
+                "dbo.sp_ListarCompras", parameters, commandType: CommandType.StoredProcedure);
         }
 
         public async Task<CompraDetalleCompletoDto?> ObtenerCompraPorId(int idCompra)
@@ -38,28 +35,24 @@ namespace LIBRERIA_M.Repositories.Compra
             using var connection = _connectionFactory.CreateConnection();
 
             var compra = await connection.QueryFirstOrDefaultAsync<CompraDetalleCompletoDto>(
-                "dbo.sp_ObtenerCompraPorId",
-                new { IdCompra = idCompra },
-                commandType: CommandType.StoredProcedure
-            );
+                "dbo.sp_ObtenerCompraPorId", new { IdCompra = idCompra },
+                commandType: CommandType.StoredProcedure);
 
             if (compra == null) return null;
 
             var productos = await connection.QueryAsync<DetalleCompraDto>(
-                "dbo.sp_ListarDetalleCompra",
-                new { IdCompra = idCompra },
-                commandType: CommandType.StoredProcedure
-            );
+                "dbo.sp_ListarDetalleCompra", new { IdCompra = idCompra },
+                commandType: CommandType.StoredProcedure);
 
             compra.Productos = productos.ToList();
             return compra;
         }
 
-        public async Task<int> CrearCompra(CrearCompraDto compraDto)
+        // Devuelve la compra creada (incluye el número COMP-XXXXXX)
+        public async Task<CompraResultadoDto?> CrearCompra(CrearCompraDto compraDto)
         {
             using var connection = _connectionFactory.CreateConnection();
 
-            // 1. Estructura DataTable según el TVP_DetalleCompra de SQL (4 columnas: IdProducto, Cantidad, CostoUnitario, PrecioSugerido)
             var tablaDetalles = new DataTable();
             tablaDetalles.Columns.Add("IdProducto", typeof(int));
             tablaDetalles.Columns.Add("Cantidad", typeof(int));
@@ -68,34 +61,20 @@ namespace LIBRERIA_M.Repositories.Compra
 
             foreach (var item in compraDto.Detalles)
             {
-                tablaDetalles.Rows.Add(
-                    item.IdProducto,
-                    item.Cantidad,
-                    item.CostoUnitario,
-                    (object?)item.PrecioVentaSugerido ?? DBNull.Value
-                );
+                tablaDetalles.Rows.Add(item.IdProducto, item.Cantidad, item.CostoUnitario, item.PrecioVentaSugerido);
             }
 
-            // 2. Parámetros exactos que recibe dbo.sp_InsertarCompra
             var parameters = new DynamicParameters();
             parameters.Add("@IdProveedor", compraDto.IdProveedor);
             parameters.Add("@IdUsuario", compraDto.IdUsuario);
             parameters.Add("@NumeroRemito", compraDto.NumeroRemito);
             parameters.Add("@Observaciones", compraDto.Observaciones);
             parameters.Add("@Detalle", tablaDetalles.AsTableValuedParameter("TVP_DetalleCompra"));
-
-            // Parámetros para el primer pago registrado al crear la compra
             parameters.Add("@MontoInicialPagado", compraDto.MontoInicialPagado);
             parameters.Add("@TipoPagoInicial", compraDto.TipoPagoInicial ?? "EFECTIVO");
 
-            // 3. Invocar sp_InsertarCompra
-            var resultado = await connection.QueryFirstOrDefaultAsync<CompraResultadoDto>(
-                "dbo.sp_InsertarCompra",
-                parameters,
-                commandType: CommandType.StoredProcedure
-            );
-
-            return resultado?.IdCompra ?? 0;
+            return await connection.QueryFirstOrDefaultAsync<CompraResultadoDto>(
+                "dbo.sp_InsertarCompra", parameters, commandType: CommandType.StoredProcedure);
         }
 
         public async Task<bool> RegistrarPago(RegistrarPagoProveedorDto pagoDto)
@@ -110,10 +89,7 @@ namespace LIBRERIA_M.Repositories.Compra
             parameters.Add("@IdUsuario", pagoDto.IdUsuario);
 
             var resultado = await connection.QueryFirstOrDefaultAsync<CompraResultadoDto>(
-                "dbo.sp_RegistrarPagoCompra",
-                parameters,
-                commandType: CommandType.StoredProcedure
-            );
+                "dbo.sp_RegistrarPagoCompra", parameters, commandType: CommandType.StoredProcedure);
 
             return resultado != null;
         }
@@ -121,7 +97,7 @@ namespace LIBRERIA_M.Repositories.Compra
         public async Task<IEnumerable<ProveedorSelectorDto>> ObtenerProveedoresSelector()
         {
             using var connection = _connectionFactory.CreateConnection();
-            string query = "SELECT IdProveedor, Nombre FROM dbo.Proveedor WHERE Estado = 1 ORDER BY Nombre ASC";
+            const string query = "SELECT IdProveedor, Nombre FROM dbo.Proveedor WHERE Estado = 1 ORDER BY Nombre ASC";
             return await connection.QueryAsync<ProveedorSelectorDto>(query);
         }
     }

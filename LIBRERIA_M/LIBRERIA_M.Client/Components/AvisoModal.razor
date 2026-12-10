@@ -1,0 +1,78 @@
+@* Modal reutilizable de aviso / éxito / error / confirmación (mismo estilo que Clientes y Stock).
+   Uso: <AvisoModal Visible="mostrar" Titulo="..." Mensaje="..." Tipo="Exito" OnCerrar="Cerrar" />
+   Tipo: Advertencia (por defecto), Error, Exito, Peligro (confirmar algo delicado), Confirmar (acción normal).
+   Con MostrarCancelar="true" y OnAceptar se usa como pregunta de confirmación. *@
+
+@if (Visible)
+{
+    <div class="entrega-overlay">
+        <div class="entrega-modal">
+            <div class="entrega-cabecera">
+                <h3>@Titulo</h3>
+                <button type="button" class="entrega-cerrar" @onclick="Cerrar" disabled="@Procesando">×</button>
+            </div>
+            <div class="entrega-cuerpo">
+                <i class="@Icono fa-3x"></i>
+                <p class="aviso-texto">@Mensaje</p>
+                @if (Lista != null && Lista.Count > 0)
+                {
+                    <ul class="lista-errores">
+                        @foreach (var linea in Lista)
+                        {
+                            <li>@linea</li>
+                        }
+                    </ul>
+                }
+                @if (!string.IsNullOrWhiteSpace(Detalle))
+                {
+                    <p class="detalle-aviso">@Detalle</p>
+                }
+            </div>
+            <div class="entrega-pie">
+                @if (MostrarCancelar)
+                {
+                    <button type="button" class="btn-aviso btn-cancelar-modal" @onclick="Cerrar" disabled="@Procesando">CANCELAR</button>
+                }
+                <button type="button" class="btn-aviso @ClaseBoton" @onclick="Aceptar" disabled="@Procesando">
+                    @(Procesando ? "PROCESANDO..." : TextoAceptar)
+                </button>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public bool Visible { get; set; }
+    [Parameter] public string Titulo { get; set; } = "";
+    [Parameter] public string Mensaje { get; set; } = "";
+    [Parameter] public string? Detalle { get; set; }
+    [Parameter] public List<string>? Lista { get; set; }
+    [Parameter] public string Tipo { get; set; } = "Advertencia";
+    [Parameter] public string TextoAceptar { get; set; } = "ENTENDIDO";
+    [Parameter] public bool MostrarCancelar { get; set; }
+    [Parameter] public bool Procesando { get; set; }
+    [Parameter] public EventCallback OnCerrar { get; set; }
+    [Parameter] public EventCallback OnAceptar { get; set; }
+
+    private string Icono => Tipo switch
+    {
+        "Error" => "fa-solid fa-circle-xmark text-danger",
+        "Exito" => "fa-solid fa-circle-check text-success",
+        "Peligro" => "fa-solid fa-ban text-danger",
+        "Confirmar" => "fa-solid fa-circle-exclamation text-success",
+        _ => "fa-solid fa-triangle-exclamation text-warning"
+    };
+
+    private string ClaseBoton => Tipo switch
+    {
+        "Error" => "btn-aviso-error",
+        "Exito" or "Confirmar" => "btn-marcar-entregado",
+        "Peligro" => "btn-descartar",
+        _ => "btn-marcar-terminado"
+    };
+
+    private Task Cerrar() => OnCerrar.InvokeAsync();
+
+    // Sin OnAceptar (un simple aviso), el botón principal solo cierra
+    private Task Aceptar() => OnAceptar.HasDelegate ? OnAceptar.InvokeAsync() : OnCerrar.InvokeAsync();
+}

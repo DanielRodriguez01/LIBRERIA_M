@@ -7,6 +7,7 @@
 
 @using LIBRERIA_M.Client.Models.Estadisticas
 @using LIBRERIA_M.Client.Services
+@using LIBRERIA_M.Client.Components
 
 @inject EstadisticasService EstadisticasService
 @inject NavigationManager Navigation
@@ -18,16 +19,6 @@
 
     <!-- TÍTULO DE LA VISTA -->
     <h1 class="titulo-modulo">ESTADÍSTICAS</h1>
-
-    <!-- MENSAJE DE ERROR GLOBAL -->
-    @if (!string.IsNullOrEmpty(mensajeError))
-    {
-        <div class="alert alert-danger alert-dismissible fade show mb-4 shadow-sm" role="alert">
-            <i class="fa-solid fa-triangle-exclamation me-2"></i>
-            <strong>Atención:</strong> @mensajeError
-            <button type="button" class="btn-close" @onclick="() => mensajeError = null"></button>
-        </div>
-    }
 
     <!-- CARD CONTENEDORA PRINCIPAL -->
     <div class="card-principal">
@@ -382,13 +373,11 @@
                             </div>
                             <h4 class="fw-bold text-warning mb-0 text-nowrap">$ @estadoFinanciero.DeudaProveedores.ToString("N2")</h4>
                         </div>
-                        <div class="d-flex justify-content-between align-items-center p-3 bg-primary-subtle rounded-2">
-                            <div>
-                                <span class="fw-bold text-primary d-block">SALDO PENDIENTE</span>
-                                <small class="text-muted">DEUDA DE CLIENTES</small>
-                            </div>
-                            <h4 class="fw-bold text-primary mb-0 text-nowrap">$ @estadoFinanciero.SaldoNetoPendiente.ToString("N2")</h4>
-                        </div>
+                         
+
+
+
+
                     </div>
                 </div>
 
@@ -430,6 +419,13 @@
 
 </div>
 
+<AvisoModal Visible="mostrarAviso"
+            Titulo="@avisoTitulo"
+            Mensaje="@avisoMensaje"
+            Detalle="@avisoDetalle"
+            Tipo="@avisoTipo"
+            OnCerrar="() => mostrarAviso = false" />
+
 @code {
     private DateTime? fechaDesde = DateTime.Today.AddDays(-30);
     private DateTime? fechaHasta = DateTime.Today;
@@ -448,7 +444,11 @@
     private bool verComoGrafico = false;
 
     private bool cargando = true;
-    private string? mensajeError = null;
+
+    // Aviso en modal
+    private bool mostrarAviso;
+    private string avisoTitulo = "", avisoMensaje = "", avisoTipo = "Advertencia";
+    private string? avisoDetalle;
 
     protected override async Task OnInitializedAsync()
     {
@@ -458,7 +458,6 @@
     private async Task CargarEstadisticas()
     {
         cargando = true;
-        mensajeError = null;
         try
         {
             // Carga paralela concurrente para optimizar rendimiento (Top de productos ajustado a 7 para igualar altura de tarjeta)
@@ -480,7 +479,9 @@
         }
         catch (Exception ex)
         {
-            mensajeError = $"Error al cargar las estadísticas: {ex.Message}";
+            Console.WriteLine($"Error al cargar las estadísticas: {ex.Message}");
+            MostrarAviso("NO SE PUDIERON CARGAR LAS ESTADÍSTICAS", "Ocurrió un problema al traer los datos.",
+                "Volvé a intentar en unos minutos.", "Error");
         }
         finally
         {
@@ -490,14 +491,33 @@
 
     private async Task FiltrarEstadisticas()
     {
+        // No existen movimientos de fechas que todavía no llegaron
+        if (fechaDesde.HasValue && fechaDesde.Value.Date > DateTime.Today)
+        {
+            MostrarAviso("FECHA NO VÁLIDA",
+                $"La fecha «Desde» no puede ser posterior a hoy ({DateTime.Today:dd/MM/yyyy}).",
+                "Todavía no hay movimientos de fechas futuras. Elegí hoy o un día anterior.");
+            return;
+        }
+
         if (fechaDesde.HasValue && fechaHasta.HasValue && fechaDesde > fechaHasta)
         {
-            mensajeError = "La fecha 'Desde' no puede ser mayor que la fecha 'Hasta'.";
+            MostrarAviso("FECHA NO VÁLIDA", "La fecha «Desde» no puede ser mayor que la fecha «Hasta».",
+                "Revisá las dos fechas y volvé a tocar FILTRAR.");
             return;
         }
 
         paginaVentasActual = 1;
         await CargarEstadisticas();
+    }
+
+    private void MostrarAviso(string titulo, string mensaje, string? detalle = null, string tipo = "Advertencia")
+    {
+        avisoTitulo = titulo;
+        avisoMensaje = mensaje;
+        avisoDetalle = detalle;
+        avisoTipo = tipo;
+        mostrarAviso = true;
     }
 
     // --- LÓGICA PAGINACIÓN VENTAS POR DÍA ---

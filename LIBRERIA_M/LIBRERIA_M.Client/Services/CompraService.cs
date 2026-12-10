@@ -1,4 +1,5 @@
-﻿using System.Net.Http.Json;
+using System.Net.Http.Json;
+using System.Text.Json;
 using LIBRERIA_M.Client.Models.Compra;
 using LIBRERIA_M.Client.Models.Proveedor;
 
@@ -43,22 +44,58 @@ namespace LIBRERIA_M.Client.Services
             return await _http.GetFromJsonAsync<CompraDetalleCompletoDto>($"api/compras/{id}");
         }
 
-        public async Task<bool> CrearCompra(CrearCompraDto compraDto)
+        // Devuelve la compra creada (con su número COMP-XXXXXX). Si falla, lanza una Exception con el mensaje real.
+        public async Task<CompraResultadoDto> CrearCompra(CrearCompraDto compraDto)
         {
             var respuesta = await _http.PostAsJsonAsync("api/compras", compraDto);
-            return respuesta.IsSuccessStatusCode;
+            await LanzarSiHayError(respuesta);
+
+            return await respuesta.Content.ReadFromJsonAsync<CompraResultadoDto>() ?? new CompraResultadoDto();
         }
 
+        // Si falla, lanza una Exception con el mensaje real; si sale bien devuelve true.
         public async Task<bool> RegistrarPago(RegistrarPagoProveedorDto pagoDto)
         {
             var respuesta = await _http.PostAsJsonAsync("api/compras/pagos", pagoDto);
-            return respuesta.IsSuccessStatusCode;
+            await LanzarSiHayError(respuesta);
+            return true;
         }
 
         public async Task<List<ProveedorSelectorDto>> ObtenerProveedoresSelector()
         {
             var resultado = await _http.GetFromJsonAsync<List<ProveedorSelectorDto>>("api/compras/proveedores");
             return resultado ?? new List<ProveedorSelectorDto>();
+        }
+
+        // Lee el campo "mensaje" que manda la API (THROW de los procedimientos)
+        private static async Task LanzarSiHayError(HttpResponseMessage respuesta)
+        {
+            if (respuesta.IsSuccessStatusCode)
+                return;
+
+            var contenido = await respuesta.Content.ReadAsStringAsync();
+
+            try
+            {
+                using var doc = JsonDocument.Parse(contenido);
+
+                if (doc.RootElement.ValueKind == JsonValueKind.Object
+                    && doc.RootElement.TryGetProperty("mensaje", out var mensaje)
+                    && mensaje.ValueKind == JsonValueKind.String
+                    && !string.IsNullOrWhiteSpace(mensaje.GetString()))
+                {
+                    throw new Exception(mensaje.GetString());
+                }
+            }
+            catch (JsonException)
+            {
+                // No era un JSON
+            }
+
+            if (respuesta.StatusCode == System.Net.HttpStatusCode.Forbidden)
+                throw new Exception("No tiene permiso para realizar esta acción.");
+
+            throw new Exception("No se pudo completar la operación. Intentá nuevamente.");
         }
     }
 }

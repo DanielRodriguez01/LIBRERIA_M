@@ -15,29 +15,39 @@
 }
 
 /* ==========================================
-   BOTÓN VOLVER
+   BOTÓN VOLVER (ESTILO ESTÁNDAR)
 ========================================== */
-.toolbar-volver {
+.header-acciones-top {
     margin-bottom: 20px;
 }
 
-.btn-volver {
-    background: transparent;
-    color: #1E3AF3;
-    border: none;
-    font-size: 15px;
-    font-weight: 800;
-    cursor: pointer;
+.btn-secundario {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 8px;
-    padding: 0;
-    transition: transform .2s ease, color .2s ease;
+    padding: 10px 22px;
+    background-color: #2F54EB;
+    color: #ffffff;
+    border: none;
+    border-radius: 30px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.2s ease-in-out;
+    box-shadow: 0 2px 6px rgba(47, 84, 235, 0.2);
 }
 
-    .btn-volver:hover {
-        color: #1632D8;
-        transform: translateX(-3px);
+    .btn-secundario:hover {
+        background-color: #1d39c4;
+        color: #ffffff;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 10px rgba(47, 84, 235, 0.3);
+    }
+
+    .btn-secundario:active {
+        transform: translateY(0);
     }
 
 /* ==========================================
@@ -307,6 +317,27 @@
         font-size: 14px;
         color: #444;
         vertical-align: middle;
+    }
+
+/* Tacho para quitar un producto del pedido */
+.btn-eliminar-item {
+    width: 36px;
+    height: 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: #FFCDD2;
+    color: #C62828;
+    border: none;
+    border-radius: 10px;
+    font-size: 15px;
+    cursor: pointer;
+    transition: all .2s ease;
+}
+
+    .btn-eliminar-item:hover {
+        background: #F4AAAA;
+        transform: translateY(-1px);
     }
 
 .sin-registros {

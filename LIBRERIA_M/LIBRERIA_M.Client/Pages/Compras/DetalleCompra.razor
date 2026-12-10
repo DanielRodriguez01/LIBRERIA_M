@@ -7,6 +7,7 @@
 
 @using LIBRERIA_M.Client.Models
 @using LIBRERIA_M.Client.Services
+@using LIBRERIA_M.Client.Components
 
 @inject CompraService CompraService
 @inject NavigationManager Navigation
@@ -23,15 +24,6 @@
     </div>
 
     <h1 class="titulo-modulo mb-4">DETALLE DE COMPRA #@Id</h1>
-
-    @if (!string.IsNullOrEmpty(mensajeError))
-    {
-        <div class="alert alert-danger alert-dismissible fade show mb-4 shadow-sm" role="alert">
-            <i class="fa-solid fa-triangle-exclamation me-2"></i>
-            <strong>Atención:</strong> @mensajeError
-            <button type="button" class="btn-close" @onclick="() => mensajeError = null"></button>
-        </div>
-    }
 
     @if (cargando)
     {
@@ -70,7 +62,7 @@
                 </div>
 
                 <div class="col-md-2">
-                    <span class="d-block text-muted small">N° Factura</span>
+                    <span class="d-block text-muted small">Nº Comprobante</span>
                     <strong>@(string.IsNullOrEmpty(compra.NumeroFactura) ? "-" : compra.NumeroFactura)</strong>
                 </div>
 
@@ -164,12 +156,19 @@
 
 </div>
 
+<AvisoModal Visible="mostrarAviso"
+            Titulo="NO SE PUDO CARGAR LA COMPRA"
+            Mensaje="No se pudo cargar la información de la compra."
+            Detalle="Volvé al listado e intentá nuevamente."
+            Tipo="Error"
+            OnCerrar="() => mostrarAviso = false" />
+
 @code {
     [Parameter] public int Id { get; set; }
 
     private CompraDetalleCompletoDto? compra;
     private bool cargando = true;
-    private string? mensajeError;
+    private bool mostrarAviso;
 
     protected override async Task OnInitializedAsync()
     {
@@ -179,14 +178,14 @@
     private async Task CargarDetalle()
     {
         cargando = true;
-        mensajeError = null;
         try
         {
             compra = await CompraService.ObtenerCompraPorId(Id);
         }
         catch (Exception ex)
         {
-            mensajeError = $"Error al cargar la compra: {ex.Message}";
+            Console.WriteLine($"Error al cargar la compra: {ex.Message}");
+            mostrarAviso = true;
         }
         finally
         {
