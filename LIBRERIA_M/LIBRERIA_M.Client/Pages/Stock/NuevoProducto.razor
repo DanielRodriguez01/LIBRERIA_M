@@ -58,7 +58,9 @@
 
                     <div class="mb-4">
                         <label class="form-label">Stock Actual *</label>
-                        <input type="number" class="form-control" min="0" max="999999" @bind="producto.StockActual" @bind:after='() => LimpiarError("Stock actual")' />
+                        <input type="number" class="form-control" min="0" max="999999" step="1"
+                               onkeydown="if (['-', '+', 'e', 'E', '.', ','].includes(event.key)) event.preventDefault();"
+                               @bind:get="producto.StockActual" @bind:set="CambiarStockActual" />
                         <div class="text-danger small mt-1">@Error("Stock actual")</div>
                         <small class="text-muted">
                             Si aumenta el stock se registra una compra al proveedor.
@@ -68,7 +70,9 @@
 
                     <div class="mb-4">
                         <label class="form-label">Stock Mínimo *</label>
-                        <input type="number" class="form-control" min="0" max="999999" @bind="producto.StockMinimo" @bind:after='() => LimpiarError("Stock mínimo")' />
+                        <input type="number" class="form-control" min="0" max="999999" step="1"
+                               onkeydown="if (['-', '+', 'e', 'E', '.', ','].includes(event.key)) event.preventDefault();"
+                               @bind:get="producto.StockMinimo" @bind:set="CambiarStockMinimo" />
                         <div class="text-danger small mt-1">@Error("Stock mínimo")</div>
                         <small class="text-muted">
                             Ingrese la cantidad mínima de stock.
@@ -81,14 +85,17 @@
                     <div class="row mb-4">
                         <div class="col-md-6">
                             <label class="form-label">Precio Unitario *</label>
-                            <input type="number" step="0.01" class="form-control"
+                            <input type="number" step="0.01" min="0" class="form-control"
+                                   onkeydown="if (['-', '+', 'e', 'E'].includes(event.key)) event.preventDefault();"
                                    @bind:get="producto.PrecioUnitario" @bind:set="OnPrecioUnitarioChanged" />
                             <div class="text-danger small mt-1">@Error("Precio unitario")</div>
                         </div>
 
                         <div class="col-md-6">
                             <label class="form-label">Precio Sugerido *</label>
-                            <input type="number" step="0.01" class="form-control" @bind="producto.PrecioSugerido" @bind:after='() => LimpiarError("Precio sugerido")' />
+                            <input type="number" step="0.01" min="0" class="form-control"
+                                   onkeydown="if (['-', '+', 'e', 'E'].includes(event.key)) event.preventDefault();"
+                                   @bind:get="producto.PrecioSugerido" @bind:set="CambiarPrecioSugerido" />
                             <div class="text-danger small mt-1">@Error("Precio sugerido")</div>
                         </div>
                     </div>
@@ -383,13 +390,35 @@
     private void LimpiarError(string campo) => errores.Remove(campo);
 
     // ==========================================
+    // CASILLEROS NUMÉRICOS: nunca bajan de 0
+    // ==========================================
+
+    private void CambiarStockActual(int valor)
+    {
+        producto.StockActual = Math.Max(0, valor);
+        LimpiarError("Stock actual");
+    }
+
+    private void CambiarStockMinimo(int valor)
+    {
+        producto.StockMinimo = Math.Max(0, valor);
+        LimpiarError("Stock mínimo");
+    }
+
+    private void CambiarPrecioSugerido(decimal? valor)
+    {
+        producto.PrecioSugerido = valor.HasValue ? Math.Max(0m, valor.Value) : null;
+        LimpiarError("Precio sugerido");
+    }
+
+    // ==========================================
     // CAMBIO DE PRECIO UNITARIO Y SUGERIDO AUTOMÁTICO
     // ==========================================
 
     private void OnPrecioUnitarioChanged(decimal nuevoPrecioUnitario)
     {
-        producto.PrecioUnitario = nuevoPrecioUnitario;
-        producto.PrecioSugerido = Math.Round(nuevoPrecioUnitario * 2, 2);
+        producto.PrecioUnitario = Math.Max(0m, nuevoPrecioUnitario);
+        producto.PrecioSugerido = Math.Round(producto.PrecioUnitario * 2, 2);
         LimpiarError("Precio unitario");
         LimpiarError("Precio sugerido");
     }

@@ -93,7 +93,9 @@
 
                             <div class="input-monto-wrapper">
                                 <span class="prefix-moneda">$</span>
-                                <input type="number" step="0.01" class="input-text text-right" @bind="pago.Monto" />
+                                <input type="number" step="0.01" min="0" class="input-text text-right"
+                                       onkeydown="if (['-', '+', 'e', 'E'].includes(event.key)) event.preventDefault();"
+                                       @bind:get="pago.Monto" @bind:set="(decimal valor) => CambiarMonto(pago, valor)" />
                             </div>
 
                             <div class="text-center">
@@ -152,8 +154,8 @@
                                             <td class="text-center">@item.Cantidad</td>
                                             <td class="text-right">$ @subtotalItem.ToString("N2")</td>
                                             <td class="text-center">
-                                                <button type="button" class="btn-eliminar-item" @onclick="() => QuitarItem(item)">
-                                                    <i class="fa-solid fa-xmark"></i>
+                                                <button type="button" class="btn-eliminar-item" title="Quitar producto" @onclick="() => QuitarItem(item)">
+                                                    <i class="fa-regular fa-trash-can"></i>
                                                 </button>
                                             </td>
                                         </tr>
@@ -178,7 +180,9 @@
                         </div>
 
                         <div class="cant-prod-fix">
-                            <input type="number" class="input-text text-center" placeholder="Cant." @bind="cantidadAgregar" min="1" />
+                            <input type="number" class="input-text text-center" placeholder="Cant." min="1" step="1"
+                                   onkeydown="if (['-', '+', 'e', 'E', '.', ','].includes(event.key)) event.preventDefault();"
+                                   @bind:get="cantidadAgregar" @bind:set="CambiarCantidad" />
                         </div>
 
                         <button type="button" class="btn-agregar-prod" @onclick="AgregarItem">
@@ -323,7 +327,9 @@
                         <!-- Descuento (%) -->
                         <div class="campo-grupo">
                             <label class="form-label">Descuento (%)</label>
-                            <input type="number" class="input-text" @bind="nuevoClienteDto.PorcentajeDescuento" min="0" max="100" disabled="@(!EsNuevoClienteParticular)" />
+                            <input type="number" class="input-text" min="0" max="100" disabled="@(!EsNuevoClienteParticular)"
+                                   onkeydown="if (['-', '+', 'e', 'E'].includes(event.key)) event.preventDefault();"
+                                   @bind:get="nuevoClienteDto.PorcentajeDescuento" @bind:set="CambiarDescuentoNuevoCliente" />
                         </div>
 
                     </div>
@@ -498,6 +504,24 @@
         }
 
         AjustarMontoPagoDefecto();
+    }
+
+    // ==========================================
+    // CASILLEROS NUMÉRICOS: nunca bajan de 0
+    // ==========================================
+    private static void CambiarMonto(FormaPagoModel pago, decimal valor)
+    {
+        pago.Monto = Math.Max(0m, valor);
+    }
+
+    private void CambiarCantidad(int valor)
+    {
+        cantidadAgregar = Math.Max(0, valor);
+    }
+
+    private void CambiarDescuentoNuevoCliente(decimal valor)
+    {
+        nuevoClienteDto.PorcentajeDescuento = Math.Clamp(valor, 0m, 100m);
     }
 
     private void AgregarItem()

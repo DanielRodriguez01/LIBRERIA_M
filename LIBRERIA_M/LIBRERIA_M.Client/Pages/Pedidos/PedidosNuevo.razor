@@ -72,10 +72,10 @@
                     <input type="date" class="input-form" value="@fechaCreacion.ToString("yyyy-MM-dd")" disabled />
                 </div>
 
-                <!-- Fecha de Entrega -->
+                <!-- Fecha de Entrega (nunca anterior al día de creación) -->
                 <div class="form-group">
                     <label class="form-label">FECHA DE ENTREGA <span class="text-danger">*</span></label>
-                    <InputDate class="input-form" @bind-Value="nuevoPedido.FechaEntrega" @bind-Value:after='() => Limpiar("Fecha de entrega")' />
+                    <InputDate class="input-form" min="@fechaCreacion.ToString("yyyy-MM-dd")" @bind-Value="nuevoPedido.FechaEntrega" @bind-Value:after="OnFechaEntregaCambiada" />
                     <span class="text-danger-msg">@Error("Fecha de entrega")</span>
                 </div>
 
@@ -230,7 +230,9 @@
                         </div>
 
                         <div class="cant-prod-fix">
-                            <input type="number" class="input-text text-center" placeholder="Cant." @bind="cantidadAgregar" @bind:after='() => Limpiar("Cantidad")' min="1" />
+                            <input type="number" class="input-text text-center" placeholder="Cant." min="1" step="1"
+                                   onkeydown="if (['-', '+', 'e', 'E', '.', ','].includes(event.key)) event.preventDefault();"
+                                   @bind:get="cantidadAgregar" @bind:set="CambiarCantidad" />
                         </div>
 
                         <button type="button" class="btn-agregar-prod" @onclick="AgregarItem">
@@ -381,6 +383,7 @@
     private void OnProductoCambiado()
     {
         Limpiar("Productos");
+        Limpiar("Cantidad");
 
         var prod = listaProductos.FirstOrDefault(p => p.IdProducto == idProductoSeleccionado);
         if (prod != null)
@@ -400,6 +403,35 @@
             : 0;
 
         CalcularTotales();
+    }
+
+    // La cantidad nunca baja de 0
+    private void CambiarCantidad(int valor)
+    {
+        cantidadAgregar = Math.Max(0, valor);
+        Limpiar("Cantidad");
+    }
+
+    private void OnFechaEntregaCambiada()
+    {
+        Limpiar("Fecha de entrega");
+
+        var error = ValidarFechaEntrega();
+        if (error != null)
+            errores["Fecha de entrega"] = error;
+    }
+
+    private string? ValidarFechaEntrega()
+    {
+        DateTime? entrega = nuevoPedido.FechaEntrega;
+
+        if (entrega == null || entrega.Value.Year < 2000)
+            return "Elegí la fecha de entrega.";
+
+        if (entrega.Value.Date < fechaCreacion)
+            return $"No puede ser anterior al {fechaCreacion:dd/MM/yyyy}.";
+
+        return null;
     }
 
     // --- MODALIDAD DE ENTREGA ---
@@ -445,11 +477,28 @@
         }
 
         var prod = listaProductos.FirstOrDefault(p => p.IdProducto == idProductoSeleccionado);
+        var itemExistente = listaDetallesPedido.FirstOrDefault(i => i.IdProducto == idProductoSeleccionado);
+
+        // No se puede pedir más de lo que hay en stock (contando lo que ya está en el pedido)
+        var stock = prod?.StockActual ?? 0;
+        var yaAgregado = itemExistente?.Cantidad ?? 0;
+
+        if ((long)yaAgregado + cantidadAgregar > stock)
+        {
+            var nombre = prod?.Nombre ?? $"Prod #{idProductoSeleccionado}";
+            errores["Cantidad"] = $"Stock disponible: {stock}.";
+            MostrarAviso(
+                "STOCK INSUFICIENTE",
+                $"No hay stock suficiente de \"{nombre}\". Stock disponible: {stock}.",
+                yaAgregado > 0
+                    ? $"Ya tenés {yaAgregado} en este pedido. No se agregó nada más."
+                    : "Reducí la cantidad o elegí otro producto. No se agregó al pedido.");
+            return;
+        }
 
         // Precio de VENTA (Precio Sugerido); es el mismo que aplica la base de datos al guardar y al entregar
         var precio = prod != null ? prod.PrecioVenta : precioUnitarioAgregar;
 
-        var itemExistente = listaDetallesPedido.FirstOrDefault(i => i.IdProducto == idProductoSeleccionado);
         if (itemExistente != null)
         {
             itemExistente.Cantidad += cantidadAgregar;
@@ -476,6 +525,7 @@
     private void QuitarItem(ItemDetallePedidoModel item)
     {
         listaDetallesPedido.Remove(item);
+        Limpiar("Cantidad");
         CalcularTotales();
     }
 
@@ -484,6 +534,26 @@
         subtotal = listaDetallesPedido.Sum(i => i.Cantidad * i.PrecioUnitario);
         descuento = subtotal * (descuentoClienteActual / 100m);
         total = subtotal - descuento;
+    }
+
+    // Productos del pedido que superan el stock actual
+    private List<string> ProductosSinStock()
+    {
+        var faltantes = new List<string>();
+
+        foreach (var item in listaDetallesPedido)
+        {
+            var prod = listaProductos.FirstOrDefault(p => p.IdProducto == item.IdProducto);
+            var stock = prod?.StockActual ?? 0;
+
+            if (item.Cantidad > stock)
+            {
+                var nombre = prod?.Nombre ?? $"Prod #{item.IdProducto}";
+                faltantes.Add($"{nombre}: pediste {item.Cantidad} y hay {stock}.");
+            }
+        }
+
+        return faltantes;
     }
 
     // ---------- VALIDACIONES ----------
@@ -500,9 +570,9 @@
         if (nuevoPedido.IdCliente <= 0)
             errores["Cliente"] = "Elegí el cliente del pedido.";
 
-        DateTime? entrega = nuevoPedido.FechaEntrega;
-        if (entrega == null || entrega.Value.Year < 2000)
-            errores["Fecha de entrega"] = "Elegí la fecha de entrega.";
+        var errorFecha = ValidarFechaEntrega();
+        if (errorFecha != null)
+            errores["Fecha de entrega"] = errorFecha;
 
         if (EsEnvio)
         {
@@ -552,6 +622,29 @@
         guardando = true;
         try
         {
+            // El stock pudo cambiar mientras se armaba el pedido: se vuelve a consultar antes de guardar
+            try
+            {
+                listaProductos = await ProductoService.ObtenerProductos() ?? new List<ProductoDto>();
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error al revisar el stock: {ex.Message}");
+                MostrarAviso("NO SE PUDO GUARDAR EL PEDIDO", "No se pudo revisar el stock. Intentá nuevamente.",
+                    "No se guardó nada.", "Error");
+                return;
+            }
+
+            var faltantes = ProductosSinStock();
+            if (faltantes.Count > 0)
+            {
+                errores["Productos"] = "Hay productos sin stock suficiente.";
+                MostrarAviso("NO SE PUEDE GENERAR EL PEDIDO", "No hay stock suficiente para estos productos:",
+                    "Quitá el producto o cargá menos cantidad. No se guardó nada.",
+                    lista: faltantes);
+                return;
+            }
+
             // Mapear los ítems cargados dinámicamente a la lista de detalles del DTO
             nuevoPedido.Detalles = listaDetallesPedido.Select(i => new AgregarDetallePedidoDTO
             {
