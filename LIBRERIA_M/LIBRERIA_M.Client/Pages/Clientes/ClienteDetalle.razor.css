@@ -391,6 +391,27 @@
     transition: all 0.2s ease;
 }
 
+/* Botón Cancelar del panel de pago (mismo estilo que Nueva Compra) */
+.btn-cancelar {
+    background-color: #ffe0e0;
+    color: #d32f2f;
+    border: none;
+    padding: 0.65rem 2rem;
+    border-radius: 50px;
+    font-weight: 800;
+    font-size: 0.85rem;
+    transition: background-color 0.2s;
+}
+
+    .btn-cancelar:hover:not(:disabled) {
+        background-color: #ffcdd2;
+    }
+
+    .btn-cancelar:disabled {
+        opacity: 0.7;
+        cursor: not-allowed;
+    }
+
 /* =======================================================
    8. MENSAJES Y VALIDACIONES
 ======================================================= */

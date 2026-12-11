@@ -36,8 +36,9 @@
                 </div>
 
                 <div class="col-md-4">
-                    <label class="form-label fw-bold">FECHA COMPRA <span class="text-danger">*</span></label>
-                    <InputDate class="form-control form-control-rounded" @bind-Value="compraDto.FechaCompra" />
+                    <label class="form-label fw-bold">FECHA COMPRA</label>
+                    @* Siempre es la fecha de hoy: la base la guarda con GETDATE() *@
+                    <InputDate class="form-control form-control-rounded campo-auto" @bind-Value="compraDto.FechaCompra" disabled />
                 </div>
 
                 <div class="col-md-4">
@@ -87,12 +88,12 @@
 
                 <div class="col-md-2">
                     <label class="form-label fw-bold">COSTO UNIT. ($) <span class="text-danger">*</span></label>
-                    <input type="number" step="0.01" class="form-control form-control-rounded" @bind="itemTemporal.CostoUnitario" @bind:after="OnCostoCambiado" />
+                    <input type="number" step="0.01" min="0" class="form-control form-control-rounded" @bind="itemTemporal.CostoUnitario" @bind:after="OnCostoCambiado" />
                 </div>
 
                 <div class="col-md-2">
                     <label class="form-label fw-bold">PRECIO SUGERIDO ($)</label>
-                    <input type="number" step="0.01" class="form-control form-control-rounded" @bind="itemTemporal.PrecioVentaSugerido" />
+                    <input type="number" step="0.01" min="0" class="form-control form-control-rounded" @bind="itemTemporal.PrecioVentaSugerido" @bind:after="OnSugeridoCambiado" />
                 </div>
 
                 <div class="col-md-2">
@@ -226,8 +227,8 @@
                             <div class="row g-2 mb-3">
                                 <div class="col-md-6">
                                     <label class="form-label fw-bold">Precio Unitario / Venta ($) <span class="text-danger">*</span></label>
-                                    <input type="number" step="0.01" class="form-control form-control-rounded"
-                                           @bind="nuevoProductoDto.PrecioUnitario" @bind:after='() => LimpiarErrorProducto("Precio")' />
+                                    <input type="number" step="0.01" min="0" class="form-control form-control-rounded"
+                                           @bind="nuevoProductoDto.PrecioUnitario" @bind:after="OnPrecioNuevoProductoCambiado" />
                                     <div class="texto-error">@ErrorProducto("Precio")</div>
                                 </div>
                                 <div class="col-md-6">
@@ -381,9 +382,17 @@
     // Cada vez que cambia el costo, el sugerido pasa al doble (después se puede ajustar a mano)
     private void OnCostoCambiado()
     {
+        // No se admiten negativos: el mínimo es 0
+        if (itemTemporal.CostoUnitario < 0) itemTemporal.CostoUnitario = 0;
+
         itemTemporal.PrecioVentaSugerido = itemTemporal.CostoUnitario > 0
             ? Math.Round(itemTemporal.CostoUnitario * 2, 2)
             : 0;
+    }
+
+    private void OnSugeridoCambiado()
+    {
+        if (itemTemporal.PrecioVentaSugerido < 0) itemTemporal.PrecioVentaSugerido = 0;
     }
 
     private string ObtenerNombreProducto(int idProducto)
@@ -439,6 +448,12 @@
 
     private string? ErrorProducto(string campo) => erroresProducto.GetValueOrDefault(campo);
     private void LimpiarErrorProducto(string campo) => erroresProducto.Remove(campo);
+
+    private void OnPrecioNuevoProductoCambiado()
+    {
+        if (nuevoProductoDto.PrecioUnitario < 0) nuevoProductoDto.PrecioUnitario = 0;
+        LimpiarErrorProducto("Precio");
+    }
 
     private void ValidarProducto()
     {

@@ -465,6 +465,12 @@
                             <span>Confirmar Pago</span>
                         }
                     </button>
+
+                    <button type="button" class="btn-cancelar w-100 mt-2"
+                            @onclick="LimpiarFormularioPago"
+                            disabled="@guardandoPago">
+                        Cancelar
+                    </button>
                 </div>
             </div>
 
@@ -856,6 +862,15 @@
     }
 
     // ---------- REGISTRAR PAGO ----------
+
+    // Botón Cancelar: deja el panel de pago en blanco
+    private void LimpiarFormularioPago()
+    {
+        idCompraSeleccionada = 0;
+        montoPago = 0;
+        medioPago = "Transferencia Bancaria";
+        conceptoPago = string.Empty;
+    }
 
     private async Task RegistrarPago()
     {

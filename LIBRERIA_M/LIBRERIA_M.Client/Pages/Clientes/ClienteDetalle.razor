@@ -560,6 +560,12 @@
                             <span>Confirmar Pago</span>
                         }
                     </button>
+
+                    <button type="button" class="btn-cancelar w-100 mt-2"
+                            @onclick="LimpiarFormularioPago"
+                            disabled="@procesandoPago">
+                        Cancelar
+                    </button>
                 </div>
             </div>
 
@@ -1236,6 +1242,7 @@
         }
     }
 
+    // Deja el panel de pago en blanco (lo usa el botón Cancelar y el pago ya registrado)
     private void LimpiarFormularioPago()
     {
         idVentaSeleccionada = 0;
