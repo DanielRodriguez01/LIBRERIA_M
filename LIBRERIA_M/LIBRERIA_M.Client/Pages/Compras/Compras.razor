@@ -1,7 +1,6 @@
 @page "/compras"
 @rendermode @(new InteractiveWebAssemblyRenderMode(prerender: false))
 
-@* Compras: acceso SOLO para la Dueña (CU28 a CU32) *@
 @using Microsoft.AspNetCore.Authorization
 @attribute [Authorize(Roles = RolesUsuario.Duena)]
 
@@ -17,7 +16,6 @@
 
 <div class="page-container">
 
-    <!-- CABECERA Y BOTÓN NUEVA COMPRA -->
     <div class="header-modulo">
         <h1 class="titulo-modulo">COMPRAS</h1>
         <button class="btn-principal" @onclick='() => Navigation.NavigateTo("/compras/nueva")'>
@@ -25,7 +23,6 @@
         </button>
     </div>
 
-    <!-- MENSAJE DE ERROR GLOBAL -->
     @if (!string.IsNullOrEmpty(mensajeError))
     {
         <div class="alert alert-danger alert-dismissible fade show mb-4 shadow-sm" role="alert">
@@ -35,10 +32,8 @@
         </div>
     }
 
-    <!-- CARD CONTENEDORA PRINCIPAL -->
     <div class="card-principal">
 
-        <!-- TOOLBAR: BUSCADOR Y FILTROS -->
         <div class="toolbar-filtros">
             <div class="campo-filtro campo-buscador">
                 <label class="label-filtro">BUSCAR COMPRA:</label>
@@ -72,7 +67,6 @@
             </div>
         </div>
 
-        <!-- TABLA DE RESULTADOS -->
         @if (cargando)
         {
             <div class="sin-registros">
@@ -145,7 +139,6 @@
             </div>
         }
 
-        <!-- PIE DE TABLA Y PAGINACIÓN -->
         <div class="footer-tabla">
             <span class="info-registros">
                 MOSTRANDO @ComprasPaginadas.Count() DE @ComprasFiltradasBase.Count() COMPRAS
@@ -179,7 +172,6 @@
 
     </div>
 
-    <!-- CARD INFORMATIVA DE LEYENDA (FIGMA) -->
     <div class="card-leyenda">
         <div class="leyenda-info">
             <div class="icon-info">i</div>

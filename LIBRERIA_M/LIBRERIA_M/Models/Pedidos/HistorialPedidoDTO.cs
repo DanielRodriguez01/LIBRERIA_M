@@ -2,7 +2,6 @@
 
 namespace LIBRERIA_M.Models.Pedidos
 {
-    // Una fila del historial de estados del pedido (tabla Pedido_Historial)
     public class HistorialPedidoDTO
     {
         public int IdHistorial { get; set; }

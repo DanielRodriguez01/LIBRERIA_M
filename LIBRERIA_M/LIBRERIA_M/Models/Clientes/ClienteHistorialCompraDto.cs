@@ -8,7 +8,7 @@
         public decimal TotalVenta { get; set; }
         public decimal TotalPagado { get; set; }
         public decimal SaldoPendiente { get; set; }
-        public string Estado { get; set; } = string.Empty; // 'PAGADO', 'PENDIENTE', 'PARCIAL'
+        public string Estado { get; set; } = string.Empty; 
         public string? Observaciones { get; set; }
     }
 }

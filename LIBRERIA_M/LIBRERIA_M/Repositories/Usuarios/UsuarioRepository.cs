@@ -15,12 +15,7 @@ namespace LIBRERIA_M.Repositories.Usuarios
             _connectionFactory = connectionFactory;
         }
 
-        // ==========================================
-        // 1. CONSULTAS
-        // ==========================================
-
-        /// Devuelve el usuario con su hash de contraseña (solo lo usa la API para verificar el login).
-        public async Task<Usuario?> ObtenerPorEmailAsync(string email)
+        public async Task<Usuario?> ObtenerPorEmail(string email)
         {
             using var connection = _connectionFactory.CreateConnection();
 
@@ -30,8 +25,7 @@ namespace LIBRERIA_M.Repositories.Usuarios
                 commandType: CommandType.StoredProcedure);
         }
 
-        /// Devuelve el usuario SIN contraseña (el procedimiento no la incluye).
-        public async Task<Usuario?> ObtenerPorIdAsync(int idUsuario)
+        public async Task<Usuario?> ObtenerPorId(int idUsuario)
         {
             using var connection = _connectionFactory.CreateConnection();
 
@@ -41,8 +35,7 @@ namespace LIBRERIA_M.Repositories.Usuarios
                 commandType: CommandType.StoredProcedure);
         }
 
-        /// Todos los usuarios (activos e inactivos), SIN contraseña.
-        public async Task<List<Usuario>> ListarAsync()
+        public async Task<List<Usuario>> Listar()
         {
             using var connection = _connectionFactory.CreateConnection();
 
@@ -53,11 +46,8 @@ namespace LIBRERIA_M.Repositories.Usuarios
             return usuarios.ToList();
         }
 
-        // ==========================================
-        // 2. REGISTRO
-        // ==========================================
 
-        public async Task<(Usuario? Usuario, string? Error)> RegistrarAsync(
+        public async Task<(Usuario? Usuario, string? Error)> Registrar(
             string nombre, string apellido, string email, string passwordHash, string tipoCuenta)
         {
             using var connection = _connectionFactory.CreateConnection();
@@ -89,8 +79,7 @@ namespace LIBRERIA_M.Repositories.Usuarios
             }
         }
 
-        /// Traduce los errores propios del procedimiento (THROW 51101 a 51105)
-        /// y los de clave duplicada (2627 y 2601) a mensajes para la persona.
+        
         private static string TraducirErrorRegistro(SqlException ex)
         {
             return ex.Number switch
@@ -105,12 +94,8 @@ namespace LIBRERIA_M.Repositories.Usuarios
             };
         }
 
-        // ==========================================
-        // 3. ADMINISTRACIÓN DE USUARIOS (Paso 7)
-        // ==========================================
-
-        /// Modifica nombre, apellido, correo y rol. La contraseña NO se toca.
-        public async Task<(Usuario? Usuario, string? Error)> ActualizarAsync(
+       
+        public async Task<(Usuario? Usuario, string? Error)> Actualizar(
             int idUsuario, string nombre, string apellido, string email, string tipoCuenta)
         {
             using var connection = _connectionFactory.CreateConnection();
@@ -142,9 +127,8 @@ namespace LIBRERIA_M.Repositories.Usuarios
             }
         }
 
-        /// Baja lógica. El procedimiento impide desactivarse a sí misma y dejar el sistema sin Dueña activa,
-        /// y revoca todos los refresh tokens de la persona.
-        public async Task<(Usuario? Usuario, string? Error)> DesactivarAsync(int idUsuario, int idUsuarioEjecutor)
+        
+        public async Task<(Usuario? Usuario, string? Error)> Desactivar(int idUsuario, int idUsuarioEjecutor)
         {
             using var connection = _connectionFactory.CreateConnection();
 
@@ -172,7 +156,7 @@ namespace LIBRERIA_M.Repositories.Usuarios
             }
         }
 
-        public async Task<(Usuario? Usuario, string? Error)> ReactivarAsync(int idUsuario)
+        public async Task<(Usuario? Usuario, string? Error)> Reactivar(int idUsuario)
         {
             using var connection = _connectionFactory.CreateConnection();
 
@@ -196,9 +180,8 @@ namespace LIBRERIA_M.Repositories.Usuarios
             }
         }
 
-        /// Guarda el hash de la contraseña nueva (el procedimiento rechaza todo lo que no sea un hash)
-        /// y revoca los refresh tokens de esa persona. Devuelve null si salió bien.
-        public async Task<string?> CambiarPasswordAsync(int idUsuario, string passwordHash)
+        
+        public async Task<string?> CambiarPassword(int idUsuario, string passwordHash)
         {
             using var connection = _connectionFactory.CreateConnection();
 
@@ -221,8 +204,7 @@ namespace LIBRERIA_M.Repositories.Usuarios
             }
         }
 
-        /// Traduce los errores propios de los procedimientos de administración
-        /// (THROW 51101 a 51104 y 51106 a 51110) y los de clave duplicada (2627 y 2601).
+        
         private static string TraducirErrorAdministracion(SqlException ex)
         {
             return ex.Number switch
@@ -241,13 +223,8 @@ namespace LIBRERIA_M.Repositories.Usuarios
             };
         }
 
-        // ==========================================
-        // 4. REFRESH TOKENS
-        // ==========================================
-
-        /// Guarda el hash del token. El procedimiento valida que el usuario exista y esté activo
-        /// (si no, lanza el error 51110) y borra los tokens vencidos de ese usuario.
-        public async Task GuardarRefreshTokenAsync(int idUsuario, string tokenHash, DateTime fechaExpiracion)
+       
+        public async Task GuardarRefreshToken(int idUsuario, string tokenHash, DateTime fechaExpiracion)
         {
             using var connection = _connectionFactory.CreateConnection();
 
@@ -262,7 +239,7 @@ namespace LIBRERIA_M.Repositories.Usuarios
                 commandType: CommandType.StoredProcedure);
         }
 
-        public async Task<RefreshTokenRegistro?> ObtenerRefreshTokenAsync(string tokenHash)
+        public async Task<RefreshTokenRegistro?> ObtenerRefreshToken(string tokenHash)
         {
             using var connection = _connectionFactory.CreateConnection();
 
@@ -272,7 +249,7 @@ namespace LIBRERIA_M.Repositories.Usuarios
                 commandType: CommandType.StoredProcedure);
         }
 
-        public async Task RevocarRefreshTokenAsync(string tokenHash)
+        public async Task RevocarRefreshToken(string tokenHash)
         {
             using var connection = _connectionFactory.CreateConnection();
 
@@ -282,7 +259,7 @@ namespace LIBRERIA_M.Repositories.Usuarios
                 commandType: CommandType.StoredProcedure);
         }
 
-        public async Task RevocarTodosDelUsuarioAsync(int idUsuario)
+        public async Task RevocarTodosDelUsuario(int idUsuario)
         {
             using var connection = _connectionFactory.CreateConnection();
 

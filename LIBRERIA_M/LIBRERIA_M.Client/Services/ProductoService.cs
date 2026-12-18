@@ -28,7 +28,6 @@ public class ProductoService
             $"api/producto/{id}");
     }
 
-    // Alta rápida de producto (la usa Nueva Compra): siempre con stock 0.
     public async Task CrearProducto(ProductoDto producto)
     {
         var response = await _http.PostAsJsonAsync(
@@ -47,9 +46,6 @@ public class ProductoService
         await ProcesarRespuestaError(response);
     }
 
-    // Guarda el producto (alta o edición) desde la pantalla de Stock.
-    // Si el stock SUBE, el servidor registra una compra PENDIENTE al proveedor en la misma operación.
-    // Si BAJA es un ajuste de inventario (sin compra). Si algo falla lanza una Exception con el mensaje real.
     public async Task<ProductoGuardadoResultadoDto> GuardarProductoConCompra(GuardarProductoConCompraDto dto)
     {
         var response = await _http.PostAsJsonAsync(
@@ -76,11 +72,6 @@ public class ProductoService
             null);
     }
 
-    // ==========================================
-    // MANEJO DE ERRORES DE LA API
-    // Lee el campo "mensaje" (THROW de los procedimientos) y, si no está,
-    // el primer error de validación del modelo.
-    // ==========================================
     private static async Task ProcesarRespuestaError(HttpResponseMessage response)
     {
         if (response.IsSuccessStatusCode)
@@ -122,7 +113,6 @@ public class ProductoService
         }
         catch (JsonException)
         {
-            // Si no es un JSON, se usa el texto tal cual
         }
 
         if (response.StatusCode == System.Net.HttpStatusCode.Forbidden)

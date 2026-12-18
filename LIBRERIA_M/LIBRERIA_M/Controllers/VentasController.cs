@@ -7,8 +7,7 @@ using LIBRERIA_M.Seguridad;
 
 namespace LIBRERIA_M.Controllers
 {
-    // Ventas: acceso completo para Dueña y Empleada (CU33 a CU39). Solo se exige sesión iniciada.
-    // El usuario que registra cada venta o pago se toma SIEMPRE del token (RNF12).
+    
     [Authorize]
     [ApiController]
     [Route("api/[controller]")]

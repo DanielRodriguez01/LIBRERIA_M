@@ -3,7 +3,6 @@
 @page "/proveedores/editar/{IdProveedor:int}"
 @rendermode @(new InteractiveWebAssemblyRenderMode(prerender: false))
 
-@* Alta, edición y cuenta corriente de proveedores: solo la Dueña (CU18 a CU22) *@
 @using Microsoft.AspNetCore.Authorization
 @attribute [Authorize(Roles = RolesUsuario.Duena)]
 
@@ -28,9 +27,7 @@
     }
     else if (modoEdicion || EsNuevo)
     {
-        <!-- =======================================================
-             VISTA FORMULARIO: CREACIÓN O EDICIÓN DE PROVEEDOR
-        ======================================================= -->
+        
         <div class="header-acciones-top mb-4">
             <button type="button" class="btn-secundario" @onclick="CancelarAccion">
                 <i class="fa-solid fa-arrow-left me-1"></i> Volver al listado
@@ -106,9 +103,7 @@
     }
     else
     {
-        <!-- =======================================================
-             VISTA DASHBOARD / DETALLE COMPLETO DE PROVEEDOR
-        ====================================================== -->
+       
         <div class="d-flex justify-content-between align-items-center mb-3">
             <div>
                 <button class="btn btn-link text-decoration-none text-muted p-0 mb-1" @onclick='() => Navigation.NavigateTo("/proveedores")'>
@@ -123,7 +118,6 @@
             </div>
         </div>
 
-        <!-- TARJETAS SUPERIORES -->
         <div class="row g-3 mb-4">
             <div class="col-md-6 col-lg-7">
                 <div class="card shadow-sm border-0 h-100">
@@ -211,7 +205,6 @@
             </div>
         </div>
 
-        <!-- CONTENIDO INFERIOR CON TABLAS Y PAGINACIÓN -->
         <div class="row g-3">
             <div class="col-lg-8">
                 <div class="card shadow-sm p-3">
@@ -236,7 +229,6 @@
 
                     <div class="tab-content p-2">
 
-                        <!-- TAB COMPRAS -->
                         @if (tabActiva == "compras")
                         {
                             <div class="table-responsive">
@@ -287,7 +279,6 @@
                                 </table>
                             </div>
 
-                            <!-- CONTROLES DE PAGINACIÓN COMPRAS -->
                             <div class="pie-tabla mt-3 pt-2 border-top">
                                 <span class="info-registros">
                                     Mostrando @listaComprasPaginada.Count() de @listaCompras.Count compras
@@ -357,7 +348,6 @@
                                 </table>
                             </div>
 
-                            <!-- CONTROLES DE PAGINACIÓN PAGOS -->
                             <div class="pie-tabla mt-3 pt-2 border-top">
                                 <span class="info-registros">
                                     Mostrando @listaPagosPaginada.Count() de @listaPagos.Count pagos
@@ -404,7 +394,6 @@
                 </div>
             </div>
 
-            <!-- SECCIÓN DERECHA: REGISTRAR PAGO -->
             <div class="col-lg-4">
                 <div class="card shadow-sm p-3">
                     <h6 class="fw-bold text-dark border-bottom pb-2 mb-3">
@@ -504,26 +493,21 @@
 
     private string tabActiva = "compras";
 
-    // Errores por casilla del formulario (texto rojo)
     private readonly Dictionary<string, string> errores = new();
 
-    // Aviso en modal
     private bool mostrarAviso;
     private bool volverAlListado;
     private string avisoTitulo = "", avisoMensaje = "", avisoTipo = "Advertencia";
     private string? avisoDetalle;
     private List<string>? avisoLista;
 
-    // Formulario de Pago
     private int idCompraSeleccionada = 0;
     private decimal montoPago;
     private string medioPago = "Transferencia Bancaria";
     private string conceptoPago = string.Empty;
 
-    // --- VARIABLES Y LÓGICA DE PAGINACIÓN CLIENTE ---
     private int elementosPorPagina = 5;
 
-    // Paginación Compras
     private int paginaCompras = 1;
     private int totalPaginasCompras => (int)Math.Ceiling((double)listaCompras.Count / elementosPorPagina);
     private IEnumerable<ProveedorHistorialCompraDto> listaComprasPaginada =>
@@ -533,7 +517,6 @@
     private string ObtenerClasePaginaCompras(int pagina) =>
         paginaCompras == pagina ? "btn-pagina activa" : "btn-pagina";
 
-    // Paginación Pagos
     private int paginaPagos = 1;
     private int totalPaginasPagos => (int)Math.Ceiling((double)listaPagos.Count / elementosPorPagina);
     private IEnumerable<ProveedorHistorialPagoDto> listaPagosPaginada =>
@@ -543,7 +526,6 @@
     private string ObtenerClasePaginaPagos(int pagina) =>
         paginaPagos == pagina ? "btn-pagina activa" : "btn-pagina";
 
-    // Lógica de páginas visibles compartida (mismo criterio que Proveedores.razor)
     private IEnumerable<int> ObtenerPaginasVisibles(int paginaActualLocal, int totalPaginasLocal)
     {
         if (totalPaginasLocal <= 5)
@@ -629,7 +611,6 @@
                     listaCompras = await ProveedorService.ObtenerHistorialComprasProveedor(id);
                     listaPagos = await ProveedorService.ObtenerHistorialPagosProveedor(id);
 
-                    // Resetear páginas al cargar datos
                     paginaCompras = 1;
                     paginaPagos = 1;
 
@@ -712,7 +693,6 @@
         }
     }
 
-    // ---------- FORMULARIO: ERRORES, CUIT Y VALIDACIONES ----------
 
     private string? Error(string campo) => errores.GetValueOrDefault(campo);
 
@@ -720,7 +700,6 @@
 
     private static string SoloNumeros(string? texto) => new((texto ?? "").Where(char.IsAsciiDigit).ToArray());
 
-    // Los guiones aparecen solos: XX-XXXXXXXX-X
     private void EscribirCuit(string? valor)
     {
         valor ??= "";
@@ -732,7 +711,6 @@
         if (d.Length > 10) texto = $"{d[..2]}-{d[2..10]}-{d[10..]}";
         else if (d.Length > 2) texto = $"{d[..2]}-{d[2..]}";
 
-        // Al borrar no se vuelve a agregar el guion final
         if (!borrando && (d.Length == 2 || d.Length == 10)) texto += "-";
 
         modeloFormulario.CUIT = texto;
@@ -762,7 +740,6 @@
             }
             catch (Exception ex)
             {
-                // La base de datos vuelve a controlarlo al guardar
                 Console.WriteLine(ex.Message);
             }
         }
@@ -861,9 +838,7 @@
         tabActiva = tab;
     }
 
-    // ---------- REGISTRAR PAGO ----------
-
-    // Botón Cancelar: deja el panel de pago en blanco
+    
     private void LimpiarFormularioPago()
     {
         idCompraSeleccionada = 0;
@@ -930,7 +905,6 @@
         }
     }
 
-    // ---------- AVISOS ----------
 
     private void MostrarAviso(string titulo, string mensaje, string? detalle = null, string tipo = "Advertencia",
         List<string>? lista = null, bool volver = false)
@@ -955,7 +929,6 @@
         }
     }
 
-    // Nunca se muestran textos técnicos a la persona
     private static string MensajeParaPersona(string? mensaje)
     {
         const string generico = "No se pudo completar la operación. Revisá los datos e intentá nuevamente.";

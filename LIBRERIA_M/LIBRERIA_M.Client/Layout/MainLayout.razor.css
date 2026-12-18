@@ -36,7 +36,6 @@ main {
             text-overflow: ellipsis;
         }
 
-/* Nombre y rol de la persona con la sesión iniciada (reemplaza al enlace "About") */
 .usuario-sesion {
     white-space: nowrap;
     margin-left: 1.5rem;
@@ -109,12 +108,9 @@ main {
         top: 0.5rem;
     }
 
-/* ==========================================
-   REGLAS GLOBALES PARA IMPRESIÓN NAV/LAYOUT
-   ========================================== */
+
 @media print {
-    /* Al establecer margin en 0, el navegador oculta automáticamente 
-       los encabezados y pies de página (URL localhost, título y fecha) */
+    
     @page {
         margin: 0;
         size: A4 portrait;
@@ -132,7 +128,7 @@ main {
 
     main {
         margin: 0 !important;
-        padding: 12mm !important; /* Mantenemos un margen interno de seguridad para el papel */
+        padding: 12mm !important; 
     }
 
     article.content {

@@ -15,7 +15,6 @@
 
 <div class="page-container">
 
-    <!-- CABECERA SUPERIOR -->
     <div class="d-flex justify-content-between align-items-center mb-3">
         <button class="btn-secundario" @onclick="Volver">
             <i class="fa-solid fa-arrow-left me-1"></i> Volver al listado
@@ -28,7 +27,6 @@
                     <i class="fa-solid fa-pen-to-square me-1"></i> EDITAR CLIENTE
                 </button>
 
-                @* Desactivar clientes: solo la Dueña (CU15) *@
                 <AuthorizeView Roles="@RolesUsuario.Duena">
                     <button type="button" class="btn btn-outline-danger fw-bold btn-sm px-3" @onclick="ConfirmarDesactivacion">
                         <i class="fa-solid fa-user-xmark me-1"></i> DESACTIVAR CLIENTE
@@ -47,7 +45,6 @@
     }
     else if (EsNuevo || modoEdicion)
     {
-        <!-- VISTA FORMULARIO: CREACIÓN O EDICIÓN COMPLETA -->
         <div class="card shadow-sm border-0 p-4">
             <h4 class="fw-bold mb-4">@(EsNuevo ? "Nuevo Cliente" : "Editar Cliente")</h4>
             <EditForm Model="cliente" OnValidSubmit="GuardarCliente" OnInvalidSubmit="MostrarErroresFormulario" novalidate>
@@ -572,9 +569,7 @@
         </div>
     }
 
-    <!-- ========================= -->
-    <!-- MODAL DE CONFIRMACIÓN: DESACTIVAR CLIENTE -->
-    <!-- ========================= -->
+   
     @if (mostrarConfirmarDesactivar)
     {
         <div class="entrega-overlay">
@@ -598,9 +593,7 @@
         </div>
     }
 
-    <!-- ========================= -->
-    <!-- MODAL DE AVISO (validaciones, errores y confirmaciones) -->
-    <!-- ========================= -->
+    
     @if (mostrarAviso)
     {
         <div class="entrega-overlay">
@@ -656,24 +649,20 @@
     private bool procesandoPago = false;
     private string pestanaActiva = "Compras";
 
-    // Formulario de Pago
     private int idVentaSeleccionada = 0;
     private decimal montoPago = 0.00m;
     private string metodoPago = "Efectivo";
     private string? observacionesPago = null;
 
-    // NOTAS DEL CLIENTE (solo la Dueña las escribe)
     private const int MaxCaracteresNotas = 2000;
     private string notasGuardadas = "";
     private string notasTexto = "";
     private bool guardandoNotas = false;
     private bool HayCambiosNotas => (notasTexto ?? "") != notasGuardadas;
 
-    // MODAL DE CONFIRMACIÓN: DESACTIVAR CLIENTE
     private bool mostrarConfirmarDesactivar = false;
     private bool desactivando = false;
 
-    // MODAL DE AVISO (patrón de Stock y Ventas)
     private enum TipoAviso { Advertencia, Error, Exito }
 
     private bool mostrarAviso;
@@ -684,9 +673,7 @@
     private string avisoClaseIcono = "text-warning";
     private string avisoClaseBoton = "btn-marcar-terminado";
 
-    // ERRORES DEL FORMULARIO DE CLIENTE
-    // Mensajes que devuelve el servidor (por ejemplo DNI repetido), por casilla.
-    // Se muestran en rojo debajo de la casilla y se borran cuando la persona la modifica.
+    
     private readonly Dictionary<string, string> erroresServidor = new();
 
     private static readonly (string Campo, string Etiqueta)[] CamposFormulario =
@@ -700,7 +687,6 @@
         (nameof(ClienteDto.PorcentajeDescuento), "Descuento")
     };
 
-    // PAGINACIÓN EN CLIENTE
     private int elementosPorPagina = 5;
     private int paginaCompras = 1;
     private int paginaPagos = 1;
@@ -727,10 +713,8 @@
 
     private bool EsNuevo => !IdCliente.HasValue;
 
-    // El descuento solo se puede definir para clientes "Particular"
     private bool EsClienteParticular => cliente.TipoCliente == "Particular";
 
-    // Texto de la tarjeta de información: "Particular (10% de descuento)" o "Normal"
     private string TextoTipoCliente =>
         string.Equals(cliente.TipoCliente, "Particular", StringComparison.OrdinalIgnoreCase)
             ? $"Particular ({cliente.PorcentajeDescuento:0.##}% de descuento)"
@@ -744,8 +728,6 @@
         }
     }
 
-    // recargarNotas = false: se usa después de registrar un pago o cancelar la edición,
-    // para no pisar lo que la Dueña haya escrito en las notas y todavía no guardó.
     private async Task<bool> CargarClienteExistente(bool recargarNotas = true)
     {
         if (!IdCliente.HasValue) return false;
@@ -754,17 +736,17 @@
 
         try
         {
-            var c = await ClienteService.ObtenerPorIdAsync(IdCliente.Value);
+            var c = await ClienteService.ObtenerPorId(IdCliente.Value);
             if (c != null)
             {
                 cliente = c;
 
-                var resumenTask = ClienteService.ObtenerResumenClienteAsync(IdCliente.Value);
-                var comprasTask = ClienteService.ObtenerHistorialComprasAsync(IdCliente.Value);
-                var pagosTask = ClienteService.ObtenerHistorialPagosAsync(IdCliente.Value);
-                var pedidosTask = ClienteService.ObtenerHistorialPedidosAsync(IdCliente.Value);
+                var resumenTask = ClienteService.ObtenerResumenCliente(IdCliente.Value);
+                var comprasTask = ClienteService.ObtenerHistorialCompras(IdCliente.Value);
+                var pagosTask = ClienteService.ObtenerHistorialPagos(IdCliente.Value);
+                var pedidosTask = ClienteService.ObtenerHistorialPedidos(IdCliente.Value);
                 Task<ClienteNotasDto?>? notasTask = recargarNotas
-                    ? ClienteService.ObtenerNotasAsync(IdCliente.Value)
+                    ? ClienteService.ObtenerNotas(IdCliente.Value)
                     : null;
 
                 var tareas = new List<Task> { resumenTask, comprasTask, pagosTask, pedidosTask };
@@ -791,7 +773,6 @@
                 paginaPagos = 1;
                 paginaPedidos = 1;
 
-                // Preselecciona la primera venta con saldo pendiente (igual que en Proveedores)
                 var ventaConDeuda = historialCompras.FirstOrDefault(v => v.SaldoPendiente > 0);
                 if (ventaConDeuda != null)
                 {
@@ -882,9 +863,7 @@
         return paginas;
     }
 
-    // ---------- PEDIDOS DEL CLIENTE ----------
 
-    // Colores de estado de Pedidos: Pendiente rojo, Terminado amarillo, Entregado verde, Cancelado gris
     private string ClaseBadgePedido(string? estado)
     {
         return (estado ?? string.Empty).Trim().ToUpperInvariant() switch
@@ -907,7 +886,6 @@
         Navigation.NavigateTo($"/pedidos/{idPedido}");
     }
 
-    // ---------- NOTAS DEL CLIENTE ----------
 
     private async Task GuardarNotas()
     {
@@ -927,13 +905,11 @@
 
         try
         {
-            await ClienteService.ActualizarNotasAsync(IdCliente.Value, notasTexto);
+            await ClienteService.ActualizarNotas(IdCliente.Value, notasTexto);
 
-            // Se vuelven a leer para mostrar exactamente lo que quedó guardado
-            // (la base de datos quita los espacios sobrantes al principio y al final)
             try
             {
-                var notas = await ClienteService.ObtenerNotasAsync(IdCliente.Value);
+                var notas = await ClienteService.ObtenerNotas(IdCliente.Value);
                 notasGuardadas = notas?.Notas ?? "";
             }
             catch (Exception exLectura)
@@ -965,7 +941,6 @@
         }
     }
 
-    // ---------- EDICIÓN Y ALTA DEL CLIENTE ----------
 
     private void HabilitarEdicion()
     {
@@ -987,7 +962,6 @@
         }
     }
 
-    // Si el cliente deja de ser "Particular", el descuento vuelve a 0
     private void OnTipoClienteChanged()
     {
         if (!EsClienteParticular)
@@ -998,7 +972,6 @@
 
     private async Task GuardarCliente()
     {
-        // Los clientes "Normal" no tienen descuento
         if (!EsClienteParticular)
         {
             cliente.PorcentajeDescuento = 0;
@@ -1008,11 +981,11 @@
         {
             if (EsNuevo)
             {
-                await ClienteService.CrearClienteAsync(cliente);
+                await ClienteService.CrearCliente(cliente);
             }
             else
             {
-                await ClienteService.ActualizarClienteAsync(cliente);
+                await ClienteService.ActualizarCliente(cliente);
             }
 
             Navigation.NavigateTo("/clientes");
@@ -1025,7 +998,6 @@
 
             if (campoConError != null)
             {
-                // El error corresponde a una casilla: se marca en rojo debajo de ella y se lista en el modal
                 erroresServidor[campoConError] = mensaje;
 
                 var etiqueta = CamposFormulario.First(c => c.Campo == campoConError).Etiqueta;
@@ -1046,8 +1018,6 @@
         }
     }
 
-    // Se ejecuta cuando la persona aprieta GUARDAR y el formulario tiene datos faltantes o incorrectos:
-    // un modal los lista todos (además de los mensajes en rojo debajo de cada casilla).
     private void MostrarErroresFormulario(EditContext contexto)
     {
         var errores = new List<string>();
@@ -1079,7 +1049,6 @@
 
     private void LimpiarErrorServidor(string campo) => erroresServidor.Remove(campo);
 
-    // Averigua a qué casilla corresponde un mensaje del servidor (null si no corresponde a ninguna)
     private static string? CampoDelMensaje(string mensaje)
     {
         var m = mensaje.ToLowerInvariant();
@@ -1095,9 +1064,7 @@
         return null;
     }
 
-    // ---------- DESACTIVAR CLIENTE ----------
-
-    // Abre el cartel de confirmación (reemplaza al confirm del navegador)
+  
     private void ConfirmarDesactivacion()
     {
         if (!IdCliente.HasValue) return;
@@ -1120,7 +1087,7 @@
 
         try
         {
-            await ClienteService.DesactivarClienteAsync(cliente.IdCliente);
+            await ClienteService.DesactivarCliente(cliente.IdCliente);
             Navigation.NavigateTo("/clientes");
         }
         catch (Exception ex)
@@ -1139,9 +1106,6 @@
         }
     }
 
-    // ---------- REGISTRAR PAGO ----------
-
-    // Al elegir una factura del desplegable, el monto se autocompleta con su saldo pendiente
     private void OnVentaSeleccionadaChanged(ChangeEventArgs e)
     {
         if (int.TryParse(e.Value?.ToString(), out int idVenta))
@@ -1187,7 +1151,6 @@
             return;
         }
 
-        // Un pago nunca puede ser mayor que el saldo de la venta (RN05)
         if (montoPago > ventaSeleccionada.SaldoPendiente)
         {
             MostrarAviso(
@@ -1214,7 +1177,7 @@
                 FechaPago = DateTime.Now
             };
 
-            await ClienteService.RegistrarPagoClienteAsync(pagoDto);
+            await ClienteService.RegistrarPagoCliente(pagoDto);
 
             LimpiarFormularioPago();
 
@@ -1224,7 +1187,6 @@
                 null,
                 TipoAviso.Exito);
 
-            // Se actualizan resumen e historiales sin tocar las notas que se estén escribiendo
             await CargarClienteExistente(recargarNotas: false);
         }
         catch (Exception ex)
@@ -1242,7 +1204,6 @@
         }
     }
 
-    // Deja el panel de pago en blanco (lo usa el botón Cancelar y el pago ya registrado)
     private void LimpiarFormularioPago()
     {
         idVentaSeleccionada = 0;
@@ -1256,7 +1217,6 @@
         Navigation.NavigateTo("/clientes");
     }
 
-    // ---------- AVISOS EN MODAL ----------
 
     private void MostrarAviso(string titulo, string mensaje, string? detalle = null, TipoAviso tipo = TipoAviso.Advertencia, List<string>? lista = null)
     {
@@ -1289,7 +1249,6 @@
 
     private void CerrarAviso() => mostrarAviso = false;
 
-    // Nunca se muestran textos técnicos (trazas, JSON, errores de SQL) a la persona
     private static string MensajeParaPersona(string? mensaje)
     {
         const string generico = "No se pudo completar la operación. Revisá los datos e intentá nuevamente.";

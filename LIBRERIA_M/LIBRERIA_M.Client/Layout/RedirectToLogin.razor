@@ -1,8 +1,7 @@
 @inject NavigationManager Navigation
 
 @code {
-    // Lleva al login y recuerda a qué pantalla quería entrar la persona,
-    // para volver ahí después de iniciar sesión.
+    
     protected override void OnInitialized()
     {
         var destino = Navigation.ToBaseRelativePath(Navigation.Uri);

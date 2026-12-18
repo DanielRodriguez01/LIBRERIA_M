@@ -5,8 +5,7 @@ using LIBRERIA_M.Client.Models.Auth;
 
 namespace LIBRERIA_M.Client.Services
 {
-    /// Administración de usuarios (solo Dueña). Usa el HttpClient por defecto,
-    /// que agrega solo el token de la sesión a cada pedido.
+    
     public class UsuarioService
     {
         private readonly HttpClient _http;
@@ -16,11 +15,8 @@ namespace LIBRERIA_M.Client.Services
             _http = http;
         }
 
-        // ==========================================
-        // 1. CONSULTAS
-        // ==========================================
 
-        public async Task<List<UsuarioAdminDto>> ObtenerUsuariosAsync()
+        public async Task<List<UsuarioAdminDto>> ObtenerUsuarios()
         {
             var response = await _http.GetAsync("api/usuarios");
             await ProcesarRespuestaError(response);
@@ -29,7 +25,7 @@ namespace LIBRERIA_M.Client.Services
             return usuarios ?? new List<UsuarioAdminDto>();
         }
 
-        public async Task<UsuarioAdminDto?> ObtenerPorIdAsync(int idUsuario)
+        public async Task<UsuarioAdminDto?> ObtenerPorId(int idUsuario)
         {
             var response = await _http.GetAsync($"api/usuarios/{idUsuario}");
             await ProcesarRespuestaError(response);
@@ -37,11 +33,8 @@ namespace LIBRERIA_M.Client.Services
             return await response.Content.ReadFromJsonAsync<UsuarioAdminDto>();
         }
 
-        // ==========================================
-        // 2. MODIFICAR Y RESTABLECER CONTRASEÑA
-        // ==========================================
 
-        public async Task<UsuarioAdminDto?> ActualizarUsuarioAsync(int idUsuario, ActualizarUsuarioDto datos)
+        public async Task<UsuarioAdminDto?> ActualizarUsuario(int idUsuario, ActualizarUsuarioDto datos)
         {
             var response = await _http.PutAsJsonAsync($"api/usuarios/{idUsuario}", datos);
             await ProcesarRespuestaError(response);
@@ -49,33 +42,24 @@ namespace LIBRERIA_M.Client.Services
             return await response.Content.ReadFromJsonAsync<UsuarioAdminDto>();
         }
 
-        public async Task RestablecerPasswordAsync(int idUsuario, RestablecerPasswordDto datos)
+        public async Task RestablecerPassword(int idUsuario, RestablecerPasswordDto datos)
         {
             var response = await _http.PutAsJsonAsync($"api/usuarios/{idUsuario}/password", datos);
             await ProcesarRespuestaError(response);
         }
 
-        // ==========================================
-        // 3. DESACTIVAR Y REACTIVAR
-        // ==========================================
-
-        public async Task DesactivarUsuarioAsync(int idUsuario)
+        public async Task DesactivarUsuario(int idUsuario)
         {
             var response = await _http.PatchAsync($"api/usuarios/{idUsuario}/desactivar", null);
             await ProcesarRespuestaError(response);
         }
 
-        public async Task ReactivarUsuarioAsync(int idUsuario)
+        public async Task ReactivarUsuario(int idUsuario)
         {
             var response = await _http.PatchAsync($"api/usuarios/{idUsuario}/reactivar", null);
             await ProcesarRespuestaError(response);
         }
 
-        // ==========================================
-        // MANEJO DE ERRORES DE LA API
-        // ==========================================
-
-        /// Si la respuesta no fue correcta, lanza una Exception con el campo "mensaje" que devuelve la API.
         private static async Task ProcesarRespuestaError(HttpResponseMessage response)
         {
             if (response.IsSuccessStatusCode)
@@ -107,7 +91,6 @@ namespace LIBRERIA_M.Client.Services
             }
             catch (JsonException)
             {
-                // Si no es un JSON formateado, continuamos
             }
 
             throw new Exception(!string.IsNullOrWhiteSpace(content)

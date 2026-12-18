@@ -1,15 +1,10 @@
-﻿/* ==========================================
-   CONTENEDOR GENERAL Y TÍTULO
-========================================== */
+﻿
 .page-container {
     padding: 35px;
     background: #F5F5F5;
     min-height: 100vh;
 }
 
-/* ==========================================
-   TARJETAS Y MÉTRICAS
-========================================== */
 .card {
     border-radius: 16px !important;
     background: #FFFFFF;
@@ -21,9 +16,6 @@
     box-shadow: 0 6px 16px rgba(0, 0, 0, 0.1) !important;
 }
 
-/* ==========================================
-   TABLAS Y CONTENEDORES
-========================================== */
 .table-responsive {
     width: 100%;
     overflow-x: auto;
@@ -61,15 +53,12 @@
         background: #F8F8F8;
     }
 
-/* ==========================================
-   BADGES Y ESTADOS (IGUAL AL MÓDULO DE PEDIDOS)
-========================================== */
+
 .badge {
     font-weight: 700;
     letter-spacing: 0.3px;
 }
 
-    /* Estado: PENDIENTE (Rojo claro con texto rojo) */
     .estado-sinstock, .badge.bg-warning {
         background-color: #FFCDD2 !important;
         color: #C62828 !important;
@@ -81,7 +70,6 @@
         box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
     }
 
-/* Estado: TERMINADO */
 .estado-stockbajo {
     background-color: #FFD56B;
     color: #C26300;
@@ -92,7 +80,6 @@
     display: inline-block;
 }
 
-/* Estado: ENTREGADO */
 .estado-disponible {
     background-color: #93F26C;
     color: #1B5E20;
@@ -104,9 +91,7 @@
 }
 
 
-/* ==========================================
-   BOTONES DE ACCIÓN Y CELDAS
-========================================== */
+
 .acciones-cell {
     display: flex;
     align-items: center;
@@ -135,9 +120,7 @@
         transform: scale(1.08);
     }
 
-/* ==========================================
-   PAGINACIÓN
-========================================== */
+
 .paginacion {
     display: flex;
     justify-content: center;
@@ -191,9 +174,7 @@
     user-select: none;
 }
 
-/* ==========================================
-   RESPONSIVE / DISPOSITIVOS MÓVILES
-========================================== */
+
 @media (max-width: 768px) {
     .page-container {
         padding: 15px;

@@ -1,7 +1,6 @@
 @page "/estadisticas"
 @rendermode @(new InteractiveWebAssemblyRenderMode(prerender: false))
 
-@* Estadísticas: acceso SOLO para la Dueña (CU48 y CU49) *@
 @using Microsoft.AspNetCore.Authorization
 @attribute [Authorize(Roles = RolesUsuario.Duena)]
 
@@ -17,13 +16,10 @@
 
 <div class="page-container">
 
-    <!-- TÍTULO DE LA VISTA -->
     <h1 class="titulo-modulo">ESTADÍSTICAS</h1>
 
-    <!-- CARD CONTENEDORA PRINCIPAL -->
     <div class="card-principal">
 
-        <!-- BARRA SUPERIOR DE FILTROS (DESDE / HASTA / FILTRAR) -->
         <div class="toolbar-filtros-fechas card border-0 shadow-sm p-3 mb-4 rounded-3 bg-white">
             <div class="row align-items-center g-3">
                 <div class="col-md-4 d-flex align-items-center gap-2">
@@ -51,9 +47,7 @@
         }
         else
         {
-            <!-- SECCIÓN 1: TARJETAS MÉTRICAS SUPERIORES (5 CARDS) -->
             <div class="row g-3 mb-4">
-                <!-- Ventas Totales -->
                 <div class="col-xl col-md-4 col-sm-6">
                     <div class="card-metrica card border-0 shadow-sm p-3 rounded-3 h-100 bg-white">
                         <div class="d-flex align-items-center mb-2">
@@ -67,7 +61,6 @@
                     </div>
                 </div>
 
-                <!-- Total Compras -->
                 <div class="col-xl col-md-4 col-sm-6">
                     <div class="card-metrica card border-0 shadow-sm p-3 rounded-3 h-100 bg-white">
                         <div class="d-flex align-items-center mb-2">
@@ -81,7 +74,6 @@
                     </div>
                 </div>
 
-                <!-- Ganancias Estimadas -->
                 <div class="col-xl col-md-4 col-sm-6">
                     <div class="card-metrica card border-0 shadow-sm p-3 rounded-3 h-100 bg-white">
                         <div class="d-flex align-items-center mb-2">
@@ -95,7 +87,6 @@
                     </div>
                 </div>
 
-                <!-- Cantidad de Ventas -->
                 <div class="col-xl col-md-4 col-sm-6">
                     <div class="card-metrica card border-0 shadow-sm p-3 rounded-3 h-100 bg-white">
                         <div class="d-flex align-items-center mb-2">
@@ -109,7 +100,6 @@
                     </div>
                 </div>
 
-                <!-- Productos Vendidos -->
                 <div class="col-xl col-md-4 col-sm-6">
                     <div class="card-metrica card border-0 shadow-sm p-3 rounded-3 h-100 bg-white">
                         <div class="d-flex align-items-center mb-2">
@@ -124,9 +114,7 @@
                 </div>
             </div>
 
-            <!-- SECCIÓN 2: GRÁFICA / TABLA VENTAS POR DÍA Y RANKING PRODUCTOS MÁS VENDIDOS -->
             <div class="row g-4 mb-4">
-                <!-- Ventas por Día (Con opción de alternar entre Tabla y Gráfico) -->
                 <div class="col-lg-7">
                     <div class="card border-0 shadow-sm p-4 rounded-3 h-100 bg-white">
                         <div class="d-flex justify-content-between align-items-center mb-3">
@@ -149,7 +137,6 @@
                         {
                             @if (!verComoGrafico)
                             {
-                                <!-- VISTA TABLA -->
                                 <div class="table-responsive">
                                     <table class="table table-sm align-middle mb-0">
                                         <thead>
@@ -174,7 +161,6 @@
                                     </table>
                                 </div>
 
-                                <!-- Paginación Ventas por Día (7 registros por página) -->
                                 @if (TotalPaginasVentas > 1)
                                 {
                                     <div class="paginacion mt-3">
@@ -215,9 +201,7 @@
                             }
                             else
                             {
-                                <!-- VISTA GRÁFICO SVG (Estilo Figma) -->
                                 <div class="grafico-container position-relative py-3">
-                                    <!-- Eje Y y líneas de referencia (0 a 40) -->
                                     <div class="grafico-eje-y d-flex flex-column justify-content-between text-muted small fw-bold">
                                         <span>40</span>
                                         <span>30</span>
@@ -227,14 +211,12 @@
                                     </div>
 
                                     <div class="grafico-contenido ms-4">
-                                        <!-- Líneas de referencia horizontales -->
                                         <div class="linea-guia" style="bottom: 0%;"></div>
                                         <div class="linea-guia" style="bottom: 25%;"></div>
                                         <div class="linea-guia" style="bottom: 50%;"></div>
                                         <div class="linea-guia" style="bottom: 75%;"></div>
                                         <div class="linea-guia" style="bottom: 100%;"></div>
 
-                                        <!-- Gráfico SVG de Líneas -->
                                         <svg viewBox="0 0 600 200" class="w-100 h-100 overflow-visible" preserveAspectRatio="none">
                                             @{
                                                 var listaSemana = VentasPorDiaPaginadas.ToList();
@@ -246,16 +228,13 @@
                                                     for (int i = 0; i < count; i++)
                                                     {
                                                         double x = i * stepX;
-                                                        // Escala de 0 a 40 (altura de 200px)
                                                         double val = Math.Min(40, Math.Max(0, listaSemana[i].CantidadVentas));
                                                         double y = 200 - (val / 40.0 * 200);
                                                         puntosSvg += $"{x.ToString(System.Globalization.CultureInfo.InvariantCulture)},{y.ToString(System.Globalization.CultureInfo.InvariantCulture)} ";
                                                     }
 
-                                                    <!-- Línea celeste de tendencia -->
                                                     <polyline fill="none" stroke="#00c2ff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" points="@puntosSvg.Trim()" />
 
-                                                    <!-- Círculos en los puntos de datos -->
                                                     for (int i = 0; i < count; i++)
                                                     {
                                                         double x = i * stepX;
@@ -267,7 +246,6 @@
                                             }
                                         </svg>
 
-                                        <!-- Eje X (Fechas de los 7 días de la semana activa) -->
                                         <div class="grafico-eje-x d-flex justify-content-between mt-3 text-muted small fw-bold">
                                             @foreach (var v in VentasPorDiaPaginadas)
                                             {
@@ -277,7 +255,6 @@
                                     </div>
                                 </div>
 
-                                <!-- Controles de Paginación también disponibles en modo gráfico -->
                                 @if (TotalPaginasVentas > 1)
                                 {
                                     <div class="paginacion mt-3">
@@ -436,16 +413,13 @@
     private EstadisticasEstadoFinancieroDto estadoFinanciero = new();
     private EstadisticasResumenComprasDto resumenCompras = new();
 
-    // Paginación Ventas por Día (7 registros por semana)
     private int paginaVentasActual = 1;
     private const int registrosPorPaginaVentas = 7;
 
-    // Control de vista (Tabla vs Gráfico)
     private bool verComoGrafico = false;
 
     private bool cargando = true;
 
-    // Aviso en modal
     private bool mostrarAviso;
     private string avisoTitulo = "", avisoMensaje = "", avisoTipo = "Advertencia";
     private string? avisoDetalle;
@@ -460,7 +434,6 @@
         cargando = true;
         try
         {
-            // Carga paralela concurrente para optimizar rendimiento (Top de productos ajustado a 7 para igualar altura de tarjeta)
             var tareaResumen = EstadisticasService.ObtenerResumen(fechaDesde, fechaHasta);
             var tareaVentasDia = EstadisticasService.ObtenerVentasPorDia(fechaDesde, fechaHasta);
             var tareaTopProductos = EstadisticasService.ObtenerProductosMasVendidos(fechaDesde, fechaHasta, 7);
@@ -491,7 +464,6 @@
 
     private async Task FiltrarEstadisticas()
     {
-        // No existen movimientos de fechas que todavía no llegaron
         if (fechaDesde.HasValue && fechaDesde.Value.Date > DateTime.Today)
         {
             MostrarAviso("FECHA NO VÁLIDA",
@@ -520,7 +492,6 @@
         mostrarAviso = true;
     }
 
-    // --- LÓGICA PAGINACIÓN VENTAS POR DÍA ---
     private IEnumerable<EstadisticasVentasPorDiaDto> VentasPorDiaPaginadas =>
         ventasPorDia
             .Skip((paginaVentasActual - 1) * registrosPorPaginaVentas)

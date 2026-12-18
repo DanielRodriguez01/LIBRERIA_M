@@ -13,13 +13,10 @@
 
 <div class="page-container">
 
-    <!-- TÍTULO DE LA VISTA -->
     <h1 class="titulo-modulo">PROVEEDORES (LISTADO)</h1>
 
-    <!-- CARD CONTENEDORA PRINCIPAL -->
     <div class="card-principal">
 
-        <!-- TOOLBAR: BUSCADOR Y BOTÓN NUEVO -->
         <div class="toolbar-acciones">
             <div class="contenedor-busqueda">
                 <i class="fa-solid fa-magnifying-glass icono-busqueda"></i>
@@ -31,7 +28,6 @@
                        @bind:event="oninput" />
             </div>
 
-            @* Alta de proveedores: solo la Dueña (CU19) *@
             <AuthorizeView Roles="@RolesUsuario.Duena">
                 <button class="btn-principal" @onclick='() => Navigation.NavigateTo("/proveedores/nuevo")'>
                     + Nuevo Proveedor
@@ -39,7 +35,6 @@
             </AuthorizeView>
         </div>
 
-        <!-- FILTROS POR ESTADO -->
         <div class="filtros">
             <span class="titulo-filtro">Filtrar por estado:</span>
             <div class="grupo-filtros">
@@ -58,7 +53,6 @@
             </div>
         </div>
 
-        <!-- TABLA DENTRO DEL CONTENEDOR -->
         @if (cargando)
         {
             <div class="sin-registros">
@@ -86,7 +80,6 @@
                             <th>Dirección</th>
                             <th class="text-center">Estado</th>
 
-                            @* La Empleada solo consulta los datos: no ve la columna de acciones *@
                             <AuthorizeView Roles="@RolesUsuario.Duena">
                                 <th class="text-center">Acciones</th>
                             </AuthorizeView>
@@ -112,7 +105,6 @@
                                     }
                                 </td>
 
-                                @* Detalle (cuenta corriente), activar y desactivar: solo la Dueña (CU18, CU21 y CU22) *@
                                 <AuthorizeView Roles="@RolesUsuario.Duena">
                                     <td class="text-center">
                                         <div class="acciones-container">
@@ -149,7 +141,6 @@
             </div>
         }
 
-        <!-- PAGINACIÓN -->
         <div class="pie-tabla">
             <span class="info-registros">
                 Mostrando @ProveedoresPaginados.Count() de @ProveedoresFiltradosBase.Count() proveedores
@@ -185,7 +176,6 @@
 
 </div>
 
-<!-- NO SE PUEDE DESACTIVAR: TIENE DEUDA -->
 <AvisoModal Visible="proveedorConDeuda != null"
             Titulo="NO SE PUEDE DESACTIVAR"
             Mensaje="@($"El proveedor {proveedorConDeuda?.Nombre} tiene una deuda pendiente de $ {deudaPendiente:N2}.")"
@@ -196,7 +186,6 @@
             OnCerrar="() => proveedorConDeuda = null"
             OnAceptar="VerDeuda" />
 
-<!-- CONFIRMAR ACTIVAR / DESACTIVAR -->
 <AvisoModal Visible="proveedorPendiente != null"
             Titulo="@(activarPendiente ? "ACTIVAR PROVEEDOR" : "DESACTIVAR PROVEEDOR")"
             Mensaje="@($"¿Desea {(activarPendiente ? "activar" : "desactivar")} al proveedor {proveedorPendiente?.Nombre}?")"
@@ -208,7 +197,6 @@
             OnCerrar="CerrarConfirmacion"
             OnAceptar="EjecutarCambioEstado" />
 
-<!-- AVISOS (éxito y errores) -->
 <AvisoModal Visible="mostrarAviso"
             Titulo="@avisoTitulo"
             Mensaje="@avisoMensaje"
@@ -226,17 +214,14 @@
     private int paginaActual = 1;
     private const int registrosPorPagina = 5;
 
-    // Confirmación de activar / desactivar
     private ProveedorDto? proveedorPendiente;
     private bool activarPendiente;
     private bool procesando;
 
-    // Bloqueo de la desactivación por deuda
     private ProveedorDto? proveedorConDeuda;
     private decimal deudaPendiente;
     private bool verificandoDeuda;
 
-    // Aviso en modal
     private bool mostrarAviso;
     private string avisoTitulo = "", avisoMensaje = "", avisoTipo = "Advertencia";
 
@@ -391,9 +376,7 @@
             : "btn-pagina";
     }
 
-    // ---------- ACTIVAR / DESACTIVAR ----------
-
-    // Antes de preguntar, se revisa si al proveedor se le debe algo
+  
     private async Task IntentarDesactivar(ProveedorDto proveedor)
     {
         if (verificandoDeuda) return;
@@ -428,7 +411,6 @@
         }
     }
 
-    // Lleva a la ficha del proveedor, donde se registra el pago
     private void VerDeuda()
     {
         if (proveedorConDeuda == null) return;

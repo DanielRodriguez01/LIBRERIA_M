@@ -10,7 +10,6 @@
 
 <div class="page-container">
 
-    <!-- CABECERA SUPERIOR -->
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
             <h4 class="fw-bold mb-1 text-dark">
@@ -35,9 +34,7 @@
     }
     else
     {
-        <!-- SECCIÓN 1: TARJETAS MÉTRICAS SUPERIORES -->
         <div class="row g-3 mb-4">
-            <!-- Tarjeta 1: Ventas del Mes -->
             <div class="col-md-3 col-sm-6">
                 <div class="card border-0 shadow-sm p-3 h-100 metric-card">
                     <div class="text-muted small fw-bold mb-1">VENTAS DEL MES</div>
@@ -55,7 +52,6 @@
                 </div>
             </div>
 
-            <!-- Tarjeta 2: Ventas Realizadas -->
             <div class="col-md-3 col-sm-6">
                 <div class="card border-0 shadow-sm p-3 h-100 metric-card">
                     <div class="text-muted small fw-bold mb-1">VENTAS REALIZADAS</div>
@@ -73,7 +69,6 @@
                 </div>
             </div>
 
-            <!-- Tarjeta 3: Deudas Pendientes (del mes) -->
             <div class="col-md-3 col-sm-6">
                 <div class="card border-0 shadow-sm p-3 h-100 metric-card">
                     <div class="text-danger small fw-bold mb-1">DEUDAS PENDIENTES</div>
@@ -84,7 +79,6 @@
                 </div>
             </div>
 
-            <!-- Tarjeta 4: Clientes Activos -->
             <div class="col-md-3 col-sm-6">
                 <div class="card border-0 shadow-sm p-3 h-100 metric-card">
                     <div class="text-muted small fw-bold mb-1">CLIENTES ACTIVOS</div>
@@ -103,10 +97,8 @@
             </div>
         </div>
 
-        <!-- SECCIÓN 2: TABLA VENTAS POR DÍA Y PRODUCTOS MÁS VENDIDOS -->
         <div class="row g-3 mb-4">
 
-            <!-- Ventas por Día -->
             <div class="col-lg-7">
                 <div class="card border-0 shadow-sm p-3 h-100">
                     <div class="d-flex justify-content-between align-items-center mb-3">
@@ -144,7 +136,6 @@
                             </table>
                         </div>
 
-                        <!-- Paginación Ventas por Día (7 registros por página) -->
                         @if (TotalPaginasVentas > 1)
                         {
                             <div class="paginacion mt-3">
@@ -186,7 +177,6 @@
                 </div>
             </div>
 
-            <!-- Productos Más Vendidos -->
             <div class="col-lg-5">
                 <div class="card border-0 shadow-sm p-3 h-100">
                     <div class="d-flex justify-content-between align-items-center mb-3">
@@ -224,7 +214,6 @@
 
         </div>
 
-        <!-- SECCIÓN 3: PEDIDOS PENDIENTES -->
         <div class="row">
             <div class="col-12">
                 <div class="card border-0 shadow-sm p-3">
@@ -291,7 +280,6 @@
                             </table>
                         </div>
 
-                        <!-- Paginación Pedidos Pendientes (5 registros por página) -->
                         @if (TotalPaginasPedidos > 1)
                         {
                             <div class="paginacion mt-3">
@@ -344,11 +332,9 @@
     private List<ProductoMasVendidoDto> productosMasVendidos = new();
     private List<PedidoPendientePanelDto> pedidosPendientes = new();
 
-    // Paginación Ventas por Día (7 filas por semana)
     private int paginaVentasActual = 1;
     private const int registrosPorPaginaVentas = 7;
 
-    // Paginación Pedidos Pendientes (5 filas)
     private int paginaPedidosActual = 1;
     private const int registrosPorPaginaPedidos = 5;
 
@@ -358,13 +344,12 @@
         {
             cargando = true;
 
-            // Las ventas por día muestran el mes en curso (del día 1 hasta hoy)
             var hoy = DateTime.Today;
             var inicioMes = new DateTime(hoy.Year, hoy.Month, 1);
 
             var tareaResumen = PanelService.ObtenerResumen();
             var tareaVentas = PanelService.ObtenerVentasPorDia(inicioMes, hoy);
-            var tareaProductos = PanelService.ObtenerProductosMasVendidos(7); // Ajustado a 7 para llenar el espacio vacío alineado con la tarjeta de la izquierda
+            var tareaProductos = PanelService.ObtenerProductosMasVendidos(7); 
             var tareaPedidos = PanelService.ObtenerPedidosPendientes(10);
 
             await Task.WhenAll(tareaResumen, tareaVentas, tareaProductos, tareaPedidos);
@@ -374,7 +359,6 @@
             productosMasVendidos = await tareaProductos;
             pedidosPendientes = await tareaPedidos;
 
-            // Se muestra primero la semana más reciente del mes
             paginaVentasActual = TotalPaginasVentas;
 
             AjustarPaginas();
@@ -389,7 +373,6 @@
         }
     }
 
-    // --- VARIACIÓN RESPECTO DEL MES ANTERIOR ---
     private static string ClaseVariacion(decimal variacion) =>
         variacion > 0 ? "text-success" : variacion < 0 ? "text-danger" : "text-muted";
 
@@ -399,7 +382,6 @@
     private static string TextoVariacion(decimal variacion) =>
         variacion > 0 ? $"+{variacion:0}%" : $"{variacion:0}%";
 
-    // --- LÓGICA PAGINACIÓN VENTAS POR DÍA ---
     private IEnumerable<VentaPorDiaDto> VentasPorDiaPaginadas =>
         ventasPorDia
             .Skip((paginaVentasActual - 1) * registrosPorPaginaVentas)
@@ -440,7 +422,6 @@
     private string ObtenerClasePaginaVentas(int pagina) => paginaVentasActual == pagina ? "btn-pagina activa" : "btn-pagina";
 
 
-    // --- LÓGICA PAGINACIÓN PEDIDOS PENDIENTES ---
     private IEnumerable<PedidoPendientePanelDto> PedidosPendientesPaginados =>
         pedidosPendientes
             .Skip((paginaPedidosActual - 1) * registrosPorPaginaPedidos)
@@ -480,7 +461,6 @@
     private bool DebeMostrarPuntosFinalesPedidos => TotalPaginasPedidos > 5 && PaginasVisiblesPedidos.LastOrDefault() < TotalPaginasPedidos - 1;
     private string ObtenerClasePaginaPedidos(int pagina) => paginaPedidosActual == pagina ? "btn-pagina activa" : "btn-pagina";
 
-    // --- NAVEGACIÓN AL DETALLE DEL PEDIDO ---
     private void VerDetallePedido(int idPedido)
     {
         Navigation.NavigateTo($"/pedidos/{idPedido}");

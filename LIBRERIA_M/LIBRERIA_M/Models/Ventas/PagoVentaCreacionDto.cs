@@ -17,7 +17,7 @@ namespace LIBRERIA_M.Models.Ventas
 
         [Required(ErrorMessage = "Debe especificar el tipo de pago.")]
         [StringLength(30, ErrorMessage = "El tipo de pago no puede superar los 30 caracteres.")]
-        public string TipoPago { get; set; } = string.Empty; // Ej: 'Efectivo', 'Transferencia', 'Tarjeta'
+        public string TipoPago { get; set; } = string.Empty;
 
         [StringLength(300, ErrorMessage = "Las observaciones no pueden superar los 300 caracteres.")]
         public string? Observaciones { get; set; }

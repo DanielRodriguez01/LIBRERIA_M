@@ -13,8 +13,6 @@ namespace LIBRERIA_M.Repositories.Proveedor
         Task<bool> ActualizarProveedor(ActualizarProveedorDto dto);
         Task<bool> DesactivarProveedor(int idProveedor);
         Task<bool> ActivarProveedor(int idProveedor);
-
-        // Métodos financieros y de historial
         Task<ProveedorResumenDto?> ObtenerResumenProveedor(int idProveedor);
         Task<IEnumerable<ProveedorHistorialCompraDto>> ObtenerHistorialComprasProveedor(int idProveedor);
         Task<IEnumerable<ProveedorHistorialPagoDto>> ObtenerHistorialPagosProveedor(int idProveedor);

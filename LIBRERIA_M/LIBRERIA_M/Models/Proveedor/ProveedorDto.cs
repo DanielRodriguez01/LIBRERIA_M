@@ -9,6 +9,6 @@
         public string? Email { get; set; }
         public string? Direccion { get; set; }
         public int Estado { get; set; }
-        public DateTime FechaCreacion { get; set; } // Campo agregado
+        public DateTime FechaCreacion { get; set; } 
     }
 }

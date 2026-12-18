@@ -1,15 +1,11 @@
-﻿/* =======================================================
-   1. ESTRUCTURA Y CONTENEDOR PRINCIPAL
-======================================================= */
+﻿
 .page-container {
     padding: 1.5rem;
     max-width: 1400px;
     margin: 0 auto;
 }
 
-/* =======================================================
-   2. BOTONES SUPERIORES Y ACCIONES
-======================================================= */
+
 .btn-secundario {
     display: inline-flex;
     align-items: center;
@@ -67,9 +63,7 @@
         transform: translateY(0);
     }
 
-/* =======================================================
-   3. TARJETAS (INFORMACIÓN GENERAL Y RESUMEN FINANCIERO)
-======================================================= */
+
 .card {
     background-color: #ffffff;
     border-radius: 12px;
@@ -84,7 +78,6 @@
     border-top-right-radius: 12px !important;
 }
 
-/* Información Personal / Detalles */
 .lh-lg strong {
     color: #2c3e50;
     font-size: 0.9rem;
@@ -96,7 +89,6 @@
     color: #4a5568;
 }
 
-/* Círculos con íconos financieros ($) */
 .rounded-circle {
     display: inline-flex;
     align-items: center;
@@ -112,7 +104,6 @@
     background-color: #ff5252 !important;
 }
 
-/* Badges de Estado Contable */
 .badge {
     padding: 0.45em 0.85em;
     font-size: 0.75rem;
@@ -131,15 +122,12 @@
         color: #ffffff;
     }
 
-    /* Pedido CANCELADO: gris (igual que en el listado de Pedidos) */
     .badge.badge-cancelado {
         background-color: #E0E0E0;
         color: #616161;
     }
 
-/* =======================================================
-   4. PESTAÑAS DE NAVEGACIÓN INTERNA (HISTORIAL)
-======================================================= */
+
 .nav-tabs {
     border-bottom: 2px solid #e9ecef;
     gap: 4px;
@@ -170,9 +158,7 @@
             font-weight: 700;
         }
 
-/* =======================================================
-   5. TABLAS DE REGISTROS (COMPRAS, PAGOS, PEDIDOS)
-======================================================= */
+
 .table-responsive {
     width: 100%;
     overflow-x: auto;
@@ -219,7 +205,6 @@
     font-size: 0.9rem;
 }
 
-/* Botón del ojo (ver pedido) en la pestaña Pedidos */
 .btn-ver-pedido {
     width: 34px;
     height: 34px;
@@ -241,9 +226,7 @@
         transform: scale(1.08);
     }
 
-/* =======================================================
-   6. PAGINACIÓN DE TABLAS
-======================================================= */
+
 .pie-tabla {
     display: flex;
     justify-content: space-between;
@@ -303,9 +286,7 @@
         border-color: #e2e8f0;
     }
 
-/* =======================================================
-   7. FORMULARIOS Y PANEL DE REGISTRO DE PAGOS / COMPRAS
-======================================================= */
+
 .form-control,
 .form-select {
     border-radius: 8px;
@@ -323,7 +304,6 @@
         outline: 0;
     }
 
-/* Caja de texto de la pestaña Notas */
 .textarea-notas {
     min-height: 180px;
     resize: vertical;
@@ -349,7 +329,6 @@
     border-bottom-left-radius: 0;
 }
 
-/* Botones del Formulario / Panel */
 .btn-info {
     background-color: #00c2ff !important;
     border-color: #00c2ff !important;
@@ -391,7 +370,6 @@
     transition: all 0.2s ease;
 }
 
-/* Botón Cancelar del panel de pago (mismo estilo que Nueva Compra) */
 .btn-cancelar {
     background-color: #ffe0e0;
     color: #d32f2f;
@@ -412,9 +390,7 @@
         cursor: not-allowed;
     }
 
-/* =======================================================
-   8. MENSAJES Y VALIDACIONES
-======================================================= */
+
 .validation-message {
     font-size: 0.8rem;
     color: #e53e3e;
@@ -422,10 +398,7 @@
     font-weight: 500;
 }
 
-/* =======================================================
-   9. MODALES DE AVISO Y CONFIRMACIÓN
-   (mismo estilo que Stock, Ventas y el cambio de estado de Detalle de Pedido)
-======================================================= */
+
 .entrega-overlay {
     position: fixed;
     inset: 0;
@@ -519,7 +492,6 @@
         background: #D5D5D5;
     }
 
-/* Confirmar / éxito (verde) */
 .btn-marcar-entregado {
     background: #4CAF50;
     color: white;
@@ -529,7 +501,6 @@
         background: #388E3C;
     }
 
-/* Advertencia (amarillo) */
 .btn-marcar-terminado {
     background: #FFD56B;
     color: #C26300;
@@ -539,7 +510,6 @@
         background: #F7CB61;
     }
 
-/* Acción delicada: desactivar (rojo pastel) */
 .btn-descartar {
     background: #FFCDD2;
     color: #C62828;
@@ -549,7 +519,6 @@
         background: #F4AAAA;
     }
 
-/* Cartel de aviso (validaciones y errores) */
 .aviso-texto {
     margin: 0;
     font-size: 15px;
@@ -578,9 +547,6 @@
     }
 }
 
-/* =======================================================
-   10. LISTA DE DATOS FALTANTES O INCORRECTOS (modal del formulario de cliente)
-======================================================= */
 .lista-errores {
     list-style: disc;
     text-align: left;

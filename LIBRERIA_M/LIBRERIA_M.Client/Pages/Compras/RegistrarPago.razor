@@ -1,7 +1,6 @@
 ﻿@page "/compras/pago/{Id:int}"
 @rendermode @(new InteractiveWebAssemblyRenderMode(prerender: false))
 
-@* Compras: acceso SOLO para la Dueña (CU28 a CU32) *@
 @using Microsoft.AspNetCore.Authorization
 @attribute [Authorize(Roles = RolesUsuario.Duena)]
 
@@ -17,7 +16,6 @@
 
 <div class="page-container">
 
-    <!-- Botón de retorno ubicado arriba a la izquierda -->
     <div class="header-acciones-top mb-4">
         <button class="btn-secundario" @onclick='() => Navigation.NavigateTo("/compras")'>
             <i class="fa-solid fa-arrow-left me-1"></i> Volver al Listado
@@ -50,7 +48,6 @@
     }
     else
     {
-        <!-- 1. RESUMEN FINANCIERO ACTUAL -->
         <div class="card-principal mb-4">
             <h5 class="subtitulo-card mb-3"><i class="fa-solid fa-file-invoice-dollar me-2"></i>Estado Cuenta Proveedor</h5>
 
@@ -77,7 +74,6 @@
             </div>
         </div>
 
-        <!-- 2. FORMULARIO DE PAGO -->
         <div class="card-principal mb-4">
             <h5 class="subtitulo-card mb-3"><i class="fa-solid fa-hand-holding-dollar me-2"></i>Ingreso del Nuevo Pago</h5>
 
@@ -107,7 +103,6 @@
                     </div>
                 </div>
 
-                <!-- BOTONERA -->
                 <div class="d-flex justify-content-end gap-2">
                     <button type="button" class="btn-secundario" @onclick='() => Navigation.NavigateTo("/compras")'>
                         Cancelar
@@ -145,7 +140,6 @@
     private bool cargando = true;
     private bool guardando = false;
 
-    // Aviso en modal
     private bool mostrarAviso;
     private bool volverAlListado;
     private string avisoTitulo = "", avisoMensaje = "", avisoTipo = "Advertencia";

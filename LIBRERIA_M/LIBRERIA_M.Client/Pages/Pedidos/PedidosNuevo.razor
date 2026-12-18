@@ -31,12 +31,9 @@
 
         <EditForm Model="nuevoPedido" OnSubmit="GuardarPedido" novalidate>
 
-            <!-- ========================================== -->
-            <!-- CAMPOS SUPERIORES DEL FORMULARIO -->
-            <!-- ========================================== -->
+           
             <div class="grid-formulario">
 
-                <!-- Cliente -->
                 <div class="form-group">
                     <label class="form-label">CLIENTE <span class="text-danger">*</span></label>
                     <InputSelect class="input-form" @bind-Value="nuevoPedido.IdCliente" @bind-Value:after="OnClienteCambiado">
@@ -49,7 +46,6 @@
                     <span class="text-danger-msg">@Error("Cliente")</span>
                 </div>
 
-                <!-- Origen -->
                 <div class="form-group">
                     <label class="form-label">ORIGEN <span class="text-danger">*</span></label>
                     <InputSelect class="input-form" @bind-Value="nuevoPedido.OrigenPedido">
@@ -60,26 +56,22 @@
                     </InputSelect>
                 </div>
 
-                <!-- N° Pedido (Autogenerado o informativo) -->
                 <div class="form-group">
                     <label class="form-label">N°PEDIDO <span class="text-danger">*</span></label>
                     <input class="input-form input-disabled" value="AUTOGENERADO" disabled />
                 </div>
 
-                <!-- Fecha Pedido -->
                 <div class="form-group">
                     <label class="form-label">FECHA <span class="text-danger">*</span></label>
                     <input type="date" class="input-form" value="@fechaCreacion.ToString("yyyy-MM-dd")" disabled />
                 </div>
 
-                <!-- Fecha de Entrega (nunca anterior al día de creación) -->
                 <div class="form-group">
                     <label class="form-label">FECHA DE ENTREGA <span class="text-danger">*</span></label>
                     <InputDate class="input-form" min="@fechaCreacion.ToString("yyyy-MM-dd")" @bind-Value="nuevoPedido.FechaEntrega" @bind-Value:after="OnFechaEntregaCambiada" />
                     <span class="text-danger-msg">@Error("Fecha de entrega")</span>
                 </div>
 
-                <!-- Estado (Badge Informativo) -->
                 <div class="form-group">
                     <label class="form-label">ESTADO</label>
                     <div class="badge-contenedor">
@@ -87,7 +79,6 @@
                     </div>
                 </div>
 
-                <!-- Modalidad de entrega -->
                 <div class="form-group span-full">
                     <label class="form-label">MODALIDAD DE ENTREGA <span class="text-danger">*</span></label>
 
@@ -148,7 +139,6 @@
                     }
                 </div>
 
-                <!-- Detalle Pedido / Observaciones -->
                 <div class="form-group span-full">
                     <label class="form-label">DETALLE PEDIDO</label>
                     <InputTextArea class="textarea-form"
@@ -160,12 +150,9 @@
 
             </div>
 
-            <!-- ========================================== -->
-            <!-- SECCIÓN PRODUCTOS Y RESUMEN -->
-            <!-- ========================================== -->
+           
             <div class="seccion-inferior-grid mt-4">
 
-                <!-- Columna Izquierda: Productos -->
                 <div class="bloque-productos">
                     <h3 class="subtitulo-seccion">PRODUCTOS</h3>
 
@@ -215,7 +202,6 @@
                         </table>
                     </div>
 
-                    <!-- Fila para seleccionar y agregar nuevo producto -->
                     <div class="bar-agregar-producto mt-3">
 
                         <div class="select-prod-grow">
@@ -223,7 +209,6 @@
                                 <option value="0">-- Seleccionar Producto --</option>
                                 @foreach (var p in listaProductos)
                                 {
-                                    @* El precio que se muestra es el PRECIO DE VENTA (Precio Sugerido), no el costo *@
                                     <option value="@p.IdProducto">@p.Nombre ($@p.PrecioVenta.ToString("N2"))</option>
                                 }
                             </select>
@@ -245,7 +230,6 @@
                     <div class="text-danger-msg">@Error("Cantidad")</div>
                 </div>
 
-                <!-- Columna Derecha: Resumen de Totales -->
                 <div class="bloque-resumen">
                     <h3 class="subtitulo-seccion">RESUMEN</h3>
 
@@ -268,9 +252,6 @@
 
             </div>
 
-            <!-- ========================================== -->
-            <!-- BOTONES DE ACCIÓN (FOOTER) -->
-            <!-- ========================================== -->
             <div class="footer-acciones mt-4">
                 <button type="button" class="btn-cancelar" @onclick="Volver">
                     CANCELAR
@@ -319,17 +300,14 @@
     private decimal descuento = 0m;
     private decimal total = 0m;
 
-    // Modalidad de entrega (Retira en local / Enviar pedido)
     private bool EsEnvio => nuevoPedido.TipoEntrega == "ENVIO";
-    private int horaEntrega = 0;        // 0 = sin elegir, 1 a 12
-    private int minutoEntrega = -1;     // -1 = sin elegir, 0 a 55
+    private int horaEntrega = 0;        
+    private int minutoEntrega = -1;     
     private string periodoEntrega = "AM";
     private readonly int[] minutosDisponibles = Enumerable.Range(0, 12).Select(i => i * 5).ToArray();
 
-    // Errores por casilla (texto rojo)
     private readonly Dictionary<string, string> errores = new();
 
-    // Aviso en modal
     private bool mostrarAviso;
     private string avisoTitulo = "", avisoMensaje = "", avisoTipo = "Advertencia";
     private string? avisoDetalle;
@@ -357,7 +335,7 @@
     {
         try
         {
-            clientes = await ClienteService.ObtenerClientesAsync();
+            clientes = await ClienteService.ObtenerClientes();
         }
         catch (Exception ex)
         {
@@ -388,7 +366,6 @@
         var prod = listaProductos.FirstOrDefault(p => p.IdProducto == idProductoSeleccionado);
         if (prod != null)
         {
-            // Precio de VENTA (Precio Sugerido), no el costo
             precioUnitarioAgregar = prod.PrecioVenta;
         }
     }
@@ -405,7 +382,6 @@
         CalcularTotales();
     }
 
-    // La cantidad nunca baja de 0
     private void CambiarCantidad(int valor)
     {
         cantidadAgregar = Math.Max(0, valor);
@@ -434,7 +410,6 @@
         return null;
     }
 
-    // --- MODALIDAD DE ENTREGA ---
     private void SeleccionarRetiro()
     {
         nuevoPedido.TipoEntrega = "RETIRO";
@@ -447,7 +422,6 @@
         nuevoPedido.TipoEntrega = "ENVIO";
     }
 
-    // Convierte hora (1-12) + minutos + AM/PM al formato de 24 horas que guarda la base
     private TimeSpan? ConstruirHorario()
     {
         if (horaEntrega < 1 || horaEntrega > 12 || minutoEntrega < 0)
@@ -479,7 +453,6 @@
         var prod = listaProductos.FirstOrDefault(p => p.IdProducto == idProductoSeleccionado);
         var itemExistente = listaDetallesPedido.FirstOrDefault(i => i.IdProducto == idProductoSeleccionado);
 
-        // No se puede pedir más de lo que hay en stock (contando lo que ya está en el pedido)
         var stock = prod?.StockActual ?? 0;
         var yaAgregado = itemExistente?.Cantidad ?? 0;
 
@@ -496,7 +469,6 @@
             return;
         }
 
-        // Precio de VENTA (Precio Sugerido); es el mismo que aplica la base de datos al guardar y al entregar
         var precio = prod != null ? prod.PrecioVenta : precioUnitarioAgregar;
 
         if (itemExistente != null)
@@ -536,7 +508,6 @@
         total = subtotal - descuento;
     }
 
-    // Productos del pedido que superan el stock actual
     private List<string> ProductosSinStock()
     {
         var faltantes = new List<string>();
@@ -556,13 +527,11 @@
         return faltantes;
     }
 
-    // ---------- VALIDACIONES ----------
 
     private string? Error(string campo) => errores.GetValueOrDefault(campo);
 
     private void Limpiar(string campo) => errores.Remove(campo);
 
-    // Junta TODOS los problemas, así la persona los corrige de una vez
     private void Validar()
     {
         errores.Clear();
@@ -622,7 +591,6 @@
         guardando = true;
         try
         {
-            // El stock pudo cambiar mientras se armaba el pedido: se vuelve a consultar antes de guardar
             try
             {
                 listaProductos = await ProductoService.ObtenerProductos() ?? new List<ProductoDto>();
@@ -645,7 +613,6 @@
                 return;
             }
 
-            // Mapear los ítems cargados dinámicamente a la lista de detalles del DTO
             nuevoPedido.Detalles = listaDetallesPedido.Select(i => new AgregarDetallePedidoDTO
             {
                 IdProducto = i.IdProducto,
@@ -676,7 +643,6 @@
         }
     }
 
-    // ---------- AVISOS ----------
 
     private void MostrarAviso(string titulo, string mensaje, string? detalle = null,
         string tipo = "Advertencia", List<string>? lista = null)
@@ -689,7 +655,6 @@
         mostrarAviso = true;
     }
 
-    // Nunca se muestran textos técnicos a la persona
     private static string LeerMensaje(string contenido)
     {
         const string generico = "No se pudo completar la operación. Revisá los datos e intentá nuevamente.";
@@ -713,7 +678,6 @@
         }
         catch (JsonException)
         {
-            // Era texto plano
         }
 
         bool esTecnico = texto.Length == 0

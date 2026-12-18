@@ -20,9 +20,7 @@
 
         <div class="card-secundaria">
 
-            <!-- ========================= -->
-            <!-- Barra Superior -->
-            <!-- ========================= -->
+          
             <div class="toolbar">
 
                 <input class="input-busqueda"
@@ -39,9 +37,6 @@
 
             </div>
 
-            <!-- ========================= -->
-            <!-- Filtros por Estado -->
-            <!-- ========================= -->
             <div class="filtros">
 
                 <span class="titulo-filtro">
@@ -79,9 +74,6 @@
 
             </div>
 
-            <!-- ========================= -->
-            <!-- Tabla de Pedidos -->
-            <!-- ========================= -->
             <div class="tabla-container">
 
                 <table class="tabla-stock">
@@ -169,9 +161,7 @@
 
             </div>
 
-            <!-- ========================= -->
-            <!-- Paginación -->
-            <!-- ========================= -->
+          
             @if (TotalPaginas > 1)
             {
                 <div class="paginacion">
@@ -227,9 +217,7 @@
                 </div>
             }
 
-            <!-- ========================= -->
-            <!-- Banner Explicativo: Flujo de Pedidos -->
-            <!-- ========================= -->
+            
             <div class="banner-flujo-info">
                 <div class="icon-info">
                     <i class="fa-solid fa-circle-info"></i>
@@ -366,7 +354,6 @@
         };
     }
 
-    // Los pedidos cancelados se muestran en gris para diferenciarlos del resto
     private string? ObtenerClaseFila(string? estado)
     {
         return estado?.Trim().ToUpper() == "CANCELADO" ? "fila-cancelada" : null;

@@ -1,15 +1,11 @@
-﻿/* ==========================================
-   CONTENEDOR GENERAL
-========================================== */
+﻿
 .page-container {
     padding: 35px;
     background: #F5F5F5;
     min-height: 100vh;
 }
 
-/* ==========================================
-   TITULO
-========================================== */
+
 .titulo-modulo {
     font-size: 34px;
     font-weight: bold;
@@ -17,9 +13,7 @@
     margin-bottom: 25px;
 }
 
-/* ==========================================
-   TARJETAS
-========================================== */
+
 .card-principal {
     background: white;
     border-radius: 16px;
@@ -33,9 +27,7 @@
     padding: 25px;
 }
 
-/* ==========================================
-   TOOLBAR
-========================================== */
+
 .toolbar {
     display: flex;
     justify-content: space-between;
@@ -61,9 +53,7 @@
         box-shadow: 0 0 5px rgba(58, 134, 255, .25);
     }
 
-/* ==========================================
-   BOTON NUEVO PRODUCTO
-========================================== */
+
 .btn-principal {
     background: #3A86FF;
     color: white;
@@ -81,9 +71,7 @@
         background: #2569D6;
     }
 
-/* ==========================================
-   FILTROS
-========================================== */
+
 .filtros {
     display: flex;
     align-items: center;
@@ -127,14 +115,13 @@
         background: #1632D8;
     }
 
-/* CAMBIO: Mantiene el color amarillo vibrante unificado para el botón de filtro "Stock Bajo" */
 .filtro-stockbajo {
-    background-color: #FFD56B; /* Amarillo vibrante unificado */
-    color: #C26300; /* Texto marrón oscuro unificado */
+    background-color: #FFD56B; 
+    color: #C26300; 
 }
 
     .filtro-stockbajo:hover {
-        background-color: #F7CB61; /* Un amarillo ligeramente más oscuro para el hover */
+        background-color: #F7CB61; 
     }
 
 .filtro-sinstock {
@@ -146,11 +133,7 @@
         background: #F4AAAA;
     }
 
-/* ==========================================
-   TABLA
-   MEJORA A: table-layout fixed + anchos en porcentaje,
-   para que las columnas queden proporcionadas en pantallas anchas
-========================================== */
+
 .tabla-stock {
     width: 100%;
     table-layout: fixed;
@@ -184,10 +167,7 @@
         background: #F8F8F8;
     }
 
-/* ==========================================
-   ANCHO Y ALINEACIÓN DE COLUMNAS (en %)
-   Código 10 + Nombre 24 + Stock 12 + Estado 22 + Precio 18 + Acciones 14 = 100
-========================================== */
+
 .col-codigo {
     width: 10%;
     text-align: left;
@@ -236,9 +216,7 @@ th.col-acciones, td.col-acciones {
     text-align: center;
 }
 
-/* ==========================================
-   BOTON EDITAR
-========================================== */
+
 .btn-editar {
     width: 42px;
     height: 42px;
@@ -261,11 +239,7 @@ th.col-acciones, td.col-acciones {
         transform: scale(1.08);
     }
 
-/* ==========================================
-   ESTADOS Y BADGES (UNIFORMIDAD APLICADA)
-========================================= */
 
-/* Estilo base común para todos los badges para asegurar uniformidad */
 .estado-disponible, .estado-stockbajo, .estado-sinstock {
     display: inline-block;
     padding: 8px 20px;
@@ -281,10 +255,9 @@ th.col-acciones, td.col-acciones {
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
 
-/* CAMBIO: Se ha aplicado uniformidad. 'estado-stockbajo' ahora usa el MISMO color amarillo vibrante del filtro */
 .estado-stockbajo {
-    background-color: #FFD56B; /* Amarillo vibrante unificado con el filtro */
-    color: #C26300; /* Texto marrón oscuro unificado con el filtro */
+    background-color: #FFD56B; 
+    color: #C26300; 
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
 
@@ -294,15 +267,12 @@ th.col-acciones, td.col-acciones {
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
 
-/* El número de stock bajo es NEGRO y SIN NEGRITA, como los demás */
 .stock-bajo {
-    color: #444; /* Negro unificado con la tabla */
-    font-weight: normal; /* Quita la negrita, igual que los otros números */
+    color: #444; 
+    font-weight: normal; 
 }
 
-/* ==========================================
-   MENSAJE SIN REGISTROS
-========================================== */
+
 .sin-registros {
     text-align: center;
     color: #777;
@@ -310,9 +280,7 @@ th.col-acciones, td.col-acciones {
     font-style: italic;
 }
 
-/* ==========================================
-   PAGINACION
-========================================== */
+
 .paginacion {
     display: flex;
     justify-content: center;
@@ -366,9 +334,7 @@ th.col-acciones, td.col-acciones {
     user-select: none;
 }
 
-/* ==========================================
-   RESPONSIVE / PANTALLAS PEQUEÑAS
-========================================== */
+
 @media (max-width: 768px) {
     .page-container {
         padding: 15px;
@@ -387,7 +353,6 @@ th.col-acciones, td.col-acciones {
         padding: 15px;
     }
 
-    /* En celular las columnas vuelven a ajustarse al contenido */
     .tabla-stock {
         table-layout: auto;
     }

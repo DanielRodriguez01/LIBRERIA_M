@@ -12,7 +12,6 @@
         public string? Observaciones { get; set; }
         public int? IdPedido { get; set; }
 
-        // Datos del Cliente
         public int IdCliente { get; set; }
         public string ClienteNombre { get; set; } = string.Empty;
         public string? ClienteDocumento { get; set; }
@@ -21,16 +20,12 @@
         public string? ClienteDireccion { get; set; }
         public string? TipoCliente { get; set; }
 
-        // Datos del Usuario / Vendedor
         public int IdUsuario { get; set; }
         public string UsuarioNombre { get; set; } = string.Empty;
-
-        // Modalidad de entrega (viene del pedido de origen; ventas de mostrador = "RETIRO")
         public string TipoEntrega { get; set; } = "RETIRO";
         public string? DireccionEntrega { get; set; }
         public TimeSpan? HorarioEntrega { get; set; }
 
-        // Lista de renglones/productos
         public List<DetalleVentaItemDto> Detalles { get; set; } = new();
     }
 }

@@ -48,7 +48,6 @@ namespace LIBRERIA_M.Repositories.Compra
             return compra;
         }
 
-        // Devuelve la compra creada (incluye el número COMP-XXXXXX)
         public async Task<CompraResultadoDto?> CrearCompra(CrearCompraDto compraDto)
         {
             using var connection = _connectionFactory.CreateConnection();

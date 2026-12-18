@@ -1,6 +1,4 @@
-/* ==========================================
-   ESTRUCTURA GENERAL Y CONTENEDORES
-   ========================================== */
+
 .page-container {
     padding: 1.5rem;
     max-width: 1400px;
@@ -32,9 +30,7 @@
     gap: 1.5rem;
 }
 
-/* ==========================================
-   ALERTAS Y MENSAJES
-   ========================================== */
+
 .alert-error {
     background-color: #fef2f2;
     border-left: 4px solid #ef4444;
@@ -70,9 +66,7 @@
     font-weight: 500;
 }
 
-/* ==========================================
-   SECCIÓN CABECERA (DATOS DE VENTA)
-   ========================================== */
+
 .seccion-cabecera {
     background-color: #ffffff;
     border: 1px solid #e2e8f0;
@@ -122,7 +116,6 @@
         text-decoration: underline;
     }
 
-/* INPUTS Y SELECTS DE FORMULARIO */
 .input-select,
 .input-text {
     width: 100%;
@@ -142,9 +135,7 @@
         box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
     }
 
-/* ==========================================
-   FORMAS DE PAGO MODULAR
-   ========================================== */
+
 .seccion-formas-pago {
     border-top: 1px solid #f1f5f9;
     padding-top: 1.25rem;
@@ -209,9 +200,7 @@
         background: #fee2e2;
     }
 
-/* ==========================================
-   GRID SECUNDARIA: PRODUCTOS Y RESUMEN
-   ========================================== */
+
 .grid-productos-resumen {
     display: grid;
     grid-template-columns: 1fr 320px;
@@ -232,9 +221,7 @@
     margin-bottom: 0.75rem;
 }
 
-/* ==========================================
-   TABLA DE PRODUCTOS
-   ========================================== */
+
 .columna-productos {
     display: flex;
     flex-direction: column;
@@ -298,7 +285,6 @@
         background-color: #fef2f2;
     }
 
-/* BARRA DE AGREGAR PRODUCTO */
 .bar-agregar-producto {
     display: flex;
     gap: 0.75rem;
@@ -335,9 +321,7 @@
         background-color: #1e293b;
     }
 
-/* ==========================================
-   TARJETA DE RESUMEN Y TOTALES
-   ========================================== */
+
 .card-resumen {
     background-color: #ffffff;
     border: 1px solid #e2e8f0;
@@ -397,7 +381,6 @@
     font-size: 1rem;
 }
 
-/* BOTÓN FINALIZAR VENTA */
 .btn-finalizar-venta {
     width: 100%;
     background-color: #16a34a;
@@ -427,7 +410,6 @@
         opacity: 0.7;
     }
 
-/* BOTÓN CANCELAR VENTA (debajo de FINALIZAR VENTA) */
 .btn-cancelar-venta {
     width: 100%;
     background-color: #FFCDD2;
@@ -455,7 +437,6 @@
         cursor: not-allowed;
     }
 
-/* UTILIDADES Y ALINEACIÓN */
 .text-center {
     text-align: center;
 }
@@ -464,7 +445,6 @@
     text-align: right;
 }
 
-/* BADGES DE COMPROBANTES */
 .badge-comprobante {
     display: inline-block;
     padding: 0.25rem 0.5rem;
@@ -493,9 +473,7 @@
     border: 1px solid #e5e7eb;
 }
 
-/* ==========================================
-   MODAL DE ALTA RÁPIDA (NUEVO CLIENTE)
-   ========================================== */
+
 .modal-backdrop {
     position: fixed;
     top: 0;
@@ -576,7 +554,6 @@
     overflow-y: auto;
 }
 
-/* CUADRÍCULA DE 2 COLUMNAS PARA EL FORMULARIO DEL MODAL */
 .grid-dos-columnas-modal {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -639,10 +616,6 @@
         cursor: not-allowed;
     }
 
-/* ==========================================
-   CARTEL DE CONFIRMACIÓN: CANCELAR LA VENTA
-   (mismo estilo que los carteles de Pedidos)
-   ========================================== */
 .entrega-overlay {
     position: fixed;
     inset: 0;
@@ -745,9 +718,7 @@
         background: #F4AAAA;
     }
 
-/* ==========================================
-   BOTÓN DE RETORNO "Volver al listado" (estilo estándar de los módulos)
-========================================== */
+
 .header-acciones-top {
     display: flex;
     align-items: center;
@@ -782,9 +753,7 @@
         transform: translateY(0);
     }
 
-/* ==========================================
-   CARTEL DE AVISO (validaciones y errores)
-========================================== */
+
 .aviso-texto {
     margin: 0;
     font-size: 15px;

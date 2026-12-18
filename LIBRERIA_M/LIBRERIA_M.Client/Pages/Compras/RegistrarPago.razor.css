@@ -1,11 +1,9 @@
-﻿/* Contenedor Principal */
-.page-container {
+﻿.page-container {
     padding: 1.5rem;
     background-color: #f8f9fa;
     min-height: 100vh;
 }
 
-/* Header Superior */
 .header-acciones-top {
     display: flex;
     justify-content: space-between;
@@ -21,7 +19,6 @@
     text-transform: uppercase;
 }
 
-/* Botón Superior Volver */
 .btn-secundario {
     background-color: #1e3af3;
     color: #ffffff;
@@ -42,7 +39,6 @@
         color: #ffffff;
     }
 
-/* Tarjeta Contenedora Principal */
 .card-principal {
     background-color: #ffffff;
     border-radius: 20px;
@@ -59,7 +55,6 @@
     text-transform: uppercase;
 }
 
-/* Inputs y Selects Redondeados estilo Figma */
 ::deep .form-control {
     border-radius: 50px !important;
     border: 1px solid #e0e0e0;
@@ -77,7 +72,6 @@
         outline: none;
     }
 
-/* Botonera de Acción Inferior */
 .btn-cancelar {
     background-color: #ffe0e0;
     color: #d32f2f;
@@ -120,7 +114,6 @@
         cursor: not-allowed;
     }
 
-/* Estado Sin Registros / Alertas */
 .sin-registros {
     text-align: center;
     padding: 2rem;

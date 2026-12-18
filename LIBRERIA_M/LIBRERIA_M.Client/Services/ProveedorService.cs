@@ -30,7 +30,6 @@ namespace LIBRERIA_M.Client.Services
             return await _http.GetFromJsonAsync<ProveedorDto>($"api/proveedores/{id}");
         }
 
-        // Lee el mensaje real de la API (por ejemplo "Ya existe un proveedor registrado con ese CUIT.")
         public async Task<int> CrearProveedor(CrearProveedorDto proveedor)
         {
             var response = await _http.PostAsJsonAsync("api/proveedores", proveedor);
@@ -74,7 +73,6 @@ namespace LIBRERIA_M.Client.Services
             return pagos ?? new List<ProveedorHistorialPagoDto>();
         }
 
-        // Si falla, lanza una Exception con el mensaje real; si sale bien devuelve true.
         public async Task<bool> RegistrarPagoProveedor(RegistrarPagoProveedorDto dto)
         {
             var response = await _http.PostAsJsonAsync("api/proveedores/pagos", dto);
@@ -82,9 +80,6 @@ namespace LIBRERIA_M.Client.Services
             return true;
         }
 
-        // ==========================================
-        // MANEJO DE ERRORES DE LA API (campo "mensaje")
-        // ==========================================
         private static async Task ProcesarRespuestaError(HttpResponseMessage response)
         {
             if (response.IsSuccessStatusCode)
@@ -106,7 +101,6 @@ namespace LIBRERIA_M.Client.Services
             }
             catch (JsonException)
             {
-                // Si no es un JSON, se usa el texto tal cual
             }
 
             if (response.StatusCode == System.Net.HttpStatusCode.Forbidden)
@@ -117,7 +111,6 @@ namespace LIBRERIA_M.Client.Services
                 : "Ocurrió un error inesperado al procesar la solicitud.");
         }
 
-        // Si el servidor mandó una traza técnica completa, se deja solo el mensaje para la persona
         private static string LimpiarMensajeTecnico(string contenido)
         {
             var texto = contenido.Trim();

@@ -36,9 +36,7 @@
             }
             else
             {
-                <!-- ========================= -->
-                <!-- Encabezado / Información de la Venta -->
-                <!-- ========================= -->
+               
                 <div class="resumen-venta-grid">
 
                     <div class="info-grupo">
@@ -65,9 +63,7 @@
 
                 <hr class="separador" />
 
-                <!-- ========================= -->
-                <!-- Métricas Financieras -->
-                <!-- ========================= -->
+                
                 <div class="metricas-pago-grid">
 
                     <div class="metrica-card">
@@ -87,9 +83,7 @@
 
                 </div>
 
-                <!-- ========================= -->
-                <!-- Formulario para Registrar Abono -->
-                <!-- ========================= -->
+               
                 <div class="formulario-pago">
 
                     <h3 class="subtitulo-seccion">Datos del Nuevo Pago</h3>
@@ -129,7 +123,6 @@
 
                     </div>
 
-                    <!-- Proyección del nuevo saldo -->
                     <div class="resumen-nuevo-saldo">
                         <span>Nuevo Saldo Restante: </span>
                         <strong>$ @NuevoSaldoRestante.ToString("N2")</strong>
@@ -142,9 +135,7 @@
                         </div>
                     }
 
-                    <!-- ========================= -->
-                    <!-- Botones de Acción -->
-                    <!-- ========================= -->
+                    
                     <div class="acciones-form">
 
                         <button class="btn-cancelar"
@@ -201,7 +192,6 @@
 
             if (venta != null)
             {
-                // Sugerir el total del saldo pendiente por defecto
                 montoAbonar = venta.SaldoPendiente;
             }
         }

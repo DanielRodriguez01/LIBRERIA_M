@@ -7,9 +7,7 @@ using Microsoft.IdentityModel.Tokens;
 
 namespace LIBRERIA_M.Seguridad
 {
-    /// Crea los tokens del login:
-    ///  - JWT (access token): vida corta, lleva id, nombre, correo y rol. Va firmado con Jwt:Key.
-    ///  - Refresh token: cadena aleatoria larga. En la base solo se guarda su hash SHA-256.
+    
     public class JwtService
     {
         private readonly string _key;
@@ -81,8 +79,7 @@ namespace LIBRERIA_M.Seguridad
                 .TrimEnd('=');
         }
 
-        /// Calcula el hash SHA-256 (en Base64, 44 caracteres) del refresh token.
-        /// Es lo único que se guarda en la base de datos.
+        
         public string CalcularHash(string refreshToken)
         {
             var hash = SHA256.HashData(Encoding.UTF8.GetBytes(refreshToken));

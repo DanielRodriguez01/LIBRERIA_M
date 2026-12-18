@@ -18,7 +18,6 @@
         public string? DireccionEntrega { get; set; }
         public TimeSpan? HorarioEntrega { get; set; }
 
-        // Propiedades del Cliente
         public int IdCliente { get; set; }
         public string? NombreCliente { get; set; }
         public string? ApellidoCliente { get; set; }
@@ -29,12 +28,10 @@
         public string? TipoCliente { get; set; }
         public decimal PorcentajeDescuento { get; set; }
 
-        // Propiedad calculada para mostrar el Nombre Completo sin fallas
         public string Cliente => !string.IsNullOrWhiteSpace(NombreCliente) || !string.IsNullOrWhiteSpace(ApellidoCliente)
             ? $"{NombreCliente} {ApellidoCliente}".Trim()
             : "Consumidor Final";
 
-        // Detalle de productos asociados
         public List<DetallePedidoDTO> Detalle { get; set; } = new List<DetallePedidoDTO>();
     }
 }

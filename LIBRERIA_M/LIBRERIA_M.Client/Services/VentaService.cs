@@ -52,8 +52,6 @@ namespace LIBRERIA_M.Client.Services
             return await _http.GetFromJsonAsync<NumeroFacturaDto>("api/Ventas/siguiente-numero");
         }
 
-        // Si el servidor rechaza la venta (por ejemplo, falta de stock) lanza una Exception
-        // con el mensaje claro para la persona.
         public async Task<VentaDetalleCompletoDto?> CrearVenta(VentaCreacionDto ventaDto)
         {
             var response = await _http.PostAsJsonAsync("api/Ventas", ventaDto);
@@ -72,11 +70,6 @@ namespace LIBRERIA_M.Client.Services
             return await response.Content.ReadFromJsonAsync<RespuestaPagoVentaDto>();
         }
 
-        // ==========================================
-        // MANEJO DE ERRORES DE LA API
-        // Lee el campo "mensaje" y, si no está, el primer error de validación del modelo.
-        // Así la persona ve "No hay stock suficiente de X" y no un texto técnico con llaves.
-        // ==========================================
         private static async Task ProcesarRespuestaError(HttpResponseMessage response)
         {
             if (response.IsSuccessStatusCode)
@@ -118,7 +111,6 @@ namespace LIBRERIA_M.Client.Services
             }
             catch (JsonException)
             {
-                // Si no es un JSON, se usa el texto tal cual
             }
 
             if (response.StatusCode == System.Net.HttpStatusCode.Forbidden)

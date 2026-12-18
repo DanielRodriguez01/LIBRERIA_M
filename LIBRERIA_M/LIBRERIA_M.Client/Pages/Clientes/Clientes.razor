@@ -12,13 +12,10 @@
 
 <div class="page-container">
 
-    <!-- TÍTULO DE LA VISTA -->
     <h1 class="titulo-modulo">CLIENTES (LISTADO)</h1>
 
-    <!-- CARD CONTENEDORA PRINCIPAL -->
     <div class="card-principal">
 
-        <!-- TOOLBAR: BUSCADOR Y BOTÓN NUEVO -->
         <div class="toolbar-acciones">
             <div class="contenedor-busqueda">
                 <i class="fa-solid fa-magnifying-glass icono-busqueda"></i>
@@ -35,7 +32,6 @@
             </button>
         </div>
 
-        <!-- FILTROS POR ESTADO -->
         <div class="filtros">
             <span class="titulo-filtro">Filtrar por estado:</span>
             <div class="grupo-filtros">
@@ -52,7 +48,6 @@
                     Con Deuda
                 </button>
 
-                @* Ver los clientes desactivados: solo la Dueña (es quien los reactiva) *@
                 <AuthorizeView Roles="@RolesUsuario.Duena">
                     <button class="@ObtenerClaseFiltro("Desactivados")"
                             @onclick='() => CambiarFiltro("Desactivados")'>
@@ -62,7 +57,6 @@
             </div>
         </div>
 
-        <!-- TABLA DENTRO DEL CONTENEDOR -->
         @if (cargando)
         {
             <div class="sin-registros">
@@ -123,7 +117,6 @@
                                             <i class="fa-solid fa-pen-to-square"></i>
                                         </button>
 
-                                        @* Desactivar y reactivar clientes: solo la Dueña (CU15) *@
                                         <AuthorizeView Roles="@RolesUsuario.Duena">
                                             @if (EsFiltroDesactivados)
                                             {
@@ -151,7 +144,6 @@
             </div>
         }
 
-        <!-- PAGINACIÓN -->
         <div class="pie-tabla">
             <span class="info-registros">
                 Mostrando @ClientesPaginados.Count() de @ClientesFiltradosBase.Count() clientes
@@ -185,9 +177,7 @@
 
     </div>
 
-    <!-- ========================= -->
-    <!-- MODAL DE CONFIRMACIÓN: DESACTIVAR CLIENTE -->
-    <!-- ========================= -->
+    
     @if (mostrarConfirmarDesactivar && clienteSeleccionado != null)
     {
         <div class="entrega-overlay">
@@ -211,9 +201,7 @@
         </div>
     }
 
-    <!-- ========================= -->
-    <!-- MODAL DE CONFIRMACIÓN: REACTIVAR CLIENTE -->
-    <!-- ========================= -->
+   
     @if (mostrarConfirmarReactivar && clienteSeleccionado != null)
     {
         <div class="entrega-overlay">
@@ -237,9 +225,7 @@
         </div>
     }
 
-    <!-- ========================= -->
-    <!-- MODAL DE AVISO (validaciones, errores y confirmaciones) -->
-    <!-- ========================= -->
+    
     @if (mostrarAviso)
     {
         <div class="entrega-overlay">
@@ -276,13 +262,11 @@
     private int paginaActual = 1;
     private const int registrosPorPagina = 5;
 
-    // Cliente elegido para desactivar o reactivar, y modales de confirmación
     private ClienteDto? clienteSeleccionado;
     private bool mostrarConfirmarDesactivar = false;
     private bool mostrarConfirmarReactivar = false;
     private bool procesando = false;
 
-    // MODAL DE AVISO (patrón de Stock, Ventas y Detalle de cliente)
     private enum TipoAviso { Advertencia, Error, Exito }
 
     private bool mostrarAviso;
@@ -292,8 +276,6 @@
     private string avisoClaseIcono = "text-warning";
     private string avisoClaseBoton = "btn-marcar-terminado";
 
-    // El filtro «Desactivados» define qué clientes son desactivados: no se usa el campo Estado porque
-    // los listados «Al Día» y «Con Deuda» no lo devuelven.
     private bool EsFiltroDesactivados => filtroActivo == "Desactivados";
 
     private string TextoSinRegistros =>
@@ -313,10 +295,10 @@
         {
             listaClientesCompleta = filtroActivo switch
             {
-                "AlDia" => await ClienteService.ObtenerClientesAlDiaAsync(),
-                "ConDeuda" => await ClienteService.ObtenerClientesConDeudaAsync(),
-                "Desactivados" => await ClienteService.ObtenerClientesDesactivadosAsync(),
-                _ => await ClienteService.ObtenerClientesAsync()
+                "AlDia" => await ClienteService.ObtenerClientesAlDia(),
+                "ConDeuda" => await ClienteService.ObtenerClientesConDeuda(),
+                "Desactivados" => await ClienteService.ObtenerClientesDesactivados(),
+                _ => await ClienteService.ObtenerClientes()
             };
 
             AjustarPaginaActual();
@@ -453,7 +435,6 @@
             : "btn-pagina";
     }
 
-    // ---------- DESACTIVAR Y REACTIVAR (solo la Dueña) ----------
 
     private void ConfirmarDesactivacion(ClienteDto cliente)
     {
@@ -485,7 +466,7 @@
 
         try
         {
-            await ClienteService.DesactivarClienteAsync(clienteSeleccionado.IdCliente);
+            await ClienteService.DesactivarCliente(clienteSeleccionado.IdCliente);
 
             mostrarConfirmarDesactivar = false;
             clienteSeleccionado = null;
@@ -526,7 +507,7 @@
 
         try
         {
-            await ClienteService.ReactivarClienteAsync(clienteSeleccionado.IdCliente);
+            await ClienteService.ReactivarCliente(clienteSeleccionado.IdCliente);
 
             mostrarConfirmarReactivar = false;
             clienteSeleccionado = null;
@@ -558,7 +539,6 @@
         }
     }
 
-    // ---------- AVISOS EN MODAL ----------
 
     private void MostrarAviso(string titulo, string mensaje, string? detalle = null, TipoAviso tipo = TipoAviso.Advertencia)
     {
@@ -590,7 +570,6 @@
 
     private void CerrarAviso() => mostrarAviso = false;
 
-    // Nunca se muestran textos técnicos (trazas, JSON, errores de SQL) a la persona
     private static string MensajeParaPersona(string? mensaje)
     {
         const string generico = "No se pudo completar la operación. Revisá los datos e intentá nuevamente.";

@@ -1,7 +1,6 @@
 ﻿@page "/compras/nueva"
 @rendermode @(new InteractiveWebAssemblyRenderMode(prerender: false))
 
-@* Compras: acceso SOLO para la Dueña (CU28 a CU32) *@
 @using Microsoft.AspNetCore.Authorization
 @attribute [Authorize(Roles = RolesUsuario.Duena)]
 
@@ -26,7 +25,6 @@
 
     <EditForm Model="compraDto" OnSubmit="IntentarGuardar" novalidate>
 
-        <!-- 1. ENCABEZADO DE COMPRA -->
         <div class="card-principal mb-4">
             <h5 class="subtitulo-card mb-3">DETALLES GENERALES</h5>
 
@@ -37,7 +35,6 @@
 
                 <div class="col-md-4">
                     <label class="form-label fw-bold">FECHA COMPRA</label>
-                    @* Siempre es la fecha de hoy: la base la guarda con GETDATE() *@
                     <InputDate class="form-control form-control-rounded campo-auto" @bind-Value="compraDto.FechaCompra" disabled />
                 </div>
 
@@ -58,7 +55,6 @@
             </div>
         </div>
 
-        <!-- 2. INGRESO DE PRODUCTOS -->
         <div class="card-principal mb-4">
             <div class="d-flex justify-content-between align-items-center mb-3">
                 <h5 class="subtitulo-card mb-0">PRODUCTOS COMPRADOS</h5>
@@ -103,7 +99,6 @@
                 </div>
             </div>
 
-            <!-- DETALLE DE LA GRILLA -->
             @if (!compraDto.Detalles.Any())
             {
                 <div class="sin-registros py-4 text-center">
@@ -147,7 +142,6 @@
             }
         </div>
 
-        <!-- 3. RESUMEN Y PAGO INICIAL -->
         <div class="row g-4 mb-4">
             <div class="col-md-7">
                 <div class="card-principal h-100">
@@ -181,7 +175,6 @@
             </div>
         </div>
 
-        <!-- BOTONERA INFERIOR -->
         <div class="d-flex justify-content-end gap-3 mb-4">
             <button type="button" class="btn-cancelar" @onclick='() => Navigation.NavigateTo("/compras")'>
                 CANCELAR
@@ -202,7 +195,6 @@
 
 </div>
 
-<!-- MODAL NUEVO PRODUCTO (ALTA RÁPIDA) -->
 @if (mostrarModalProducto)
 {
     <div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.5);">
@@ -261,7 +253,6 @@
     </div>
 }
 
-<!-- MODAL DE AVISO (validaciones, errores y éxito) -->
 @if (mostrarAviso)
 {
     <div class="entrega-overlay">
@@ -302,13 +293,11 @@
     private List<ProductoDto> listaProductos = new();
     private bool guardando = false;
 
-    // Alta rápida de producto
     private bool mostrarModalProducto = false;
     private bool guardandoProducto = false;
     private ProductoDto nuevoProductoDto = new();
     private readonly Dictionary<string, string> erroresProducto = new();
 
-    // Aviso en modal
     private bool mostrarAviso = false;
     private bool volverAlListado = false;
     private string avisoTitulo = "", avisoMensaje = "";
@@ -360,7 +349,6 @@
         }
     }
 
-    // ---------- PRODUCTO, COSTO Y PRECIO SUGERIDO ----------
 
     private void OnProductoSeleccionado(ChangeEventArgs e)
     {
@@ -370,19 +358,15 @@
         var prod = listaProductos.FirstOrDefault(p => p.IdProducto == idProducto);
         if (prod == null) return;
 
-        // Costo de partida: costo promedio; si el producto nunca se compró, su precio unitario (costo)
         itemTemporal.CostoUnitario = prod.CostoPromedio > 0 ? prod.CostoPromedio : prod.PrecioUnitario;
 
-        // Se muestra el precio sugerido actual para no pisar uno puesto a mano
         itemTemporal.PrecioVentaSugerido = prod.PrecioSugerido.HasValue && prod.PrecioSugerido.Value > 0
             ? prod.PrecioSugerido.Value
             : Math.Round(itemTemporal.CostoUnitario * 2, 2);
     }
 
-    // Cada vez que cambia el costo, el sugerido pasa al doble (después se puede ajustar a mano)
     private void OnCostoCambiado()
     {
-        // No se admiten negativos: el mínimo es 0
         if (itemTemporal.CostoUnitario < 0) itemTemporal.CostoUnitario = 0;
 
         itemTemporal.PrecioVentaSugerido = itemTemporal.CostoUnitario > 0
@@ -431,8 +415,6 @@
     }
 
     private void QuitarItem(CrearDetalleCompraDto item) => compraDto.Detalles.Remove(item);
-
-    // ---------- ALTA RÁPIDA DE PRODUCTO ----------
 
     private void AbrirModalNuevoProducto()
     {
@@ -540,8 +522,6 @@
         }
     }
 
-    // ---------- GUARDAR LA COMPRA ----------
-
     private async Task IntentarGuardar()
     {
         if (guardando) return;
@@ -587,7 +567,6 @@
         }
     }
 
-    // ---------- AVISOS ----------
 
     private void MostrarAviso(string titulo, string mensaje, string? detalle = null,
         TipoAviso tipo = TipoAviso.Advertencia, List<string>? lista = null, bool volver = false)
@@ -609,7 +588,6 @@
             Navigation.NavigateTo("/compras");
     }
 
-    // Nunca se muestran textos técnicos a la persona
     private static string MensajeParaPersona(string? mensaje)
     {
         const string generico = "No se pudo completar la operación. Revisá los datos e intentá nuevamente.";

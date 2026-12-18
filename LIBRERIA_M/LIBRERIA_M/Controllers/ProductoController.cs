@@ -8,9 +8,7 @@ using Microsoft.Data.SqlClient;
 
 namespace LIBRERIA_M.Controllers
 {
-    // Todo el controlador exige sesión iniciada (Dueña o Empleada).
-    // La Empleada solo puede buscar y consultar (CU23 y CU25).
-    // Crear, modificar, desactivar y reactivar: solo la Dueña (CU24, CU26 y CU27).
+    
     [Authorize]
     [ApiController]
     [Route("api/[controller]")]
@@ -42,8 +40,7 @@ namespace LIBRERIA_M.Controllers
             return Ok(producto);
         }
 
-        // SOLO DUEÑA
-        // Alta rápida de producto (la usa Nueva Compra). Siempre con stock 0.
+        
         [Authorize(Roles = RolesUsuario.Duena)]
         [HttpPost]
         public async Task<IActionResult> Crear([FromBody] ProductoDto producto)
@@ -64,7 +61,6 @@ namespace LIBRERIA_M.Controllers
             }
         }
 
-        // SOLO DUEÑA
         [Authorize(Roles = RolesUsuario.Duena)]
         [HttpPut]
         public async Task<IActionResult> Actualizar([FromBody] ProductoDto producto)
@@ -85,10 +81,7 @@ namespace LIBRERIA_M.Controllers
             }
         }
 
-        // SOLO DUEÑA
-        // Alta o edición desde la pantalla de Stock. Si el stock SUBE, registra una compra
-        // PENDIENTE al proveedor elegido, en la misma transacción. Si BAJA, es un ajuste de
-        // inventario (sin compra). El usuario sale SIEMPRE del token.
+        
         [Authorize(Roles = RolesUsuario.Duena)]
         [HttpPost("guardar-con-compra")]
         public async Task<IActionResult> GuardarConCompra([FromBody] GuardarProductoConCompraDto dto)
@@ -119,7 +112,6 @@ namespace LIBRERIA_M.Controllers
             }
         }
 
-        // SOLO DUEÑA
         [Authorize(Roles = RolesUsuario.Duena)]
         [HttpDelete("{id}")]
         public async Task<IActionResult> Desactivar(int id)
@@ -129,7 +121,6 @@ namespace LIBRERIA_M.Controllers
             return Ok();
         }
 
-        // SOLO DUEÑA
         [Authorize(Roles = RolesUsuario.Duena)]
         [HttpPut("reactivar/{id}")]
         public async Task<IActionResult> Reactivar(int id)
@@ -139,8 +130,7 @@ namespace LIBRERIA_M.Controllers
             return Ok();
         }
 
-        // Los THROW propios de los procedimientos (50000) ya traen un mensaje para la persona.
-        // Las claves únicas duplicadas (2627 y 2601) se traducen a un texto claro.
+        
         private static string TraducirErrorSql(SqlException ex)
         {
             if (ex.Number == 2627 || ex.Number == 2601)

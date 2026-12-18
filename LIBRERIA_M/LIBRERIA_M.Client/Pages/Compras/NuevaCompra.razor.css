@@ -1,11 +1,9 @@
-﻿/* Contenedor Principal */
-.page-container {
+﻿.page-container {
     padding: 1.5rem;
     background-color: #f8f9fa;
     min-height: 100vh;
 }
 
-/* Botón Superior Volver */
 .btn-volver {
     background-color: #1e3af3;
     color: #ffffff;
@@ -25,7 +23,6 @@
         color: #ffffff;
     }
 
-/* Tarjeta Contenedora Principal */
 .card-principal {
     background-color: #ffffff;
     border-radius: 20px;
@@ -41,7 +38,6 @@
     letter-spacing: 0.5px;
 }
 
-/* Inputs y Selects Redondeados estilo Figma */
 .form-control-rounded {
     border-radius: 50px !important;
     border: 1px solid #e0e0e0;
@@ -58,7 +54,6 @@
         box-shadow: 0 0 0 3px rgba(30, 58, 243, 0.15);
     }
 
-/* Casilla que se completa sola (Nº Comprobante) */
 .campo-auto,
 .campo-auto:disabled {
     background-color: #e9ecef;
@@ -66,7 +61,6 @@
     cursor: not-allowed;
 }
 
-/* Botones Link para Alta Rápida (+ Nuevo Proveedor / + Nuevo Producto) */
 .btn-link-action {
     background: none;
     border: none;
@@ -83,7 +77,6 @@
         color: #1228c2;
     }
 
-/* Botón Agregar Producto a la Tabla */
 .btn-agregar-item {
     background-color: #1e3af3;
     color: #ffffff;
@@ -99,7 +92,6 @@
         background-color: #1228c2;
     }
 
-/* Tabla de Productos */
 .tabla-modulo {
     width: 100%;
     border-collapse: separate;
@@ -140,7 +132,6 @@
     padding: 0.25rem 0.5rem;
 }
 
-/* Botón Eliminar de la Grilla */
 .btn-eliminar-item {
     background: #ffebee;
     border: 1px solid #ffcdd2;
@@ -160,7 +151,6 @@
         color: #ffffff;
     }
 
-/* Resumen y Bloque de Estado */
 .resumen-linea {
     display: flex;
     justify-content: space-between;
@@ -179,7 +169,6 @@
         font-weight: 800;
     }
 
-/* Badges de Estado */
 .badge-estado {
     padding: 0.35rem 1rem;
     border-radius: 50px;
@@ -203,7 +192,6 @@
     color: #2e7d32;
 }
 
-/* Botonera Inferior */
 .btn-cancelar {
     background-color: #ffe0e0;
     color: #d32f2f;
@@ -239,7 +227,6 @@
         cursor: not-allowed;
     }
 
-/* Texto rojo bajo cada casilla */
 .texto-error {
     color: #e53e3e;
     font-size: 0.8rem;
@@ -247,7 +234,6 @@
     margin-top: 4px;
 }
 
-/* Modal de aviso (mismo estilo que Clientes) */
 .entrega-overlay {
     position: fixed;
     inset: 0;

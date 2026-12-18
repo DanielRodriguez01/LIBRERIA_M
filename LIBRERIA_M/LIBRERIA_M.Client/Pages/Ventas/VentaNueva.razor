@@ -17,7 +17,6 @@
 
 <div class="page-container">
 
-    <!-- Botón de retorno ubicado arriba a la izquierda (igual que en los demás módulos) -->
     <div class="header-acciones-top mb-4">
         <button type="button" class="btn-secundario" @onclick="CancelarVenta">
             <i class="fa-solid fa-arrow-left me-1"></i> Volver al listado
@@ -32,12 +31,9 @@
 
         <div class="card-secundaria">
 
-            <!-- ========================= -->
-            <!-- ENCABEZADO Y DATOS DE VENTA -->
-            <!-- ========================= -->
+           
             <div class="seccion-cabecera">
 
-                <!-- Fila Superior: Cliente, Fecha -->
                 <div class="grid-tres-columnas">
 
                     <div class="campo-grupo">
@@ -67,7 +63,6 @@
 
                 </div>
 
-                <!-- Formas de Pago Modular -->
                 <div class="seccion-formas-pago">
 
                     <div class="label-with-action mb-2">
@@ -113,12 +108,9 @@
 
             </div>
 
-            <!-- ========================= -->
-            <!-- PRODUCTOS Y RESUMEN -->
-            <!-- ========================= -->
+        
             <div class="grid-productos-resumen">
 
-                <!-- Columna Izquierda: Tabla e Ingreso de Productos -->
                 <div class="columna-productos">
 
                     <h3 class="subtitulo-seccion">PRODUCTOS</h3>
@@ -165,7 +157,6 @@
                         </table>
                     </div>
 
-                    <!-- Fila para seleccionar y agregar nuevo producto -->
                     <div class="bar-agregar-producto">
 
                         <div class="select-prod-grow">
@@ -173,7 +164,6 @@
                                 <option value="0">-- Seleccionar Producto --</option>
                                 @foreach (var p in listaProductos)
                                 {
-                                    @* El precio que se muestra es el PRECIO DE VENTA (Precio Sugerido), no el costo *@
                                     <option value="@p.IdProducto">@p.Nombre ($@p.PrecioVenta.ToString("N2"))</option>
                                 }
                             </select>
@@ -193,7 +183,6 @@
 
                 </div>
 
-                <!-- Columna Derecha: Tarjeta de Resumen -->
                 <div class="columna-resumen">
 
                     <div class="card-resumen">
@@ -254,9 +243,7 @@
 
 </div>
 
-<!-- ========================================== -->
-<!-- MODAL DE ALTA RÁPIDA DE NUEVO CLIENTE      -->
-<!-- ========================================== -->
+
 @if (mostrarModalCliente)
 {
     <div class="modal-backdrop">
@@ -279,43 +266,36 @@
                 <div class="modal-cuerpo">
                     <div class="grid-dos-columnas-modal">
 
-                        <!-- Nombre -->
                         <div class="campo-grupo">
                             <label class="form-label">Nombre *</label>
                             <input type="text" class="input-text" placeholder="Ej. Daniel" @bind="nuevoClienteDto.Nombre" required />
                         </div>
 
-                        <!-- Apellido -->
                         <div class="campo-grupo">
                             <label class="form-label">Apellido *</label>
                             <input type="text" class="input-text" placeholder="Ej. Rodriguez" @bind="nuevoClienteDto.Apellido" required />
                         </div>
 
-                        <!-- DNI -->
                         <div class="campo-grupo">
                             <label class="form-label">DNI *</label>
                             <input type="text" class="input-text" placeholder="Sin puntos ni espacios" @bind="nuevoClienteDto.DNI" required />
                         </div>
 
-                        <!-- Teléfono -->
                         <div class="campo-grupo">
                             <label class="form-label">Teléfono</label>
                             <input type="text" class="input-text" placeholder="Ej. 99994444" @bind="nuevoClienteDto.Telefono" />
                         </div>
 
-                        <!-- Email -->
                         <div class="campo-grupo">
                             <label class="form-label">Email</label>
                             <input type="email" class="input-text" placeholder="correo@ejemplo.com" @bind="nuevoClienteDto.Email" />
                         </div>
 
-                        <!-- Dirección -->
                         <div class="campo-grupo">
                             <label class="form-label">Dirección</label>
                             <input type="text" class="input-text" placeholder="Ej. Av. Mayo 111" @bind="nuevoClienteDto.Direccion" />
                         </div>
 
-                        <!-- Tipo de Cliente -->
                         <div class="campo-grupo">
                             <label class="form-label">Tipo de Cliente</label>
                             <select class="input-select" @bind="nuevoClienteDto.TipoCliente" @bind:after="OnTipoClienteModalChanged">
@@ -324,7 +304,6 @@
                             </select>
                         </div>
 
-                        <!-- Descuento (%) -->
                         <div class="campo-grupo">
                             <label class="form-label">Descuento (%)</label>
                             <input type="number" class="input-text" min="0" max="100" disabled="@(!EsNuevoClienteParticular)"
@@ -350,10 +329,7 @@
 
 @if (mostrarConfirmarCancelar)
 {
-    <!-- ========================================== -->
-    <!-- MODAL DE CONFIRMACIÓN: CANCELAR LA VENTA   -->
-    <!-- (mismo estilo que los carteles de Pedidos) -->
-    <!-- ========================================== -->
+   
     <div class="entrega-overlay">
         <div class="entrega-modal" style="max-width: 480px;">
             <div class="entrega-cabecera">
@@ -379,10 +355,7 @@
 
 @if (mostrarAviso)
 {
-    <!-- ========================================== -->
-    <!-- MODAL DE AVISO: validaciones y errores     -->
-    <!-- (mismo estilo que los demás carteles)      -->
-    <!-- ========================================== -->
+   
     <div class="entrega-overlay">
         <div class="entrega-modal" style="max-width: 480px;">
             <div class="entrega-cabecera">
@@ -416,7 +389,6 @@
     private int idProductoSeleccionado = 0;
     private int cantidadAgregar = 1;
     private decimal precioUnitarioAgregar = 0;
-    // Porcentaje de descuento del cliente elegido (solo "Particular"); se aplica a todos los productos de la venta
     private decimal descuentoClienteActual = 0;
 
     private List<FormaPagoModel> listaPagos = new()
@@ -426,7 +398,6 @@
 
     private bool procesando;
 
-    // Cartel de aviso (validaciones y errores)
     private bool mostrarAviso = false;
     private string avisoTitulo = string.Empty;
     private string avisoMensaje = string.Empty;
@@ -435,16 +406,13 @@
     private string avisoClaseIcono = "text-warning";
     private string avisoClaseBoton = "btn-marcar-terminado";
 
-    // Cartel de confirmación para cancelar la venta en curso
     private bool mostrarConfirmarCancelar = false;
 
-    // Estados para el Modal de Nuevo Cliente
     private bool mostrarModalCliente = false;
     private bool guardandoCliente = false;
     private string? mensajeErrorModal;
     private ClienteDto nuevoClienteDto = new();
 
-    // El descuento del nuevo cliente solo se puede definir si es "Particular"
     private bool EsNuevoClienteParticular => nuevoClienteDto.TipoCliente == "Particular";
 
     protected override async Task OnInitializedAsync()
@@ -456,7 +424,7 @@
     {
         try
         {
-            var clientes = await ClienteService.ObtenerClientesAsync();
+            var clientes = await ClienteService.ObtenerClientes();
             listaClientes = clientes ?? new List<ClienteDto>();
 
             var productos = await ProductoService.ObtenerProductos();
@@ -478,12 +446,10 @@
         var prod = listaProductos.FirstOrDefault(p => p.IdProducto == idProductoSeleccionado);
         if (prod != null)
         {
-            // Precio de VENTA (Precio Sugerido), no el costo
             precioUnitarioAgregar = prod.PrecioVenta;
         }
     }
 
-    // Al elegir otro cliente se recalcula el descuento de los productos ya cargados
     private void OnClienteCambiado()
     {
         AplicarDescuentoDelCliente();
@@ -493,7 +459,6 @@
     {
         var cliente = listaClientes.FirstOrDefault(c => c.IdCliente == ventaDto.IdCliente);
 
-        // Solo los clientes "Particular" tienen descuento
         descuentoClienteActual = cliente != null && cliente.TipoCliente == "Particular"
             ? cliente.PorcentajeDescuento
             : 0;
@@ -506,9 +471,7 @@
         AjustarMontoPagoDefecto();
     }
 
-    // ==========================================
-    // CASILLEROS NUMÉRICOS: nunca bajan de 0
-    // ==========================================
+    
     private static void CambiarMonto(FormaPagoModel pago, decimal valor)
     {
         pago.Monto = Math.Max(0m, valor);
@@ -544,7 +507,6 @@
 
         var producto = listaProductos.FirstOrDefault(p => p.IdProducto == idProductoSeleccionado);
 
-        // Precio de VENTA (Precio Sugerido); es el mismo que aplica la base de datos al guardar la venta
         var precio = producto != null ? producto.PrecioVenta : precioUnitarioAgregar;
 
         ventaDto.Detalles.Add(new DetalleVentaCreacionDto
@@ -589,8 +551,7 @@
         }
     }
 
-    // Subtotal de un renglón con el mismo redondeo a 2 decimales que usa la base de datos,
-    // así el total que se muestra coincide con el que se guarda
+   
     private static decimal SubtotalLinea(DetalleVentaCreacionDto item)
     {
         return Math.Round(item.Cantidad * item.PrecioUnitario * (1 - (item.DescuentoPorcentaje / 100m)), 2, MidpointRounding.AwayFromZero);
@@ -622,9 +583,7 @@
         return saldo < 0 ? 0 : saldo;
     }
 
-    // ==========================================
-    // CARTEL DE AVISO (modal)
-    // ==========================================
+    
     private void MostrarAviso(string titulo, string mensaje, string? detalle = null, bool esError = false)
     {
         avisoTitulo = titulo;
@@ -671,7 +630,6 @@
             esError: true);
     }
 
-    // Texto de observaciones de la venta (mismo formato de siempre, con el límite de 300 caracteres de la base)
     private string ArmarObservaciones()
     {
         var texto = $"Fecha: {fechaVenta:dd/MM/yyyy} | Pagos: " + string.Join(", ", listaPagos.Select(p => $"{p.Metodo}: ${p.Monto}"));
@@ -725,10 +683,8 @@
 
         try
         {
-            // El servidor reemplaza el usuario por el de la sesión
             ventaDto.IdUsuario = 1;
 
-            // Cada medio de pago con su propio monto (puede haber más de un renglón del mismo medio)
             ventaDto.MontoEfectivo = listaPagos.Where(p => p.Metodo == "EFECTIVO").Sum(p => p.Monto);
             ventaDto.MontoTransferencia = listaPagos.Where(p => p.Metodo == "TRANSFERENCIA").Sum(p => p.Monto);
             ventaDto.MontoInicialPagado = 0;
@@ -751,15 +707,12 @@
         }
     }
 
-    // ==========================================
-    // CANCELAR LA VENTA EN CURSO
-    // ==========================================
+   
     private void CancelarVenta()
     {
         if (procesando)
             return;
 
-        // Sin productos cargados no hay nada que perder: se vuelve directo al listado
         if (!ventaDto.Detalles.Any())
         {
             Volver();
@@ -780,9 +733,7 @@
         Volver();
     }
 
-    // ==========================================
-    // MÉTODOS PARA MODAL DE NUEVO CLIENTE
-    // ==========================================
+   
     private void AbrirModalNuevoCliente()
     {
         nuevoClienteDto = new ClienteDto();
@@ -796,7 +747,6 @@
         mensajeErrorModal = null;
     }
 
-    // Si el nuevo cliente deja de ser "Particular", el descuento vuelve a 0
     private void OnTipoClienteModalChanged()
     {
         if (!EsNuevoClienteParticular)
@@ -815,7 +765,6 @@
             return;
         }
 
-        // Los clientes "Normal" no tienen descuento
         if (!EsNuevoClienteParticular)
         {
             nuevoClienteDto.PorcentajeDescuento = 0;
@@ -826,13 +775,11 @@
 
         try
         {
-            await ClienteService.CrearClienteAsync(nuevoClienteDto);
+            await ClienteService.CrearCliente(nuevoClienteDto);
 
-            // Reconsultar lista de clientes
-            var clientes = await ClienteService.ObtenerClientesAsync();
+            var clientes = await ClienteService.ObtenerClientes();
             listaClientes = clientes ?? new List<ClienteDto>();
 
-            // Seleccionar automáticamente el cliente recién creado (buscando por DNI)
             var clienteCreado = listaClientes.FirstOrDefault(c => c.DNI == nuevoClienteDto.DNI);
             if (clienteCreado != null)
             {

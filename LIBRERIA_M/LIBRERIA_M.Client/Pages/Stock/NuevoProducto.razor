@@ -2,7 +2,6 @@
 @page "/stock/editar/{IdProducto:int}"
 @rendermode @(new InteractiveWebAssemblyRenderMode(prerender: false))
 
-@* Alta y modificación de productos: solo la Dueña (CU24 y CU26) *@
 @using Microsoft.AspNetCore.Authorization
 @attribute [Authorize(Roles = RolesUsuario.Duena)]
 
@@ -22,7 +21,6 @@
 
 <div class="page-nuevo-producto">
 
-    <!-- Botón de retorno ubicado arriba a la izquierda -->
     <div class="header-acciones-top mb-4">
         <button type="button" class="btn-secundario" @onclick="Volver">
             <i class="fa-solid fa-arrow-left me-1"></i> Volver al listado
@@ -39,7 +37,6 @@
 
             <div class="row">
 
-                <!-- Columna Izquierda -->
                 <div class="col-md-6">
 
                     <div class="mb-4">
@@ -102,7 +99,6 @@
 
                 </div>
 
-                <!-- Columna Derecha -->
                 <div class="col-md-6">
 
                     <div class="card-imagen">
@@ -149,7 +145,6 @@
 
             </div>
 
-            <!-- Compra al proveedor (se habilita cuando el stock aumenta) -->
             <div class="bloque-compra mb-4">
 
                 <h5 class="titulo-bloque-compra">
@@ -233,7 +228,6 @@
 
 @if (mostrarConfirmacion)
 {
-    <!-- MODAL DE CONFIRMACIÓN (mismo estilo que el cambio de estado en Detalle de Pedido) -->
     <div class="entrega-overlay">
         <div class="entrega-modal" style="max-width: 480px;">
             <div class="entrega-cabecera">
@@ -280,20 +274,16 @@
 
     private string? imagenVistaPrevia;
 
-    // Stock que tenía el producto al abrir la pantalla (en el alta es 0).
-    // Sirve para calcular la diferencia y evitar el doble conteo de stock.
+    
     private int stockOriginal = 0;
 
-    // Proveedor elegido para la compra automática
     private int idProveedor = 0;
     private string nombreProveedor = string.Empty;
 
     private bool guardando = false;
 
-    // Errores por casilla (texto rojo debajo de cada una)
     private readonly Dictionary<string, string> errores = new();
 
-    // Aviso en modal (validaciones y errores)
     private bool mostrarAviso = false;
     private bool avisoEsError = false;
     private string avisoTitulo = string.Empty;
@@ -301,7 +291,6 @@
     private string? avisoDetalle;
     private List<string>? avisoLista;
 
-    // Cartel de confirmación
     private bool mostrarConfirmacion = false;
     private string confirmTitulo = string.Empty;
     private string confirmPregunta = string.Empty;
@@ -324,9 +313,7 @@
 
     private bool EsEdicion => IdProducto.HasValue;
 
-    // ==========================================
-    // DIFERENCIA DE STOCK Y COMPRA
-    // ==========================================
+   
 
     private int Diferencia => producto.StockActual - stockOriginal;
 
@@ -336,7 +323,6 @@
 
     private int UnidadesCompra => HayAumento ? Diferencia : 0;
 
-    // El "Precio Unitario" del formulario es el costo de cada unidad
     private decimal CostoUnitario => producto.PrecioUnitario;
 
     private decimal TotalCompra => UnidadesCompra * CostoUnitario;
@@ -381,17 +367,13 @@
         }
     }
 
-    // ==========================================
-    // ERRORES POR CASILLA
-    // ==========================================
+    
 
     private string? Error(string campo) => errores.GetValueOrDefault(campo);
 
     private void LimpiarError(string campo) => errores.Remove(campo);
 
-    // ==========================================
-    // CASILLEROS NUMÉRICOS: nunca bajan de 0
-    // ==========================================
+    
 
     private void CambiarStockActual(int valor)
     {
@@ -411,9 +393,7 @@
         LimpiarError("Precio sugerido");
     }
 
-    // ==========================================
-    // CAMBIO DE PRECIO UNITARIO Y SUGERIDO AUTOMÁTICO
-    // ==========================================
+   
 
     private void OnPrecioUnitarioChanged(decimal nuevoPrecioUnitario)
     {
@@ -428,9 +408,7 @@
         nombreProveedor = nombre;
     }
 
-    // ==========================================
-    // PREPARAR IMAGEN PARA MOSTRAR
-    // ==========================================
+  
 
     private string PrepararImagen(string imagen)
     {
@@ -443,9 +421,7 @@
         return $"data:image/jpeg;base64,{imagen}";
     }
 
-    // ==========================================
-    // SELECCIONAR IMAGEN
-    // ==========================================
+   
 
     private async Task SeleccionarImagen(InputFileChangeEventArgs e)
     {
@@ -498,9 +474,7 @@
         producto.Imagen = imagenVistaPrevia;
     }
 
-    // ==========================================
-    // ESTADO DEL STOCK
-    // ==========================================
+    
 
     private string EstadoCalculado
     {
@@ -526,18 +500,14 @@
         };
     }
 
-    // ==========================================
-    // VOLVER
-    // ==========================================
+    
 
     private void Volver()
     {
         Navigation.NavigateTo("/stock");
     }
 
-    // ==========================================
-    // CARTEL DE AVISO (modal)
-    // ==========================================
+    
 
     private void MostrarAviso(string titulo, string mensaje, string? detalle = null, bool esError = false, List<string>? lista = null)
     {
@@ -549,9 +519,7 @@
         mostrarAviso = true;
     }
 
-    // ==========================================
-    // VALIDAR EL FORMULARIO (todo lo que falte o esté mal, junto)
-    // ==========================================
+  
 
     private List<string> Validar()
     {
@@ -583,9 +551,7 @@
         return errores.Select(e => $"{e.Key}: {e.Value}").ToList();
     }
 
-    // ==========================================
-    // GUARDAR: PRIMERO VALIDA Y MUESTRA EL CARTEL
-    // ==========================================
+   
 
     private void IntentarGuardar()
     {
@@ -616,7 +582,6 @@
         {
             if (producto.StockActual == 0)
             {
-                // Producto nuevo sin stock
                 confirmTitulo = "GUARDAR PRODUCTO";
                 confirmPregunta = "¿Desea crear el producto sin stock?";
                 confirmDetalle = "Se creará el producto sin stock. Cuando compres mercadería podrás agregar stock.";
@@ -626,7 +591,6 @@
             }
             else
             {
-                // Producto nuevo con stock
                 confirmTitulo = "GUARDAR PRODUCTO Y REGISTRAR COMPRA";
                 confirmPregunta = "¿Desea crear el producto y registrar la compra?";
                 confirmDetalle = $"Se creará el producto y se registrará una Compra PENDIENTE de {Unidades(UnidadesCompra)} al proveedor {nombreProveedor} por {total}. Aparecerá en Compras y podrás pagarla desde allí.";
@@ -637,7 +601,6 @@
         }
         else if (HayAumento)
         {
-            // Edición con aumento de stock
             confirmTitulo = "GUARDAR CAMBIOS Y REGISTRAR COMPRA";
             confirmPregunta = "¿Desea guardar los cambios y registrar la compra?";
             confirmDetalle = $"Se guardarán los cambios y el stock pasará de {stockOriginal} a {producto.StockActual}. Las {Unidades(UnidadesCompra)} agregadas se registrarán como Compra PENDIENTE al proveedor {nombreProveedor} por {total}.";
@@ -647,7 +610,6 @@
         }
         else if (HayBaja)
         {
-            // Edición con baja de stock: ajuste de inventario
             confirmTitulo = "AJUSTE DE INVENTARIO";
             confirmPregunta = "¿Desea reducir el stock?";
             confirmDetalle = $"Vas a reducir el stock de {stockOriginal} a {producto.StockActual}. Se toma como ajuste de inventario y NO se registra ninguna compra.";
@@ -657,7 +619,6 @@
         }
         else
         {
-            // Edición sin cambio de stock
             confirmTitulo = "GUARDAR CAMBIOS";
             confirmPregunta = "¿Desea guardar los cambios del producto?";
             confirmDetalle = "Se guardarán los cambios (nombre, precio, etc.). El stock no cambia.";
@@ -675,9 +636,6 @@
         mostrarConfirmacion = false;
     }
 
-    // ==========================================
-    // GUARDAR PRODUCTO (y compra si el stock sube)
-    // ==========================================
 
     private async Task ConfirmarGuardado()
     {

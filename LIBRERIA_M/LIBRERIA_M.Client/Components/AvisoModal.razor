@@ -1,7 +1,3 @@
-@* Modal reutilizable de aviso / éxito / error / confirmación (mismo estilo que Clientes y Stock).
-   Uso: <AvisoModal Visible="mostrar" Titulo="..." Mensaje="..." Tipo="Exito" OnCerrar="Cerrar" />
-   Tipo: Advertencia (por defecto), Error, Exito, Peligro (confirmar algo delicado), Confirmar (acción normal).
-   Con MostrarCancelar="true" y OnAceptar se usa como pregunta de confirmación. *@
 
 @if (Visible)
 {
@@ -73,6 +69,5 @@
 
     private Task Cerrar() => OnCerrar.InvokeAsync();
 
-    // Sin OnAceptar (un simple aviso), el botón principal solo cierra
     private Task Aceptar() => OnAceptar.HasDelegate ? OnAceptar.InvokeAsync() : OnCerrar.InvokeAsync();
 }

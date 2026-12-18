@@ -11,7 +11,7 @@
 
 <PageTitle>Detalle de Ventas - Librería</PageTitle>
 
-<!-- Carga de html2pdf.js -->
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 
 <div class="page-container">
@@ -39,9 +39,7 @@
             }
             else
             {
-                <!-- ========================= -->
-                <!-- Cabecera de Comprobante -->
-                <!-- ========================= -->
+               
                 <div class="factura-header">
                     <div class="factura-titulo-grupo">
                         <h2>Comprobante @venta.NumeroFactura</h2>
@@ -60,12 +58,9 @@
                     </div>
                 </div>
 
-                <!-- ========================= -->
-                <!-- Cuerpo / Información y Tabla -->
-                <!-- ========================= -->
+               
                 <div class="factura-grid">
 
-                    <!-- Columna Izquierda: Datos del Cliente y Venta -->
                     <div class="factura-info-cliente">
                         <div class="info-grupo">
                             <label>CLIENTE:</label>
@@ -101,7 +96,6 @@
                         }
                     </div>
 
-                    <!-- Columna Derecha: Detalle de Productos y Totales -->
                     <div class="factura-tabla-seccion">
 
                         <div class="tabla-container">
@@ -139,7 +133,6 @@
                             </table>
                         </div>
 
-                        <!-- Panel de Totales -->
                         <div class="factura-totales">
                             <div class="total-fila">
                                 <span>SUBTOTAL:</span>
@@ -171,11 +164,9 @@
     private VentaDetalleCompletoDto? venta;
     private bool cargando = true;
 
-    // Subtotal sin descuento: suma de Cantidad x Precio unitario de cada renglón
     private decimal SubtotalSinDescuento =>
         venta?.Detalles?.Sum(d => d.Cantidad * d.PrecioUnitario) ?? 0m;
 
-    // Descuento: diferencia entre el subtotal sin descuento y lo que suman los renglones ya con descuento
     private decimal MontoDescuento
     {
         get
@@ -185,7 +176,6 @@
         }
     }
 
-    // Texto de entrega del comprobante: retiro en el local o dirección y horario del envío
     private string TextoEntrega
     {
         get
@@ -201,7 +191,6 @@
         }
     }
 
-    // Horario con AM/PM (por ejemplo "2:30 PM")
     private static string FormatearHorario(TimeSpan horario)
     {
         return DateTime.Today.Add(horario).ToString("h:mm tt", CultureInfo.InvariantCulture);
@@ -303,7 +292,6 @@
         await JS.InvokeVoidAsync("window.print");
     }
 
-    // Estados vigentes de la venta: PENDIENTE, PARCIAL y PAGADO
     private string ObtenerClaseEstado(string estado)
     {
         return (estado ?? string.Empty).Trim().ToUpperInvariant() switch

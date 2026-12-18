@@ -1,6 +1,4 @@
-﻿/* ==========================================
-   ESTRUCTURA GENERAL Y CONTENEDORES
-   ========================================== */
+﻿
 .page-container {
     padding: 1.5rem;
     max-width: 1400px;
@@ -13,8 +11,7 @@
     margin-bottom: 1rem;
 }
 
-/* BOTÓN DE RETORNO: píldora azul, igual que en los demás módulos.
-   Está dentro de .no-print, por lo que no sale al imprimir ni en el PDF. */
+
 .btn-volver {
     background-color: #2F54EB;
     color: #ffffff;
@@ -57,7 +54,6 @@
     gap: 1.5rem;
 }
 
-/* ESTADOS DE CARGA Y ERROR */
 .cargando-container,
 .error-container {
     padding: 3rem 1rem;
@@ -70,9 +66,7 @@
     color: #ef4444;
 }
 
-/* ==========================================
-   CABECERA DE FACTURA / COMPROBANTE
-   ========================================== */
+
 .factura-header {
     background-color: #ffffff;
     border: 1px solid #e2e8f0;
@@ -99,7 +93,6 @@
         letter-spacing: 0.025em;
     }
 
-/* BADGES DE ESTADO (PAGADO, PARCIAL, PENDIENTE) */
 .badge-estado {
     padding: 0.35rem 0.75rem;
     border-radius: 20px;
@@ -125,7 +118,6 @@
     color: #b91c1c;
 }
 
-/* ACCIONES (PDF, IMPRIMIR) */
 .factura-acciones {
     display: flex;
     gap: 0.75rem;
@@ -153,9 +145,7 @@
         color: #0f172a;
     }
 
-/* ==========================================
-   GRID DE DETALLE Y DATOS DEL CLIENTE
-   ========================================== */
+
 .factura-grid {
     display: grid;
     grid-template-columns: 280px 1fr;
@@ -168,7 +158,6 @@
     }
 }
 
-/* COLUMNA IZQUIERDA: INFORMACIÓN CLIENTE */
 .factura-info-cliente {
     background-color: #ffffff;
     border: 1px solid #e2e8f0;
@@ -202,7 +191,6 @@
         color: #334155;
     }
 
-/* COLUMNA DERECHA: TABLA Y TOTALES */
 .factura-tabla-seccion {
     display: flex;
     flex-direction: column;
@@ -251,7 +239,6 @@
     font-style: italic;
 }
 
-/* PANEL DE TOTALES */
 .factura-totales {
     background-color: #ffffff;
     border: 1px solid #e2e8f0;
@@ -299,7 +286,6 @@
         white-space: nowrap;
     }
 
-/* UTILIDADES Y ALINEACIÓN */
 .text-center {
     text-align: center;
 }
@@ -308,9 +294,7 @@
     text-align: right;
 }
 
-/* ==========================================
-   ESTILOS EXCLUSIVOS PARA IMPRESIÓN (@media print)
-   ========================================== */
+
 @media print {
     .no-print {
         display: none !important;
@@ -345,9 +329,7 @@
     }
 }
 
-/* ==========================================
-   ESTILOS EXCLUSIVOS PARA CLON PDF
-   ========================================== */
+
 .contenedor-pdf-aislado {
     width: 700px !important;
     max-width: 700px !important;

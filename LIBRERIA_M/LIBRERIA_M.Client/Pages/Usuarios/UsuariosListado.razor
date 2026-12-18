@@ -4,7 +4,6 @@
 @using Microsoft.AspNetCore.Authorization
 @using LIBRERIA_M.Client.Services
 
-@* Administración de usuarios: solo la Dueña (CU04 a CU06) *@
 @attribute [Authorize(Roles = RolesUsuario.Duena)]
 
 @inject UsuarioService UsuarioService
@@ -15,10 +14,8 @@
 
 <div class="page-container">
 
-    <!-- TÍTULO DE LA VISTA -->
     <h1 class="titulo-modulo">USUARIOS (LISTADO)</h1>
 
-    <!-- MENSAJES GLOBALES -->
     @if (!string.IsNullOrEmpty(mensajeError))
     {
         <div class="alert alert-danger alert-dismissible fade show mb-4 shadow-sm" role="alert">
@@ -37,10 +34,8 @@
         </div>
     }
 
-    <!-- CARD CONTENEDORA PRINCIPAL -->
     <div class="card-principal">
 
-        <!-- TOOLBAR: BUSCADOR -->
         <div class="toolbar-acciones">
             <div class="contenedor-busqueda">
                 <i class="fa-solid fa-magnifying-glass icono-busqueda"></i>
@@ -58,7 +53,6 @@
             Las cuentas nuevas se crean desde la pantalla de Registro, con el código de autorización.
         </p>
 
-        <!-- FILTROS POR ESTADO -->
         <div class="filtros">
             <span class="titulo-filtro">Filtrar por estado:</span>
             <div class="grupo-filtros">
@@ -77,7 +71,6 @@
             </div>
         </div>
 
-        <!-- TABLA -->
         @if (cargando)
         {
             <div class="sin-registros">
@@ -138,7 +131,6 @@
                                             <i class="fa-solid fa-pen-to-square"></i>
                                         </button>
 
-                                        @* Nadie puede desactivar su propia cuenta: no se muestra el botón en su fila *@
                                         @if (u.IdUsuario != idUsuarioSesion)
                                         {
                                             @if (u.Estado)
@@ -167,7 +159,6 @@
             </div>
         }
 
-        <!-- PAGINACIÓN -->
         <div class="pie-tabla">
             <span class="info-registros">
                 Mostrando @UsuariosPaginados.Count() de @UsuariosFiltradosBase.Count() usuarios
@@ -203,7 +194,6 @@
 
 </div>
 
-<!-- MODAL DE CONFIRMACIÓN (desactivar / reactivar) -->
 @if (usuarioAConfirmar != null)
 {
     <div class="modal-fondo" @onclick="CerrarModal">
@@ -256,7 +246,6 @@
     private int paginaActual = 1;
     private const int registrosPorPagina = 5;
 
-    // Modal de confirmación
     private UsuarioAdminDto? usuarioAConfirmar = null;
     private bool esDesactivar = true;
 
@@ -273,7 +262,7 @@
 
         try
         {
-            listaUsuarios = await UsuarioService.ObtenerUsuariosAsync();
+            listaUsuarios = await UsuarioService.ObtenerUsuarios();
             AjustarPaginaActual();
         }
         catch (Exception ex)
@@ -286,9 +275,6 @@
         }
     }
 
-    // ==========================================
-    // FILTROS, BÚSQUEDA Y PAGINACIÓN
-    // ==========================================
 
     private IEnumerable<UsuarioAdminDto> UsuariosFiltradosBase
     {
@@ -412,9 +398,6 @@
             : "btn-pagina";
     }
 
-    // ==========================================
-    // ROL
-    // ==========================================
 
     private static string TextoRol(UsuarioAdminDto usuario)
     {
@@ -427,10 +410,6 @@
             ? "badge-estado rol-duena"
             : "badge-estado rol-empleada";
     }
-
-    // ==========================================
-    // DESACTIVAR / REACTIVAR (con modal propio)
-    // ==========================================
 
     private void AbrirModal(UsuarioAdminDto usuario, bool desactivar)
     {
@@ -463,12 +442,12 @@
         {
             if (desactivar)
             {
-                await UsuarioService.DesactivarUsuarioAsync(usuario.IdUsuario);
+                await UsuarioService.DesactivarUsuario(usuario.IdUsuario);
                 mensajeExito = $"{nombreCompleto} fue desactivado/a correctamente.";
             }
             else
             {
-                await UsuarioService.ReactivarUsuarioAsync(usuario.IdUsuario);
+                await UsuarioService.ReactivarUsuario(usuario.IdUsuario);
                 mensajeExito = $"{nombreCompleto} fue reactivado/a correctamente.";
             }
 

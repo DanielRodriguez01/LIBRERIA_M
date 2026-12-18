@@ -10,9 +10,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace LIBRERIA_M.Controllers
 {
-    // Todo el controlador exige sesión iniciada (Dueña o Empleada).
-    // Cancelar un pedido: solo la Dueña (CU47).
-    // El usuario que crea o entrega un pedido se toma SIEMPRE del token (RNF12).
+    
     [Authorize]
     [ApiController]
     [Route("api/[controller]")]
@@ -25,10 +23,7 @@ namespace LIBRERIA_M.Controllers
             _pedidoRepository = pedidoRepository;
         }
 
-        // ==========================================
-        // VALIDACIÓN DE LA MODALIDAD DE ENTREGA
-        // Devuelve null si es válida, o el mensaje de error.
-        // ==========================================
+        
         private static string? ValidarEntrega(string? tipoEntrega, string? direccionEntrega, TimeSpan? horarioEntrega)
         {
             var tipo = (tipoEntrega ?? "RETIRO").Trim().ToUpperInvariant();
@@ -48,9 +43,7 @@ namespace LIBRERIA_M.Controllers
             return null;
         }
 
-        // ==========================================
-        // 1. LISTADOS Y CONSULTAS
-        // ==========================================
+        
 
         [HttpGet]
         public async Task<IActionResult> ListarPedidos(
@@ -94,9 +87,7 @@ namespace LIBRERIA_M.Controllers
             return Ok(historial);
         }
 
-        // ==========================================
-        // 2. ESCRITURA Y EDICIÓN
-        // ==========================================
+        
 
         [HttpPost]
         public async Task<IActionResult> InsertarPedido([FromBody] CrearPedidoDTO dto)
@@ -104,7 +95,6 @@ namespace LIBRERIA_M.Controllers
             if (!ModelState.IsValid)
                 return BadRequest(ModelState);
 
-            // El usuario sale del token; lo que mande la pantalla (hoy un 1 fijo) se ignora.
             var idUsuario = User.ObtenerIdUsuario();
             if (idUsuario <= 0)
                 return Unauthorized(new { mensaje = "La sesión no es válida. Iniciá sesión nuevamente." });
@@ -160,8 +150,6 @@ namespace LIBRERIA_M.Controllers
             }
         }
 
-        // Cambia la modalidad de entrega (Retira en local / Enviar pedido)
-        // Solo pedidos Pendiente o Terminado (lo controla el procedimiento almacenado).
         [HttpPut("{id:int}/entrega")]
         public async Task<IActionResult> ActualizarEntregaPedido(int id, [FromBody] ActualizarEntregaPedidoDTO dto)
         {
@@ -197,9 +185,7 @@ namespace LIBRERIA_M.Controllers
             }
         }
 
-        // ==========================================
-        // 3. CAMBIOS DE ESTADO DE FLUJO
-        // ==========================================
+      
 
         [HttpPut("{id:int}/terminar")]
         public async Task<IActionResult> TerminarPedido(int id)
@@ -215,14 +201,12 @@ namespace LIBRERIA_M.Controllers
             }
         }
 
-        // Entrega el pedido, genera la venta y registra el pago (Efectivo / Transferencia)
         [HttpPut("{id:int}/entregar")]
         public async Task<IActionResult> EntregarPedido(int id, [FromBody] EntregarPedidoDTO dto)
         {
             if (!ModelState.IsValid)
                 return BadRequest(ModelState);
 
-            // La venta y los pagos quedan a nombre de quien entrega (usuario del token).
             var idUsuario = User.ObtenerIdUsuario();
             if (idUsuario <= 0)
                 return Unauthorized(new { mensaje = "La sesión no es válida. Iniciá sesión nuevamente." });
@@ -240,7 +224,6 @@ namespace LIBRERIA_M.Controllers
             }
         }
 
-        // SOLO DUEÑA
         [Authorize(Roles = RolesUsuario.Duena)]
         [HttpPut("{id:int}/cancelar")]
         public async Task<IActionResult> CancelarPedido(int id)

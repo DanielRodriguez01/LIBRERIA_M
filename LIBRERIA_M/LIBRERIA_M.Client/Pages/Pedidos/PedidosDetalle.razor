@@ -52,7 +52,6 @@
             <div class="grupo-botones-flujo">
                 @if (pedido.Estado?.ToUpper() != "CANCELADO" && pedido.Estado?.ToUpper() != "ENTREGADO")
                 {
-                    @* Cancelar pedidos: solo la Dueña (CU47) *@
                     <AuthorizeView Roles="@RolesUsuario.Duena">
                         <button class="btn-accion btn-cancelar-pedido" @onclick="AbrirModalCancelar">
                             <i class="fa-solid fa-square-xmark"></i> CANCELAR PEDIDO
@@ -128,7 +127,6 @@
                             </div>
                         </div>
 
-                        @* La modalidad de entrega se puede cambiar mientras el pedido esté PENDIENTE o TERMINADO *@
                         @if (PuedeEditar)
                         {
                             <div class="mt-3">
@@ -223,7 +221,6 @@
                         </table>
                     </div>
 
-                    @* Edición de productos: solo mientras el pedido esté PENDIENTE o TERMINADO *@
                     @if (PuedeEditar)
                     {
                         <div class="editar-zona mt-3">
@@ -246,7 +243,6 @@
                                         <option value="0">-- Seleccionar Producto --</option>
                                         @foreach (var p in listaProductos)
                                         {
-                                            @* El precio que se muestra es el PRECIO DE VENTA (Precio Sugerido), no el costo *@
                                             <option value="@p.IdProducto">@p.Nombre (@p.PrecioVenta.ToString("C", formatoMoneda))</option>
                                         }
                                     </select>
@@ -348,7 +344,6 @@
 
         @if (mostrarModalTerminar)
         {
-            <!-- MODAL PERSONALIZADO: MARCAR COMO TERMINADO -->
             <div class="entrega-overlay">
                 <div class="entrega-modal" style="max-width: 480px;">
                     <div class="entrega-cabecera">
@@ -374,7 +369,6 @@
 
         @if (mostrarModalConfirmarEntrega)
         {
-            <!-- MODAL PERSONALIZADO: RECONFIRMAR ANTES DE ABRIR VENTA -->
             <div class="entrega-overlay">
                 <div class="entrega-modal" style="max-width: 480px;">
                     <div class="entrega-cabecera">
@@ -400,7 +394,6 @@
 
         @if (mostrarModalCancelar)
         {
-            <!-- MODAL PERSONALIZADO: CANCELAR PEDIDO -->
             <div class="entrega-overlay">
                 <div class="entrega-modal" style="max-width: 480px;">
                     <div class="entrega-cabecera">
@@ -426,9 +419,7 @@
 
         @if (mostrarModalEditarEntrega)
         {
-            <!-- ==========================================================
-                 MODAL: MODIFICAR LA MODALIDAD DE ENTREGA DEL PEDIDO
-            ========================================================== -->
+           
             <div class="entrega-overlay">
                 <div class="entrega-modal" style="max-width: 600px;">
 
@@ -519,9 +510,6 @@
 
         @if (mostrarModalEntrega)
         {
-            <!-- ==========================================================
-                 MODAL: REGISTRAR LA VENTA Y ENTREGAR EL PEDIDO
-            ========================================================== -->
             <div class="entrega-overlay">
                 <div class="entrega-modal">
 
@@ -672,7 +660,6 @@
     private bool cargando = true;
     private string? mensajeExito;
 
-    // Modales de confirmación y entrega
     private bool mostrarModalTerminar = false;
     private bool mostrarModalCancelar = false;
     private bool mostrarModalConfirmarEntrega = false;
@@ -683,7 +670,6 @@
     private decimal? montoEfectivo = 0m;
     private decimal? montoTransferencia = 0m;
 
-    // Edición de productos del pedido
     private bool modoEdicion = false;
     private bool procesandoAgregar = false;
     private string? mensajeErrorEdicion;
@@ -691,18 +677,16 @@
     private int idProductoSeleccionado = 0;
     private int cantidadAgregar = 1;
 
-    // Edición de la modalidad de entrega (Retira en local / Enviar pedido)
     private bool mostrarModalEditarEntrega = false;
     private bool guardandoEntregaEdicion = false;
     private string? mensajeErrorEditarEntrega;
     private string edTipoEntrega = "RETIRO";
     private string edDireccion = string.Empty;
-    private int edHora = 0;        // 0 = sin elegir, 1 a 12
-    private int edMinuto = -1;     // -1 = sin elegir, 0 a 55
+    private int edHora = 0;        
+    private int edMinuto = -1;     
     private string edPeriodo = "AM";
     private readonly int[] minutosDisponibles = Enumerable.Range(0, 12).Select(i => i * 5).ToArray();
 
-    // Solo se pueden editar los productos de un pedido PENDIENTE o TERMINADO
     private bool PuedeEditar
     {
         get
@@ -712,11 +696,9 @@
         }
     }
 
-    // Modalidad de entrega del pedido
     private bool EsEnvio => string.Equals(pedido?.TipoEntrega, "ENVIO", StringComparison.OrdinalIgnoreCase);
     private bool EdEsEnvio => edTipoEntrega == "ENVIO";
 
-    // Muestra el horario con AM/PM (por ejemplo "2:30 PM")
     private static string FormatearHorario(TimeSpan? horario)
     {
         return horario.HasValue
@@ -724,7 +706,6 @@
             : "-";
     }
 
-    // Descuento del pedido
     private decimal PorcentajeDescuentoPedido => pedido?.PorcentajeDescuento ?? 0m;
 
     private static decimal TotalLineaConDescuento(DetallePedidoDTO d, decimal porcentaje)
@@ -784,7 +765,6 @@
         await CargarDetallePedido();
     }
 
-    // mostrarCargando = false recarga los datos sin ocultar la pantalla (se usa al agregar productos)
     private async Task CargarDetallePedido(bool mostrarCargando = true)
     {
         if (mostrarCargando) cargando = true;
@@ -814,7 +794,6 @@
             cargando = false;
         }
 
-        // Si el pedido ya no es editable (entregado o cancelado) se cierra el modo edición
         if (!PuedeEditar)
         {
             modoEdicion = false;
@@ -822,7 +801,6 @@
         }
     }
 
-    // --- MÉTODOS DE EDICIÓN DE PRODUCTOS ---
     private async Task AlternarEdicion()
     {
         if (!PuedeEditar) return;
@@ -830,7 +808,6 @@
         mensajeErrorEdicion = null;
         modoEdicion = !modoEdicion;
 
-        // La lista de productos se carga la primera vez que se activa la edición
         if (modoEdicion && !listaProductos.Any())
         {
             await CargarProductos();
@@ -872,8 +849,7 @@
 
         try
         {
-            // Si el servidor rechaza la operación (por ejemplo, stock insuficiente),
-            // lanza una excepción con el mensaje real
+            
             await PedidoService.AgregarProductoAPedido(new AgregarDetallePedidoDTO
             {
                 IdPedido = IdPedido,
@@ -884,7 +860,6 @@
             idProductoSeleccionado = 0;
             cantidadAgregar = 1;
 
-            // Recarga el pedido para ver los productos y el total recalculado
             await CargarDetallePedido(false);
         }
         catch (Exception ex)
@@ -897,12 +872,10 @@
         }
     }
 
-    // --- MÉTODOS MODAL EDITAR MODALIDAD DE ENTREGA ---
     private void AbrirModalEditarEntrega()
     {
         if (pedido == null || !PuedeEditar) return;
 
-        // Se parte de lo que ya tiene guardado el pedido
         edTipoEntrega = EsEnvio ? "ENVIO" : "RETIRO";
         edDireccion = pedido.DireccionEntrega ?? string.Empty;
 
@@ -914,7 +887,6 @@
             var hora12 = hora24 % 12;
             edHora = hora12 == 0 ? 12 : hora12;
 
-            // Los minutos del selector van de a 5
             edMinuto = Math.Min(55, (int)(Math.Round(horario.Minutes / 5.0) * 5));
         }
         else
@@ -947,7 +919,6 @@
         mensajeErrorEditarEntrega = null;
     }
 
-    // Convierte hora (1-12) + minutos + AM/PM al formato de 24 horas que guarda la base
     private TimeSpan? ConstruirHorarioEdicion()
     {
         if (edHora < 1 || edHora > 12 || edMinuto < 0)
@@ -971,7 +942,6 @@
             TipoEntrega = edTipoEntrega
         };
 
-        // Si se envía, la dirección y el horario son obligatorios
         if (EdEsEnvio)
         {
             if (string.IsNullOrWhiteSpace(edDireccion))
@@ -995,7 +965,6 @@
 
         try
         {
-            // Si el servidor rechaza el cambio, lanza una excepción con el mensaje real
             await PedidoService.ActualizarEntregaPedido(IdPedido, dto);
 
             mostrarModalEditarEntrega = false;
@@ -1013,7 +982,6 @@
         }
     }
 
-    // --- MÉTODOS MODAL TERMINAR ---
     private void AbrirModalTerminar() => mostrarModalTerminar = true;
     private void CerrarModalTerminar()
     {
@@ -1037,7 +1005,6 @@
         }
     }
 
-    // --- MÉTODOS MODAL CONFIRMAR ENTREGA Y ABRIR VENTA ---
     private void AbrirModalConfirmarEntrega() => mostrarModalConfirmarEntrega = true;
     private void CerrarModalConfirmarEntrega() => mostrarModalConfirmarEntrega = false;
 
@@ -1074,15 +1041,13 @@
 
             mostrarModalEntrega = false;
 
-            // Con la venta ya registrada se va directo al detalle de la venta (comprobante),
-            // donde se puede imprimir o descargar el PDF
+            
             if (resultado?.IdVenta is int idVenta && idVenta > 0)
             {
                 Navigation.NavigateTo($"/ventas/{idVenta}");
                 return;
             }
 
-            // Si por algún motivo no llegó el id de la venta, se queda en el pedido con el mensaje
             if (resultado != null && !string.IsNullOrEmpty(resultado.NumeroFactura))
             {
                 var estadoVenta = resultado.EstadoVenta?.ToUpper() == "PAGADO" ? "PAGADA" : (resultado.EstadoVenta ?? "").ToUpper();
@@ -1105,7 +1070,6 @@
         }
     }
 
-    // --- MÉTODOS MODAL CANCELAR ---
     private void AbrirModalCancelar() => mostrarModalCancelar = true;
     private void CerrarModalCancelar()
     {
@@ -1121,7 +1085,6 @@
             var exito = await PedidoService.CancelarPedido(IdPedido);
             mostrarModalCancelar = false;
 
-            // Al cancelar correctamente se vuelve al listado, donde el pedido aparece en gris
             if (exito) Navigation.NavigateTo("/pedidos");
             else mensajeExito = "Error al cancelar el pedido.";
         }

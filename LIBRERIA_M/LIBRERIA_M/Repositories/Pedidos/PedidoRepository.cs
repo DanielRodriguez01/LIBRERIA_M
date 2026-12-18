@@ -17,9 +17,6 @@ namespace LIBRERIA_M.Repositories.Pedido
             _connectionFactory = connectionFactory;
         }
 
-        // ==========================================
-        // 1. LISTADOS Y CONSULTAS
-        // ==========================================
 
         public async Task<IEnumerable<LIBRERIA_M.Models.Pedidos.PedidoListadoDto>> ListarPedidos(string? estado = null, DateTime? fechaDesde = null, DateTime? fechaHasta = null, string? buscar = null)
         {
@@ -85,9 +82,6 @@ namespace LIBRERIA_M.Repositories.Pedido
                 commandType: CommandType.StoredProcedure);
         }
 
-        // ==========================================
-        // 2. ESCRITURA Y EDICIÓN
-        // ==========================================
 
         private class ResultadoInsertarPedido
         {
@@ -189,9 +183,6 @@ namespace LIBRERIA_M.Repositories.Pedido
                 commandType: CommandType.StoredProcedure);
         }
 
-        // ==========================================
-        // 3. CAMBIOS DE ESTADO DE FLUJO
-        // ==========================================
 
         public async Task TerminarPedido(int idPedido)
         {
@@ -207,9 +198,6 @@ namespace LIBRERIA_M.Repositories.Pedido
         {
             using var connection = _connectionFactory.CreateConnection();
 
-            // sp_EntregarPedido devuelve mas de un conjunto de resultados
-            // (sp_InsertarVenta devuelve el suyo). El que interesa es el ultimo.
-            // IdUsuario = la persona que entrega (viene del token, lo completa el controlador).
             using var grids = await connection.QueryMultipleAsync(
                 "sp_EntregarPedido",
                 new

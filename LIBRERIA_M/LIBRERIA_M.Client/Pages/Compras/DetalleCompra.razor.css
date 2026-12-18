@@ -1,11 +1,9 @@
-﻿/* Layout General */
-.page-container {
+﻿.page-container {
     padding: 1.5rem;
     background-color: #f8f9fa;
     min-height: 100vh;
 }
 
-/* Header Superior */
 .header-acciones-top {
     display: flex;
     justify-content: space-between;
@@ -21,7 +19,6 @@
     text-transform: uppercase;
 }
 
-/* Botón Volver al Listado */
 .btn-secundario {
     background-color: #1e3af3;
     color: #ffffff;
@@ -41,7 +38,6 @@
         color: #ffffff;
     }
 
-/* Tarjetas */
 .card-principal {
     background-color: #ffffff;
     border-radius: 20px;
@@ -58,7 +54,6 @@
     text-transform: uppercase;
 }
 
-/* Badges de Estado */
 .badge-estado {
     padding: 0.35rem 1rem;
     border-radius: 50px;
@@ -83,7 +78,6 @@
     color: #ef6c00;
 }
 
-/* Tabla de Productos */
 .tabla-modulo {
     width: 100%;
     border-collapse: separate;
@@ -124,7 +118,6 @@
     color: #333333;
 }
 
-/* Botón Registrar Pago */
 .btn-principal {
     background-color: #2e7d32;
     color: #ffffff;
@@ -144,7 +137,6 @@
         color: #ffffff;
     }
 
-/* Estado Sin Registros */
 .sin-registros {
     text-align: center;
     padding: 2rem;

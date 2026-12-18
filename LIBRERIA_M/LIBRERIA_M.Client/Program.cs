@@ -5,21 +5,15 @@ using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
 
 var builder = WebAssemblyHostBuilder.CreateDefault(args);
 
-// ============================================================
-// LOGIN: sesión, estado de autenticación y manejador de tokens
-// ============================================================
 builder.Services.AddAuthorizationCore();
 builder.Services.AddCascadingAuthenticationState();
 
-// AuthService guarda la sesión en memoria (el JWT vive solo acá, nunca en localStorage).
 builder.Services.AddScoped<AuthService>();
 
-// Le informa a Blazor quién inició sesión y con qué rol.
 builder.Services.AddScoped<CustomAuthStateProvider>();
 builder.Services.AddScoped<AuthenticationStateProvider>(sp => sp.GetRequiredService<CustomAuthStateProvider>());
 
-// El HttpClient que usan TODOS los servicios existentes (ClienteService, VentaService, etc.)
-// ahora agrega solo el token a cada pedido y, si vence, lo renueva.
+
 builder.Services.AddScoped(sp =>
 {
     var manejador = new AuthorizationMessageHandler(
@@ -34,7 +28,6 @@ builder.Services.AddScoped(sp =>
         BaseAddress = new Uri(builder.HostEnvironment.BaseAddress)
     };
 });
-// ============================================================
 
 builder.Services.AddScoped<ClienteService>();
 builder.Services.AddScoped<ProductoService>();

@@ -1,6 +1,5 @@
 ﻿namespace LIBRERIA_M.Models.Auth
 {
-    /// Datos del usuario que se devuelven al navegador (sin contraseña).
     public class UsuarioSesionDto
     {
         public int IdUsuario { get; set; }
@@ -11,7 +10,6 @@
 
         public string Email { get; set; } = string.Empty;
 
-        /// "Duena" o "Empleada" (ver RolesUsuario).
         public string Rol { get; set; } = string.Empty;
     }
 }

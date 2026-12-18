@@ -8,8 +8,7 @@ using Microsoft.Data.SqlClient;
 
 namespace LIBRERIA_M.Controllers
 {
-    /// Administración de usuarios: SOLO la Dueña (CU04 a CU06).
-    /// Si la Empleada llama a cualquier endpoint de este controlador, la API responde 403.
+    
     [ApiController]
     [Route("api/[controller]")]
     [Authorize(Roles = RolesUsuario.Duena)]
@@ -24,17 +23,13 @@ namespace LIBRERIA_M.Controllers
             _passwordHasher = passwordHasher;
         }
 
-        // ==========================================
-        // 1. CONSULTAS
-        // ==========================================
-
-        /// Todas las personas (activas e inactivas). Nunca incluye contraseñas.
+       
         [HttpGet]
         public async Task<IActionResult> Listar()
         {
             try
             {
-                var usuarios = await _usuarios.ListarAsync();
+                var usuarios = await _usuarios.Listar();
                 return Ok(usuarios.Select(ConstruirDto).ToList());
             }
             catch (SqlException)
@@ -48,7 +43,7 @@ namespace LIBRERIA_M.Controllers
         {
             try
             {
-                var usuario = await _usuarios.ObtenerPorIdAsync(id);
+                var usuario = await _usuarios.ObtenerPorId(id);
 
                 if (usuario == null)
                 {
@@ -63,11 +58,8 @@ namespace LIBRERIA_M.Controllers
             }
         }
 
-        // ==========================================
-        // 2. MODIFICAR (CU05)
-        // ==========================================
+        
 
-        /// Modifica nombre, apellido, correo y rol. La contraseña NO se cambia por acá.
         [HttpPut("{id:int}")]
         public async Task<IActionResult> Actualizar(int id, [FromBody] ActualizarUsuarioDto dto)
         {
@@ -94,10 +86,9 @@ namespace LIBRERIA_M.Controllers
 
             try
             {
-                // Nadie puede cambiarse a sí misma el tipo de cuenta: su sesión actual seguiría con el rol viejo.
                 if (id == idActual)
                 {
-                    var actual = await _usuarios.ObtenerPorIdAsync(id);
+                    var actual = await _usuarios.ObtenerPorId(id);
 
                     if (actual != null && ConvertirATipoCuenta(RolesUsuario.DesdeBase(actual.Rol)) != tipoCuenta)
                     {
@@ -105,7 +96,7 @@ namespace LIBRERIA_M.Controllers
                     }
                 }
 
-                var (usuario, error) = await _usuarios.ActualizarAsync(id, nombre, apellido, email, tipoCuenta);
+                var (usuario, error) = await _usuarios.Actualizar(id, nombre, apellido, email, tipoCuenta);
 
                 if (usuario == null)
                 {
@@ -120,12 +111,8 @@ namespace LIBRERIA_M.Controllers
             }
         }
 
-        // ==========================================
-        // 3. RESTABLECER CONTRASEÑA (CU05)
-        // ==========================================
-
-        /// La Dueña define una contraseña nueva para OTRA persona. Se le cierran sus sesiones abiertas.
-        /// Para cambiar la propia contraseña existe PUT api/auth/password.
+       
+        
         [HttpPut("{id:int}/password")]
         public async Task<IActionResult> RestablecerPassword(int id, [FromBody] RestablecerPasswordDto dto)
         {
@@ -161,10 +148,9 @@ namespace LIBRERIA_M.Controllers
 
             try
             {
-                // Se guarda el hash, nunca la contraseña.
                 var hash = _passwordHasher.HashPassword(new Usuario(), nueva);
 
-                var error = await _usuarios.CambiarPasswordAsync(id, hash);
+                var error = await _usuarios.CambiarPassword(id, hash);
 
                 if (error != null)
                 {
@@ -179,11 +165,8 @@ namespace LIBRERIA_M.Controllers
             }
         }
 
-        // ==========================================
-        // 4. DESACTIVAR Y REACTIVAR (CU06)
-        // ==========================================
+        
 
-        /// Baja lógica. La base impide desactivarse a sí misma y dejar el sistema sin Dueña activa.
         [HttpPatch("{id:int}/desactivar")]
         public async Task<IActionResult> Desactivar(int id)
         {
@@ -195,7 +178,7 @@ namespace LIBRERIA_M.Controllers
 
             try
             {
-                var (usuario, error) = await _usuarios.DesactivarAsync(id, idActual);
+                var (usuario, error) = await _usuarios.Desactivar(id, idActual);
 
                 if (usuario == null)
                 {
@@ -215,7 +198,7 @@ namespace LIBRERIA_M.Controllers
         {
             try
             {
-                var (usuario, error) = await _usuarios.ReactivarAsync(id);
+                var (usuario, error) = await _usuarios.Reactivar(id);
 
                 if (usuario == null)
                 {
@@ -230,10 +213,7 @@ namespace LIBRERIA_M.Controllers
             }
         }
 
-        // ==========================================
-        // MÉTODOS AUXILIARES
-        // ==========================================
-
+       
         private static UsuarioAdminDto ConstruirDto(Usuario usuario)
         {
             return new UsuarioAdminDto
@@ -248,8 +228,7 @@ namespace LIBRERIA_M.Controllers
             };
         }
 
-        /// Convierte el rol del código ("Duena" o "Empleada") al tipo de cuenta que reciben los
-        /// procedimientos ("DUENA" o "EMPLEADA"). Devuelve null si no es ninguno de los dos.
+        
         private static string? ConvertirATipoCuenta(string? rol)
         {
             var valor = (rol ?? string.Empty).Trim();

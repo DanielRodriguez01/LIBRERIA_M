@@ -1,6 +1,4 @@
-﻿/* ==========================================
-   CONTENEDOR GENERAL Y TÍTULO
-========================================== */
+﻿
 .page-container {
     padding: 35px;
     background: #F5F5F5;
@@ -14,9 +12,7 @@
     margin-bottom: 25px;
 }
 
-/* ==========================================
-   TARJETAS
-========================================== */
+
 .card-principal {
     background: white;
     border-radius: 16px;
@@ -30,9 +26,7 @@
     padding: 25px;
 }
 
-/* ==========================================
-   TOOLBAR Y BÚSQUEDA
-========================================== */
+
 .toolbar {
     display: flex;
     justify-content: space-between;
@@ -59,7 +53,7 @@
     }
 
 .btn-principal {
-    background: #00C2D1; /* Cyan brillante estilo Figma Pedidos */
+    background: #00C2D1; 
     color: white;
     border: none;
     border-radius: 10px;
@@ -75,9 +69,7 @@
         background: #00A8B5;
     }
 
-/* ==========================================
-   FILTROS DE ESTADO
-========================================== */
+
 .filtros {
     display: flex;
     align-items: center;
@@ -112,7 +104,6 @@
         background: #D9D9D9;
     }
 
-/* Clases de filtro activo */
 .filtro-todos {
     background: #1E3AF3;
     color: white;
@@ -122,7 +113,7 @@
         background: #1632D8;
     }
 
-.filtro-sinstock { /* PENDIENTE */
+.filtro-sinstock { 
     background-color: #FFCDD2;
     color: #C62828;
 }
@@ -131,7 +122,7 @@
         background-color: #F4AAAA;
     }
 
-.filtro-stockbajo { /* TERMINADO */
+.filtro-stockbajo { 
     background-color: #FFD56B;
     color: #C26300;
 }
@@ -140,7 +131,7 @@
         background-color: #F7CB61;
     }
 
-.filtro-pagado { /* ENTREGADO */
+.filtro-pagado { 
     background-color: #93F26C;
     color: #1B5E20;
 }
@@ -149,7 +140,7 @@
         background-color: #7EE055;
     }
 
-.filtro-cancelado { /* CANCELADO */
+.filtro-cancelado { 
     background-color: #757575;
     color: white;
 }
@@ -158,9 +149,7 @@
         background-color: #616161;
     }
 
-/* ==========================================
-   TABLA DE PEDIDOS
-========================================== */
+
 .tabla-container {
     width: 100%;
     overflow-x: auto;
@@ -190,39 +179,31 @@
         text-align: left;
     }
 
-        /* Anchos ajustados para las 8 columnas de Pedidos (con DNI incluido) */
         .tabla-stock th:nth-child(1) {
             width: 110px;
         }
-        /* N°Pedido */
         .tabla-stock th:nth-child(2) {
             min-width: 160px;
         }
-        /* Cliente */
         .tabla-stock th:nth-child(3) {
             width: 110px;
         }
-        /* DNI */
         .tabla-stock th:nth-child(4) {
             width: 110px;
         }
-        /* Origen */
         .tabla-stock th:nth-child(5) {
             width: 110px;
         }
-        /* Fecha */
         .tabla-stock th:nth-child(6) {
             width: 120px;
         }
-        /* Estado */
         .tabla-stock th:nth-child(7) {
             width: 110px;
         }
-        /* Total */
         .tabla-stock th:nth-child(8) {
             width: 90px;
         }
-    /* Acciones */
+    
 
     .tabla-stock td {
         padding: 14px 12px;
@@ -233,7 +214,6 @@
         white-space: nowrap;
     }
 
-        /* Salto de línea adaptativo en Nombre del Cliente */
         .tabla-stock td:nth-child(2) {
             white-space: normal;
             word-break: normal;
@@ -244,7 +224,6 @@
         background: #F8F8F8;
     }
 
-    /* Fila de un pedido CANCELADO: fondo y texto en gris para diferenciarla del resto */
     .tabla-stock tbody tr.fila-cancelada {
         background: #EDEDED;
     }
@@ -257,9 +236,7 @@
             background: #E3E3E3;
         }
 
-/* ==========================================
-   ALINEACIONES UTILITARIAS
-========================================== */
+
 .text-center {
     text-align: center !important;
 }
@@ -268,9 +245,7 @@
     text-align: right !important;
 }
 
-/* ==========================================
-   BOTONES DE ACCIÓN Y CELDAS
-========================================== */
+
 .acciones-cell {
     display: flex;
     align-items: center;
@@ -299,9 +274,7 @@
         transform: scale(1.08);
     }
 
-/* ==========================================
-   ESTADOS Y BADGES
-========================================== */
+
 .estado-disponible, .estado-stockbajo, .estado-sinstock, .estado-cancelado {
     display: inline-block;
     padding: 6px 14px;
@@ -312,36 +285,30 @@
     white-space: nowrap;
 }
 
-/* Estado: ENTREGADO */
 .estado-disponible {
     background-color: #93F26C;
     color: #1B5E20;
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
 }
 
-/* Estado: TERMINADO */
 .estado-stockbajo {
     background-color: #FFD56B;
     color: #C26300;
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
 }
 
-/* Estado: PENDIENTE */
 .estado-sinstock {
     background-color: #FFCDD2;
     color: #C62828;
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
 }
 
-/* Estado: CANCELADO */
 .estado-cancelado {
     background-color: #E0E0E0;
     color: #616161;
 }
 
-/* ==========================================
-   MENSAJE SIN REGISTROS
-========================================== */
+
 .sin-registros {
     text-align: center;
     color: #777;
@@ -349,9 +316,7 @@
     font-style: italic;
 }
 
-/* ==========================================
-   PAGINACIÓN
-========================================== */
+
 .paginacion {
     display: flex;
     justify-content: center;
@@ -405,9 +370,7 @@
     user-select: none;
 }
 
-/* ==========================================
-   BANNER EXPLICATIVO: FLUJO DE PEDIDOS
-========================================== */
+
 .banner-flujo-info {
     display: flex;
     align-items: center;
@@ -470,9 +433,7 @@
     color: #1B5E20;
 }
 
-/* ==========================================
-   RESPONSIVE / DISPOSITIVOS MÓVILES
-========================================== */
+
 @media (max-width: 768px) {
     .page-container {
         padding: 15px;

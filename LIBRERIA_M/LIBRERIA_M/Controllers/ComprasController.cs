@@ -9,7 +9,6 @@ using Microsoft.Data.SqlClient;
 
 namespace LIBRERIA_M.Controllers
 {
-    // Compras: SOLO la Dueña. El usuario sale siempre del token.
     [Authorize(Roles = RolesUsuario.Duena)]
     [ApiController]
     [Route("api/[controller]")]

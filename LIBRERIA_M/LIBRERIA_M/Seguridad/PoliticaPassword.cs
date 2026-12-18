@@ -1,14 +1,11 @@
 ﻿namespace LIBRERIA_M.Seguridad
 {
-    /// Política de contraseña única del sistema. La usan el registro, el cambio de la propia
-    /// contraseña y el restablecimiento hecho por la Dueña, para que la regla sea siempre la misma.
+    
     public static class PoliticaPassword
     {
         public const int LargoMinimo = 8;
         public const int LargoMaximo = 100;
 
-        /// Devuelve null si la contraseña cumple la política, o el mensaje para mostrarle a la persona.
-        /// Regla: mínimo 8 caracteres, máximo 100, con al menos una mayúscula y una minúscula.
         public static string? Validar(string password)
         {
             if (password.Length < LargoMinimo)

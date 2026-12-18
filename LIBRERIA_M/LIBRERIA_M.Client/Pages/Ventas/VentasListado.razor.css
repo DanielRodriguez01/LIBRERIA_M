@@ -1,6 +1,4 @@
-﻿/* ==========================================
-   CONTENEDOR GENERAL Y TÍTULO
-========================================== */
+﻿
 .page-container {
     padding: 35px;
     background: #F5F5F5;
@@ -14,9 +12,7 @@
     margin-bottom: 25px;
 }
 
-/* ==========================================
-   TARJETAS
-========================================== */
+
 .card-principal {
     background: white;
     border-radius: 16px;
@@ -30,9 +26,7 @@
     padding: 25px;
 }
 
-/* ==========================================
-   TOOLBAR Y BÚSQUEDA
-========================================== */
+
 .toolbar {
     display: flex;
     justify-content: space-between;
@@ -75,9 +69,7 @@
         background: #2569D6;
     }
 
-/* ==========================================
-   FILTROS DE ESTADO
-========================================== */
+
 .filtros {
     display: flex;
     align-items: center;
@@ -112,7 +104,6 @@
         background: #D9D9D9;
     }
 
-/* Clases de filtro activo */
 .filtro-todos {
     background: #1E3AF3;
     color: white;
@@ -149,12 +140,10 @@
         background: #F4AAAA;
     }
 
-/* ==========================================
-   TABLA DE VENTAS
-========================================== */
+
 .tabla-container {
     width: 100%;
-    overflow-x: auto; /* Mantiene cualquier scroll dentro de la tarjeta */
+    overflow-x: auto; 
 }
 
 .tabla-stock {
@@ -172,7 +161,7 @@
     }
 
     .tabla-stock th {
-        padding: 14px 12px; /* Padding incrementado para dar mayor aire a los encabezados */
+        padding: 14px 12px; 
         font-weight: 700;
         color: #444;
         font-size: 14px;
@@ -181,42 +170,33 @@
         text-align: left;
     }
 
-        /* Anchos ajustados para las 8 columnas restantes */
-        /* 1: N° Factura */
         .tabla-stock th:nth-child(1) {
             width: 130px;
         }
-        /* 2: Fecha */
         .tabla-stock th:nth-child(2) {
             width: 110px;
         }
-        /* 3: Cliente */
         .tabla-stock th:nth-child(3) {
             min-width: 160px;
         }
-        /* 4: Documento */
         .tabla-stock th:nth-child(4) {
             width: 115px;
         }
-        /* 5: Total */
         .tabla-stock th:nth-child(5) {
             width: 120px;
         }
-        /* 6: Saldo Pendiente */
         .tabla-stock th:nth-child(6) {
             width: 130px;
         }
-        /* 7: Estado */
         .tabla-stock th:nth-child(7) {
             width: 115px;
         }
-        /* 8: Acciones */
         .tabla-stock th:nth-child(8) {
             width: 85px;
         }
 
     .tabla-stock td {
-        padding: 14px 12px; /* Padding ajustado para celdas de datos con más holgura */
+        padding: 14px 12px; 
         border-bottom: 1px solid #E5E5E5;
         font-size: 14px;
         color: #444;
@@ -224,7 +204,6 @@
         white-space: nowrap;
     }
 
-        /* Salto de línea adaptativo en Nombre del Cliente */
         .tabla-stock td:nth-child(3) {
             white-space: normal;
             word-break: normal;
@@ -235,9 +214,7 @@
         background: #F8F8F8;
     }
 
-/* ==========================================
-   ALINEACIONES UTILITARIAS
-========================================== */
+
 .text-center {
     text-align: center !important;
 }
@@ -246,9 +223,7 @@
     text-align: right !important;
 }
 
-/* ==========================================
-   BOTONES DE ACCIÓN Y CELDAS
-========================================== */
+
 .acciones-cell {
     display: flex;
     align-items: center;
@@ -277,9 +252,7 @@
         transform: scale(1.08);
     }
 
-/* ==========================================
-   ESTADOS Y BADGES
-========================================== */
+
 .estado-disponible, .estado-stockbajo, .estado-sinstock {
     display: inline-block;
     padding: 6px 12px;
@@ -290,30 +263,25 @@
     white-space: nowrap;
 }
 
-/* Estado: PAGADO */
 .estado-disponible {
     background-color: #93F26C;
     color: #1b5e20;
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
 
-/* Estado: PARCIAL */
 .estado-stockbajo {
     background-color: #FFD56B;
     color: #C26300;
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
 
-/* Estado: PENDIENTE */
 .estado-sinstock {
     background-color: #FFCDD2;
     color: #c62828;
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
 
-/* ==========================================
-   MENSAJE SIN REGISTROS
-========================================== */
+
 .sin-registros {
     text-align: center;
     color: #777;
@@ -321,9 +289,7 @@
     font-style: italic;
 }
 
-/* ==========================================
-   PAGINACIÓN
-========================================== */
+
 .paginacion {
     display: flex;
     justify-content: center;
@@ -377,9 +343,7 @@
     user-select: none;
 }
 
-/* ==========================================
-   RESPONSIVE / DISPOSITIVOS MÓVILES
-========================================== */
+
 @media (max-width: 768px) {
     .page-container {
         padding: 15px;

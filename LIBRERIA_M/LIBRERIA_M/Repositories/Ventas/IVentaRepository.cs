@@ -9,9 +9,6 @@ namespace LIBRERIA_M.Repositories.Ventas
         Task<int> InsertarVenta(VentaCreacionDto venta);
         Task InsertarDetalleVenta(int idVenta, DetalleVentaCreacionDto detalle);
         Task RecalcularTotalesVenta(int idVenta);
-
-        // Crea la venta COMPLETA en una sola transacción (cabecera, productos, stock, pagos y totales).
-        // Devuelve el Id de la venta creada.
         Task<int> CrearVentaCompleta(VentaCreacionDto venta);
 
         Task<RespuestaPagoVentaDto?> RegistrarPagoVenta(PagoVentaCreacionDto pago);

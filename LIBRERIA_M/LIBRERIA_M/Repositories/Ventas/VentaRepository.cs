@@ -64,9 +64,6 @@ namespace LIBRERIA_M.Repositories.Ventas
                 commandType: CommandType.StoredProcedure);
         }
 
-        // Crea la venta completa (cabecera, productos, stock, pagos y totales) en UNA sola transacción.
-        // Del detalle solo viajan el producto y la cantidad: el precio de venta y el descuento
-        // los calcula la base de datos.
         public async Task<int> CrearVentaCompleta(VentaCreacionDto venta)
         {
             using var connection = _connectionFactory.CreateConnection();

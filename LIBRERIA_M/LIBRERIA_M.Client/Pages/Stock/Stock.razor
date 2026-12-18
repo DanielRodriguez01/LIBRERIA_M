@@ -20,10 +20,6 @@
 
         <div class="card-secundaria">
 
-            <!-- ========================= -->
-            <!-- Barra Superior -->
-            <!-- ========================= -->
-
             <div class="toolbar">
 
                 <input class="input-busqueda"
@@ -33,7 +29,6 @@
                        @bind:after="ReiniciarPaginaBusqueda"
                        @bind:event="oninput" />
 
-                @* Registrar productos: solo la Dueña (CU24) *@
                 <AuthorizeView Roles="@RolesUsuario.Duena">
                     <button class="btn-principal"
                             @onclick="NuevoProducto">
@@ -43,9 +38,6 @@
 
             </div>
 
-            <!-- ========================= -->
-            <!-- Filtros -->
-            <!-- ========================= -->
 
             <div class="filtros">
 
@@ -74,9 +66,6 @@
 
             </div>
 
-            <!-- ========================= -->
-            <!-- Tabla -->
-            <!-- ========================= -->
 
             <table class="tabla-stock">
 
@@ -94,7 +83,6 @@
 
                         <th class="col-precio">Precio Venta</th>
 
-                        @* La Empleada solo consulta: no ve la columna de acciones *@
                         <AuthorizeView Roles="@RolesUsuario.Duena">
                             <th class="col-acciones">Acciones</th>
                         </AuthorizeView>
@@ -170,7 +158,6 @@
 
                                 </td>
 
-                                @* Modificar productos: solo la Dueña (CU26) *@
                                 <AuthorizeView Roles="@RolesUsuario.Duena">
                                     <td class="col-acciones">
 
@@ -205,14 +192,10 @@
 
             </table>
 
-            <!-- ========================= -->
-            <!-- Paginación -->
-            <!-- ========================= -->
             @if (TotalPaginas > 1)
             {
                 <div class="paginacion">
 
-                    <!-- Página anterior -->
 
                     <button class="btn-pagina flecha"
                             title="Página anterior"
@@ -224,7 +207,6 @@
                     </button>
 
 
-                    <!-- Primera página -->
                     @if (DebeMostrarPrimeraPagina)
                     {
                         <button class="@ObtenerClasePagina(1)"
@@ -234,7 +216,6 @@
                     }
 
 
-                    <!-- Puntos suspensivos iniciales -->
                     @if (DebeMostrarPuntosIniciales)
                     {
                         <span class="puntos-paginacion">
@@ -243,7 +224,6 @@
                     }
 
 
-                    <!-- Páginas cercanas a la actual -->
                     @foreach (var pagina in PaginasVisibles)
                     {
                         <button class="@ObtenerClasePagina(pagina)"
@@ -255,7 +235,6 @@
                     }
 
 
-                    <!-- Puntos suspensivos finales -->
                     @if (DebeMostrarPuntosFinales)
                     {
                         <span class="puntos-paginacion">
@@ -264,7 +243,6 @@
                     }
 
 
-                    <!-- Última página -->
                     @if (DebeMostrarUltimaPagina)
                     {
                         <button class="@ObtenerClasePagina(TotalPaginas)"
@@ -275,8 +253,6 @@
                         </button>
                     }
 
-
-                    <!-- Página siguiente -->
 
                     <button class="btn-pagina flecha"
                             title="Página siguiente"
@@ -321,10 +297,6 @@
     };
 
 
-    // ==========================================
-    // CARGA INICIAL
-    // ==========================================
-
     protected override async Task OnInitializedAsync()
     {
         var resultado = await ProductoService.ObtenerProductos();
@@ -333,10 +305,6 @@
         AjustarPaginaActual();
     }
 
-
-    // ==========================================
-    // FILTRADO BASE
-    // ==========================================
 
     private IEnumerable<ProductoDto> ProductosFiltradosBase =>
         productos
@@ -360,19 +328,12 @@
             });
 
 
-    // ==========================================
-    // PRODUCTOS DE LA PÁGINA ACTUAL
-    // ==========================================
-
     private IEnumerable<ProductoDto> ProductosFiltrados =>
         ProductosFiltradosBase
             .Skip((paginaActual - 1) * registrosPorPagina)
             .Take(registrosPorPagina);
 
 
-    // ==========================================
-    // TOTAL DE PÁGINAS
-    // ==========================================
 
     private int TotalPaginas
     {
@@ -384,10 +345,6 @@
     }
 
 
-    // ==========================================
-    // CAMBIAR DE PÁGINA
-    // ==========================================
-
     private void CambiarPagina(int pagina)
     {
         if (pagina < 1 || pagina > TotalPaginas)
@@ -397,20 +354,12 @@
     }
 
 
-    // ==========================================
-    // CAMBIAR FILTRO
-    // ==========================================
-
     private void CambiarFiltro(string filtro)
     {
         filtroStock = filtro;
         paginaActual = 1;
     }
 
-
-    // ==========================================
-    // CLASE DE FILTRO
-    // ==========================================
 
     private string ObtenerClaseFiltro(string filtro)
     {
@@ -427,10 +376,6 @@
     }
 
 
-    // ==========================================
-    // NAVEGACIÓN
-    // ==========================================
-
     private void NuevoProducto()
     {
         Navigation.NavigateTo("/stock/nuevo");
@@ -443,19 +388,12 @@
     }
 
 
-    // ==========================================
-    // REINICIAR PAGINACIÓN AL BUSCAR
-    // ==========================================
 
     private void ReiniciarPaginaBusqueda()
     {
         paginaActual = 1;
     }
 
-
-    // ==========================================
-    // AJUSTAR PÁGINA ACTUAL
-    // ==========================================
 
     private void AjustarPaginaActual()
     {
@@ -470,10 +408,6 @@
         }
     }
 
-
-    // ==========================================
-    // PAGINACIÓN VISUAL
-    // ==========================================
 
     private IEnumerable<int> PaginasVisibles
     {
@@ -502,11 +436,6 @@
             return Enumerable.Range(inicio, fin - inicio + 1);
         }
     }
-
-
-    // ==========================================
-    // VISIBILIDAD DE BOTONES DE PAGINACIÓN
-    // ==========================================
 
     private bool DebeMostrarPrimeraPagina => TotalPaginas > 5 && !PaginasVisibles.Contains(1);
 

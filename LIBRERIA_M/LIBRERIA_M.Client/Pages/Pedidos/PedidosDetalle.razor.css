@@ -1,6 +1,4 @@
-﻿/* ==========================================
-   CONTENEDOR GENERAL Y TÍTULO
-========================================== */
+﻿
 .page-container {
     padding: 35px;
     background: #F5F5F5;
@@ -14,9 +12,7 @@
     margin-bottom: 25px;
 }
 
-/* ==========================================
-   TOOLBAR SUPERIOR Y ACCIONES DE FLUJO
-========================================== */
+
 .toolbar-acciones {
     display: flex;
     justify-content: space-between;
@@ -70,7 +66,6 @@
         cursor: not-allowed;
     }
 
-/* Botón Editar Cyan */
 .btn-editar-pedido {
     background: #00C2D1;
     color: white;
@@ -80,7 +75,6 @@
         background: #00A8B5;
     }
 
-/* Botón Cancelar Rojo pastel */
 .btn-cancelar-pedido {
     background: #FFCDD2;
     color: #C62828;
@@ -90,7 +84,6 @@
         background: #F4AAAA;
     }
 
-/* Botones de Cambio de Estado */
 .btn-marcar-terminado {
     background: #FFD56B;
     color: #C26300;
@@ -109,9 +102,7 @@
         background: #388E3C;
     }
 
-/* ==========================================
-   LAYOUT GRID PRINCIPAL
-========================================== */
+
 .grid-layout-detalle {
     display: grid;
     grid-template-columns: 1fr 320px;
@@ -130,9 +121,7 @@
     gap: 20px;
 }
 
-/* ==========================================
-   TARJETAS
-========================================== */
+
 .card-principal {
     background: white;
     border-radius: 16px;
@@ -156,9 +145,7 @@
     text-transform: uppercase;
 }
 
-/* ==========================================
-   AVISO DE ÉXITO (después de entregar)
-========================================== */
+
 .banner-exito {
     display: flex;
     justify-content: space-between;
@@ -183,9 +170,7 @@
     cursor: pointer;
 }
 
-/* ==========================================
-   DATOS E INFORMACIÓN DEL PEDIDO
-========================================== */
+
 .lista-detalles {
     display: flex;
     flex-direction: column;
@@ -214,7 +199,6 @@
         font-weight: 800;
     }
 
-    /* Dirección de entrega: puede ser larga, se alinea a la derecha y baja de renglón */
     .item-detalle .valor-direccion {
         text-align: right;
         max-width: 60%;
@@ -237,9 +221,7 @@
     gap: 6px;
 }
 
-/* ==========================================
-   FLUJO DEL PEDIDO (STEPPER Visual)
-========================================== */
+
 .stepper-contenedor {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
@@ -282,7 +264,6 @@
     font-weight: 600;
 }
 
-/* Variaciones del Stepper */
 .titulo-pendiente {
     color: #D70000;
 }
@@ -350,9 +331,7 @@
     flex-shrink: 0;
 }
 
-/* ==========================================
-   TABLA DE PRODUCTOS
-========================================== */
+
 .tabla-container {
     width: 100%;
     overflow-x: auto;
@@ -410,9 +389,6 @@
         background: #00A8B5;
     }
 
-/* ==========================================
-   OBSERVACIONES
-========================================== */
 .caja-observaciones {
     background: #F8F8F8;
     border-radius: 10px;
@@ -427,9 +403,7 @@
         font-weight: 600;
     }
 
-/* ==========================================
-   RESUMEN
-========================================== */
+
 .caja-resumen {
     display: flex;
     flex-direction: column;
@@ -464,9 +438,7 @@
     color: #C62828;
 }
 
-/* ==========================================
-   HISTORIAL DE ESTADOS (TIMELINE)
-========================================== */
+
 .timeline-historial {
     display: flex;
     flex-direction: column;
@@ -531,9 +503,7 @@
     font-weight: 600 !important;
 }
 
-/* ==========================================
-   BADGES DE ESTADO
-========================================== */
+
 .estado-disponible, .estado-stockbajo, .estado-sinstock, .estado-cancelado {
     display: inline-block;
     padding: 5px 12px;
@@ -564,9 +534,7 @@
     color: #616161;
 }
 
-/* ==========================================
-   MODAL: REGISTRAR VENTA Y ENTREGAR PEDIDO / CONFIRMACIONES
-========================================== */
+
 .entrega-overlay {
     position: fixed;
     inset: 0;
@@ -754,9 +722,7 @@
         background: #D5D5D5;
     }
 
-/* ==========================================
-   MODALIDAD DE ENTREGA (RETIRA EN LOCAL / ENVIAR PEDIDO)
-========================================== */
+
 .opciones-modalidad {
     display: flex;
     gap: 12px;
@@ -836,9 +802,7 @@
         min-width: 0;
     }
 
-/* ==========================================
-   UTILITARIOS DE MARGEN Y ALINEACIÓN
-========================================== */
+
 .mt-2 {
     margin-top: 8px;
 }
@@ -873,7 +837,6 @@
     font-weight: bold !important;
 }
 
-/* ===== Edición de productos del pedido ===== */
 .editar-zona {
     display: flex;
     flex-direction: column;
@@ -962,9 +925,7 @@
     }
 }
 
-/* ==========================================
-   RESPONSIVE
-========================================== */
+
 @media (max-width: 1100px) {
     .grid-layout-detalle {
         grid-template-columns: 1fr;

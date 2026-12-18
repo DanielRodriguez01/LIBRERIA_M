@@ -14,18 +14,7 @@
 
     <nav class="nav flex-column">
 
-        <!-- HOME 
-        <div class="nav-item px-3">
-            <NavLink class="nav-link"
-                     href=""
-                     Match="NavLinkMatch.All">
-                <i class="fa-solid fa-house" aria-hidden="true"></i>
-                Home
-            </NavLink>
-        </div> -->
-
-
-        <!-- PANEL DE CONTROL -->
+      
         <div class="nav-item px-3">
             <NavLink class="nav-link"
                      href="panel-control">
@@ -34,7 +23,6 @@
             </NavLink>
         </div>
 
-        <!-- CLIENTES -->
         <div class="nav-item px-3">
             <NavLink class="nav-link"
                      href="clientes">
@@ -43,7 +31,6 @@
             </NavLink>
         </div>
 
-        <!-- VENTAS -->
         <div class="nav-item px-3">
             <NavLink class="nav-link"
                      href="ventas">
@@ -52,7 +39,6 @@
             </NavLink>
         </div>
 
-        <!-- PEDIDOS -->
         <div class="nav-item px-3">
             <NavLink class="nav-link"
                      href="pedidos">
@@ -61,7 +47,6 @@
             </NavLink>
         </div>
 
-        <!-- STOCK -->
         <div class="nav-item px-3">
             <NavLink class="nav-link"
                      href="stock">
@@ -70,7 +55,6 @@
             </NavLink>
         </div>
 
-        <!-- COMPRAS (solo la Dueña) -->
         <AuthorizeView Roles="@RolesUsuario.Duena">
             <div class="nav-item px-3">
                 <NavLink class="nav-link"
@@ -81,7 +65,6 @@
             </div>
         </AuthorizeView>
 
-        <!-- PROVEEDORES -->
         <div class="nav-item px-3">
             <NavLink class="nav-link"
                      href="proveedores">
@@ -90,7 +73,6 @@
             </NavLink>
         </div>
 
-        <!-- ESTADISTICAS (solo la Dueña) -->
         <AuthorizeView Roles="@RolesUsuario.Duena">
             <div class="nav-item px-3">
                 <NavLink class="nav-link"
@@ -101,7 +83,6 @@
             </div>
         </AuthorizeView>
 
-        <!-- USUARIOS (solo la Dueña) -->
         <AuthorizeView Roles="@RolesUsuario.Duena">
             <div class="nav-item px-3">
                 <NavLink class="nav-link"

@@ -15,8 +15,6 @@ namespace LIBRERIA_M.Models.Pedidos
         public decimal Total { get; set; }
         public int? IdVenta { get; set; }
         public int? IdUsuario { get; set; }
-
-        // Modalidad de entrega: "RETIRO" o "ENVIO"
         public string TipoEntrega { get; set; } = "RETIRO";
         public string? DireccionEntrega { get; set; }
         public TimeSpan? HorarioEntrega { get; set; }

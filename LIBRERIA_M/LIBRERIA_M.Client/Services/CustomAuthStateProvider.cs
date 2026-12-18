@@ -3,8 +3,6 @@ using Microsoft.AspNetCore.Components.Authorization;
 
 namespace LIBRERIA_M.Client.Services
 {
-    /// Le dice a Blazor quién inició sesión y con qué rol.
-    /// Es lo que usan AuthorizeView, AuthorizeRouteView y [Authorize] para mostrar u ocultar cosas.
     public class CustomAuthStateProvider : AuthenticationStateProvider, IDisposable
     {
         private readonly AuthService _auth;
@@ -17,7 +15,6 @@ namespace LIBRERIA_M.Client.Services
 
         public override async Task<AuthenticationState> GetAuthenticationStateAsync()
         {
-            // Al abrir o recargar la página, primero se intenta recuperar la sesión.
             await _auth.RestaurarSesionAsync();
             return ConstruirEstado();
         }

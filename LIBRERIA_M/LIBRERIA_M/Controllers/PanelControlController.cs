@@ -6,7 +6,6 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace LIBRERIA_M.Controllers
 {
-    // Panel de Control: acceso completo para Dueña y Empleada. Solo se exige sesión iniciada.
     [Authorize]
     [ApiController]
     [Route("api/[controller]")]

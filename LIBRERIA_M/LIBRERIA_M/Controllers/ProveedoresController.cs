@@ -8,7 +8,6 @@ using LIBRERIA_M.Seguridad;
 
 namespace LIBRERIA_M.Controllers
 {
-    // La Empleada solo busca y consulta. El resto es de la Dueña. El usuario sale del token.
     [Authorize]
     [ApiController]
     [Route("api/[controller]")]
@@ -115,7 +114,6 @@ namespace LIBRERIA_M.Controllers
             return Ok(new { mensaje = "Pago registrado correctamente." });
         });
 
-        // Nunca se devuelven trazas técnicas al navegador
         private async Task<IActionResult> Ejecutar(Func<Task<IActionResult>> accion)
         {
             try

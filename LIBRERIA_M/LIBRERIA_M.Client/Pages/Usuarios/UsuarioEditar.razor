@@ -4,7 +4,6 @@
 @using Microsoft.AspNetCore.Authorization
 @using LIBRERIA_M.Client.Services
 
-@* Modificar usuario y restablecer su contraseña: solo la Dueña (CU05) *@
 @attribute [Authorize(Roles = RolesUsuario.Duena)]
 
 @inject UsuarioService UsuarioService
@@ -43,7 +42,6 @@
     {
         <div class="rejilla-formularios">
 
-            <!-- DATOS DE LA PERSONA -->
             <div class="card-principal">
                 <h2 class="subtitulo-card">Datos de la persona</h2>
 
@@ -117,7 +115,6 @@
                 </div>
             </div>
 
-            <!-- RESTABLECER CONTRASEÑA -->
             <div class="card-principal">
                 <h2 class="subtitulo-card">Restablecer contraseña</h2>
 
@@ -204,13 +201,11 @@
 
     private UsuarioAdminDto? usuario;
 
-    // Campos del formulario de datos
     private string nombre = string.Empty;
     private string apellido = string.Empty;
     private string email = string.Empty;
     private string rol = RolesUsuario.Empleada;
 
-    // Campos del formulario de contraseña
     private string passwordNueva = string.Empty;
     private string passwordRepetir = string.Empty;
     private bool mostrarNueva = false;
@@ -232,7 +227,7 @@
     {
         try
         {
-            usuario = await UsuarioService.ObtenerPorIdAsync(IdUsuario);
+            usuario = await UsuarioService.ObtenerPorId(IdUsuario);
 
             if (usuario == null)
             {
@@ -266,9 +261,6 @@
         Navigation.NavigateTo("/usuarios");
     }
 
-    // ==========================================
-    // GUARDAR DATOS
-    // ==========================================
 
     private async Task GuardarDatos()
     {
@@ -295,7 +287,7 @@
                 Rol = rol
             };
 
-            var actualizado = await UsuarioService.ActualizarUsuarioAsync(IdUsuario, datos);
+            var actualizado = await UsuarioService.ActualizarUsuario(IdUsuario, datos);
 
             if (actualizado != null)
             {
@@ -315,9 +307,6 @@
         }
     }
 
-    // ==========================================
-    // RESTABLECER CONTRASEÑA
-    // ==========================================
 
     private async Task RestablecerPassword()
     {
@@ -346,7 +335,7 @@
                 RepetirPasswordNueva = passwordRepetir
             };
 
-            await UsuarioService.RestablecerPasswordAsync(IdUsuario, datos);
+            await UsuarioService.RestablecerPassword(IdUsuario, datos);
 
             passwordNueva = string.Empty;
             passwordRepetir = string.Empty;

@@ -1,11 +1,9 @@
-﻿/* Contenedor Principal */
-.page-container {
+﻿.page-container {
     padding: 1.5rem;
     background-color: #f8f9fa;
     min-height: 100vh;
 }
 
-/* Header Superior */
 .header-acciones-top {
     display: flex;
     justify-content: space-between;
@@ -21,7 +19,6 @@
     text-transform: uppercase;
 }
 
-/* Tarjeta Contenedora Principal */
 .card-principal {
     background-color: #ffffff;
     border-radius: 20px;
@@ -45,7 +42,6 @@
     margin-bottom: 1rem;
 }
 
-/* Grilla Resumen de Venta */
 .resumen-venta-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
@@ -74,14 +70,12 @@
         color: #1a1a1a;
     }
 
-/* Separador */
 .separador {
     border: none;
     border-top: 1px solid #e0e0e0;
     margin: 0.5rem 0;
 }
 
-/* Tarjetas de Métricas */
 .metricas-pago-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -120,7 +114,6 @@
         color: #d32f2f;
     }
 
-/* Formulario */
 .formulario-pago {
     margin-top: 0.5rem;
 }
@@ -147,7 +140,6 @@
         color: #1a1a1a;
     }
 
-/* Inputs y Selects redondos al estilo de tu proyecto */
 .input-control,
 ::deep .form-control {
     border-radius: 50px !important;
@@ -169,7 +161,6 @@
         outline: none;
     }
 
-/* Resumen del Nuevo Saldo */
 .resumen-nuevo-saldo {
     margin-top: 1.25rem;
     padding: 0.85rem 1.25rem;
@@ -186,7 +177,6 @@
         font-size: 1.1rem;
     }
 
-/* Botonera de Acción Inferior */
 .acciones-form {
     display: flex;
     justify-content: flex-end;
@@ -256,7 +246,6 @@
         cursor: not-allowed;
     }
 
-/* Alertas y Mensajes de Error */
 .mensaje-error-form {
     margin-top: 1rem;
     padding: 0.75rem 1.25rem;
@@ -275,7 +264,6 @@
     font-weight: 600;
 }
 
-/* Responsividad para pantallas pequeñas */
 @media (max-width: 768px) {
     .metricas-pago-grid {
         grid-template-columns: 1fr;

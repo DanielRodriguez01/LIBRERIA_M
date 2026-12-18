@@ -20,8 +20,7 @@ namespace LIBRERIA_M.Controllers
         private const string RutaCookieRefresh = "/api/auth";
         private const string MensajeCredencialesInvalidas = "Correo o contraseña incorrectos.";
 
-        // Hash "de mentira": cuando el correo no existe se verifica igual una contraseña contra este hash,
-        // así la respuesta tarda lo mismo y no se puede descubrir qué correos están registrados.
+       
         private static readonly string HashFicticio =
             new PasswordHasher<Usuario>().HashPassword(new Usuario(), "ContraseñaFicticia123");
 
@@ -42,11 +41,7 @@ namespace LIBRERIA_M.Controllers
             _configuration = configuration;
         }
 
-        // ==========================================
-        // 1. INICIAR SESIÓN
-        // ==========================================
-
-        /// Verifica correo y contraseña. Devuelve el JWT y deja el refresh token en una cookie HttpOnly.
+       
         [AllowAnonymous]
         [HttpPost("login")]
         public async Task<IActionResult> Login([FromBody] LoginDto dto)
@@ -60,7 +55,7 @@ namespace LIBRERIA_M.Controllers
 
             try
             {
-                var usuario = await _usuarios.ObtenerPorEmailAsync(email);
+                var usuario = await _usuarios.ObtenerPorEmail(email);
 
                 if (usuario == null)
                 {
@@ -68,8 +63,7 @@ namespace LIBRERIA_M.Controllers
                     return Unauthorized(new { mensaje = MensajeCredencialesInvalidas });
                 }
 
-                // Mensaje genérico a propósito: no se revela si el correo existe, si está desactivado
-                // o si lo que falló fue la contraseña.
+                
                 if (!usuario.Estado || !PasswordCorrecta(usuario, dto.Password))
                 {
                     return Unauthorized(new { mensaje = MensajeCredencialesInvalidas });
@@ -84,12 +78,7 @@ namespace LIBRERIA_M.Controllers
             }
         }
 
-        // ==========================================
-        // 2. REGISTRO
-        // ==========================================
-
-        /// Crea una cuenta. El rol lo define el código de autorización, no la persona que se registra.
-        /// No inicia sesión: la pantalla vuelve al login.
+        
         [AllowAnonymous]
         [HttpPost("registro")]
         public async Task<IActionResult> Registrar([FromBody] RegistroDto dto)
@@ -129,7 +118,6 @@ namespace LIBRERIA_M.Controllers
                 return BadRequest(new { mensaje = errorPassword });
             }
 
-            // Código de autorización según el tipo de cuenta (se configura en appsettings, sección Registro).
             var claveConfiguracion = tipoCuenta == "DUENA" ? "Registro:CodigoDuena" : "Registro:CodigoEmpleada";
             var codigoEsperado = _configuration[claveConfiguracion];
 
@@ -143,10 +131,9 @@ namespace LIBRERIA_M.Controllers
                 return BadRequest(new { mensaje = "El código de autorización no es válido." });
             }
 
-            // Se guarda el hash, nunca la contraseña.
             var hash = _passwordHasher.HashPassword(new Usuario { Email = email }, password);
 
-            var (usuario, error) = await _usuarios.RegistrarAsync(nombre, apellido, email, hash, tipoCuenta);
+            var (usuario, error) = await _usuarios.Registrar(nombre, apellido, email, hash, tipoCuenta);
 
             if (usuario == null)
             {
@@ -156,15 +143,7 @@ namespace LIBRERIA_M.Controllers
             return Ok(new { mensaje = "Cuenta creada correctamente. Ya podés iniciar sesión." });
         }
 
-        // ==========================================
-        // 3. RENOVAR SESIÓN
-        // ==========================================
-
-        /// Lee el refresh token de la cookie, lo valida, lo reemplaza por uno nuevo (rotación)
-        /// y devuelve un JWT nuevo.
-        /// Si NO hay cookie (la persona todavía no inició sesión) responde 204 sin contenido:
-        /// no es un error, simplemente no hay sesión que renovar. El 401 queda reservado
-        /// para cookies inválidas, vencidas o ya usadas.
+       
         [AllowAnonymous]
         [HttpPost("refresh")]
         public async Task<IActionResult> Refresh()
@@ -179,7 +158,7 @@ namespace LIBRERIA_M.Controllers
             try
             {
                 var hash = _jwt.CalcularHash(refreshToken);
-                var registro = await _usuarios.ObtenerRefreshTokenAsync(hash);
+                var registro = await _usuarios.ObtenerRefreshToken(hash);
 
                 if (registro == null)
                 {
@@ -187,11 +166,9 @@ namespace LIBRERIA_M.Controllers
                     return Unauthorized(new { mensaje = "La sesión no es válida. Iniciá sesión nuevamente." });
                 }
 
-                // Si se presenta un token que ya fue usado (revocado), puede haber sido robado:
-                // se cierran TODAS las sesiones de ese usuario.
                 if (registro.Revocado)
                 {
-                    await _usuarios.RevocarTodosDelUsuarioAsync(registro.IdUsuario);
+                    await _usuarios.RevocarTodosDelUsuario(registro.IdUsuario);
                     BorrarCookieRefresh();
                     return Unauthorized(new { mensaje = "La sesión ya no es válida. Iniciá sesión nuevamente." });
                 }
@@ -203,16 +180,15 @@ namespace LIBRERIA_M.Controllers
                     return Unauthorized(new { mensaje = "La sesión venció. Iniciá sesión nuevamente." });
                 }
 
-                var usuario = await _usuarios.ObtenerPorIdAsync(registro.IdUsuario);
+                var usuario = await _usuarios.ObtenerPorId(registro.IdUsuario);
                 if (usuario == null || !usuario.Estado)
                 {
-                    await _usuarios.RevocarRefreshTokenAsync(hash);
+                    await _usuarios.RevocarRefreshToken(hash);
                     BorrarCookieRefresh();
                     return Unauthorized(new { mensaje = "La cuenta no está disponible." });
                 }
 
-                // Rotación: el token usado queda revocado y se emite uno nuevo.
-                await _usuarios.RevocarRefreshTokenAsync(hash);
+                await _usuarios.RevocarRefreshToken(hash);
                 var sesion = await EmitirSesionAsync(usuario);
                 return Ok(sesion);
             }
@@ -222,11 +198,7 @@ namespace LIBRERIA_M.Controllers
             }
         }
 
-        // ==========================================
-        // 4. CERRAR SESIÓN
-        // ==========================================
-
-        /// Revoca el refresh token de la cookie y borra la cookie.
+       
         [AllowAnonymous]
         [HttpPost("logout")]
         public async Task<IActionResult> Logout()
@@ -237,7 +209,7 @@ namespace LIBRERIA_M.Controllers
             {
                 if (!string.IsNullOrWhiteSpace(refreshToken))
                 {
-                    await _usuarios.RevocarRefreshTokenAsync(_jwt.CalcularHash(refreshToken));
+                    await _usuarios.RevocarRefreshToken(_jwt.CalcularHash(refreshToken));
                 }
 
                 BorrarCookieRefresh();
@@ -250,11 +222,8 @@ namespace LIBRERIA_M.Controllers
             }
         }
 
-        // ==========================================
-        // 5. DATOS DE LA SESIÓN
-        // ==========================================
+        
 
-        /// Devuelve los datos de la persona que tiene la sesión iniciada (requiere el JWT).
         [Authorize]
         [HttpGet("me")]
         public async Task<IActionResult> Me()
@@ -266,7 +235,7 @@ namespace LIBRERIA_M.Controllers
                 return Unauthorized(new { mensaje = "La sesión no es válida." });
             }
 
-            var usuario = await _usuarios.ObtenerPorIdAsync(idUsuario);
+            var usuario = await _usuarios.ObtenerPorId(idUsuario);
 
             if (usuario == null || !usuario.Estado)
             {
@@ -276,14 +245,7 @@ namespace LIBRERIA_M.Controllers
             return Ok(ConstruirUsuarioSesion(usuario));
         }
 
-        // ==========================================
-        // 6. CAMBIAR LA PROPIA CONTRASEÑA (CU03)
-        // ==========================================
-
-        /// La persona con la sesión iniciada (Dueña o Empleada) cambia SU contraseña.
-        /// Pide la contraseña actual y la verifica. Al cambiarla se cierran todas sus sesiones
-        /// y se emite una sesión nueva para este navegador (se devuelve igual que en el login).
-        /// Los errores de datos responden 400 (no 401) para que la pantalla no intente renovar la sesión.
+       
         [Authorize]
         [HttpPut("password")]
         public async Task<IActionResult> CambiarPassword([FromBody] CambiarPasswordDto dto)
@@ -321,30 +283,27 @@ namespace LIBRERIA_M.Controllers
 
             try
             {
-                // sp_ObtenerUsuarioPorId no trae la contraseña: se obtiene el correo y luego el usuario con su hash.
-                var datos = await _usuarios.ObtenerPorIdAsync(idUsuario);
+                var datos = await _usuarios.ObtenerPorId(idUsuario);
                 if (datos == null || !datos.Estado)
                 {
                     return Unauthorized(new { mensaje = "La cuenta no está disponible." });
                 }
 
-                var usuario = await _usuarios.ObtenerPorEmailAsync(datos.Email.Trim().ToLowerInvariant());
+                var usuario = await _usuarios.ObtenerPorEmail(datos.Email.Trim().ToLowerInvariant());
 
                 if (usuario == null || !PasswordCorrecta(usuario, actual))
                 {
                     return BadRequest(new { mensaje = "La contraseña actual no es correcta." });
                 }
 
-                // Se guarda el hash, nunca la contraseña. El procedimiento revoca todas las sesiones.
                 var hash = _passwordHasher.HashPassword(usuario, nueva);
 
-                var error = await _usuarios.CambiarPasswordAsync(idUsuario, hash);
+                var error = await _usuarios.CambiarPassword(idUsuario, hash);
                 if (error != null)
                 {
                     return BadRequest(new { mensaje = error });
                 }
 
-                // Sesión nueva para este navegador (las demás quedaron cerradas).
                 var sesion = await EmitirSesionAsync(usuario);
                 return Ok(sesion);
             }
@@ -354,11 +313,7 @@ namespace LIBRERIA_M.Controllers
             }
         }
 
-        // ==========================================
-        // MÉTODOS AUXILIARES
-        // ==========================================
-
-        /// Crea el JWT y el refresh token, guarda el hash del refresh token y escribe la cookie.
+       
         private async Task<AuthResponseDto> EmitirSesionAsync(Usuario usuario)
         {
             var (accessToken, expiraAccessUtc) = _jwt.CrearAccessToken(usuario);
@@ -366,7 +321,7 @@ namespace LIBRERIA_M.Controllers
             var refreshToken = _jwt.GenerarRefreshToken();
             var expiraRefreshUtc = DateTime.UtcNow.AddDays(_jwt.DiasRefreshToken);
 
-            await _usuarios.GuardarRefreshTokenAsync(
+            await _usuarios.GuardarRefreshToken(
                 usuario.IdUsuario,
                 _jwt.CalcularHash(refreshToken),
                 expiraRefreshUtc);
@@ -393,8 +348,6 @@ namespace LIBRERIA_M.Controllers
             };
         }
 
-        /// La cookie no puede leerse desde JavaScript (HttpOnly), solo viaja por HTTPS (Secure),
-        /// solo se envía desde el mismo sitio (Strict) y solo a las rutas /api/auth.
         private void EscribirCookieRefresh(string refreshToken, DateTime expiraUtc)
         {
             Response.Cookies.Append(NombreCookieRefresh, refreshToken, new CookieOptions
@@ -418,11 +371,8 @@ namespace LIBRERIA_M.Controllers
             });
         }
 
-        /// Verifica la contraseña contra el hash guardado.
         private bool PasswordCorrecta(Usuario usuario, string password)
         {
-            // Las cuentas viejas con la contraseña sin cifrar no pueden iniciar sesión:
-            // primero hay que "reclamarlas" registrándose con ese correo.
             if (string.IsNullOrWhiteSpace(usuario.Password) ||
                 !usuario.Password.StartsWith("AQAAAA", StringComparison.Ordinal))
             {
@@ -446,8 +396,6 @@ namespace LIBRERIA_M.Controllers
             }
         }
 
-        /// Compara dos códigos en tiempo constante (se comparan sus hashes), para que el tiempo
-        /// de respuesta no permita ir adivinando el código letra por letra.
         private static bool CodigosIguales(string ingresado, string esperado)
         {
             var a = SHA256.HashData(Encoding.UTF8.GetBytes(ingresado));

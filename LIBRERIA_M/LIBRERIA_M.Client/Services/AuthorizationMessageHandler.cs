@@ -4,10 +4,7 @@ using Microsoft.AspNetCore.Components;
 
 namespace LIBRERIA_M.Client.Services
 {
-    /// Se ubica entre los servicios (ClienteService, VentaService, etc.) y la API:
-    ///  1. Agrega el encabezado "Authorization: Bearer ..." a cada pedido.
-    ///  2. Si la API responde 401, intenta renovar la sesión UNA vez y repite el pedido.
-    ///  3. Si no se puede renovar, cierra la sesión y lleva al login.
+   
     public class AuthorizationMessageHandler : DelegatingHandler
     {
         private readonly AuthService _auth;
@@ -22,7 +19,6 @@ namespace LIBRERIA_M.Client.Services
         protected override async Task<HttpResponseMessage> SendAsync(
             HttpRequestMessage request, CancellationToken cancellationToken)
         {
-            // Se guarda el contenido en memoria para poder repetir el pedido si hace falta.
             if (request.Content != null)
             {
                 await request.Content.LoadIntoBufferAsync();
@@ -42,7 +38,6 @@ namespace LIBRERIA_M.Client.Services
                 return respuesta;
             }
 
-            // La API respondió 401: se intenta renovar la sesión una sola vez.
             if (await _auth.RenovarSesionAsync() && !string.IsNullOrEmpty(_auth.AccessToken))
             {
                 respuesta.Dispose();
@@ -62,7 +57,6 @@ namespace LIBRERIA_M.Client.Services
             return respuesta;
         }
 
-        /// Un HttpRequestMessage no se puede enviar dos veces: se arma una copia.
         private static HttpRequestMessage Clonar(HttpRequestMessage original)
         {
             var copia = new HttpRequestMessage(original.Method, original.RequestUri)

@@ -118,8 +118,6 @@ namespace LIBRERIA_M.Repositories.Producto
                 commandType: System.Data.CommandType.StoredProcedure);
         }
 
-        // Alta o edición de producto + compra automática si el stock sube (una sola transacción).
-        // El usuario llega desde el token (lo asigna el controlador).
         public async Task<ProductoGuardadoResultadoDto?> GuardarProductoConCompra(GuardarProductoConCompraDto dto, int idUsuario)
         {
             using var connection = _connectionFactory.CreateConnection();

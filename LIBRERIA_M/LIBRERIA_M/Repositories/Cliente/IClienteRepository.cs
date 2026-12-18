@@ -5,28 +5,28 @@ namespace LIBRERIA_M.Repositories.Cliente
     public interface IClienteRepository
     {
         // 1. Listados y Filtros
-        Task<IEnumerable<ClienteDto>> ListarClientesAsync();
-        Task<IEnumerable<ClienteDto>> ListarClientesAlDiaAsync();
-        Task<IEnumerable<ClienteDto>> ListarClientesConDeudaAsync();
-        Task<IEnumerable<ClienteDto>> ListarClientesDesactivadosAsync();
-        Task<IEnumerable<ClienteDto>> BuscarClientesAsync(string? textoBusqueda);
-        Task<ClienteDto?> ObtenerPorIdAsync(int idCliente);
+        Task<IEnumerable<ClienteDto>> ListarClientes();
+        Task<IEnumerable<ClienteDto>> ListarClientesAlDia();
+        Task<IEnumerable<ClienteDto>> ListarClientesConDeuda();
+        Task<IEnumerable<ClienteDto>> ListarClientesDesactivados();
+        Task<IEnumerable<ClienteDto>> BuscarClientes(string? textoBusqueda);
+        Task<ClienteDto?> ObtenerPorId(int idCliente);
 
         // 2. Escritura y Estado
-        Task CrearClienteAsync(ClienteDto cliente);
-        Task ActualizarClienteAsync(ClienteDto cliente);
-        Task DesactivarClienteAsync(int idCliente);
-        Task ReactivarClienteAsync(int idCliente);
+        Task CrearCliente(ClienteDto cliente);
+        Task ActualizarCliente(ClienteDto cliente);
+        Task DesactivarCliente(int idCliente);
+        Task ReactivarCliente(int idCliente);
 
         // 3. Resumen, Historiales y Pagos
-        Task<ClienteResumenDto?> ObtenerResumenClienteAsync(int idCliente);
-        Task<IEnumerable<ClienteHistorialCompraDto>> ObtenerHistorialComprasAsync(int idCliente);
-        Task<IEnumerable<ClienteHistorialPagoDto>> ObtenerHistorialPagosAsync(int idCliente);
-        Task<IEnumerable<ClienteHistorialPedidoDto>> ObtenerHistorialPedidosAsync(int idCliente);
-        Task<(bool Exito, string Mensaje)> RegistrarPagoAsync(RegistrarPagoClienteDto pagoDto);
+        Task<ClienteResumenDto?> ObtenerResumenCliente(int idCliente);
+        Task<IEnumerable<ClienteHistorialCompraDto>> ObtenerHistorialCompras(int idCliente);
+        Task<IEnumerable<ClienteHistorialPagoDto>> ObtenerHistorialPagos(int idCliente);
+        Task<IEnumerable<ClienteHistorialPedidoDto>> ObtenerHistorialPedidos(int idCliente);
+        Task<(bool Exito, string Mensaje)> RegistrarPago(RegistrarPagoClienteDto pagoDto);
 
         // 4. Notas
-        Task<ClienteNotasDto?> ObtenerNotasAsync(int idCliente);
-        Task ActualizarNotasAsync(int idCliente, string? notas);
+        Task<ClienteNotasDto?> ObtenerNotas(int idCliente);
+        Task ActualizarNotas(int idCliente, string? notas);
     }
 }

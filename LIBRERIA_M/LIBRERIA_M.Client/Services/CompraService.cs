@@ -44,7 +44,6 @@ namespace LIBRERIA_M.Client.Services
             return await _http.GetFromJsonAsync<CompraDetalleCompletoDto>($"api/compras/{id}");
         }
 
-        // Devuelve la compra creada (con su número COMP-XXXXXX). Si falla, lanza una Exception con el mensaje real.
         public async Task<CompraResultadoDto> CrearCompra(CrearCompraDto compraDto)
         {
             var respuesta = await _http.PostAsJsonAsync("api/compras", compraDto);
@@ -53,7 +52,6 @@ namespace LIBRERIA_M.Client.Services
             return await respuesta.Content.ReadFromJsonAsync<CompraResultadoDto>() ?? new CompraResultadoDto();
         }
 
-        // Si falla, lanza una Exception con el mensaje real; si sale bien devuelve true.
         public async Task<bool> RegistrarPago(RegistrarPagoProveedorDto pagoDto)
         {
             var respuesta = await _http.PostAsJsonAsync("api/compras/pagos", pagoDto);
@@ -67,7 +65,6 @@ namespace LIBRERIA_M.Client.Services
             return resultado ?? new List<ProveedorSelectorDto>();
         }
 
-        // Lee el campo "mensaje" que manda la API (THROW de los procedimientos)
         private static async Task LanzarSiHayError(HttpResponseMessage respuesta)
         {
             if (respuesta.IsSuccessStatusCode)
@@ -89,7 +86,7 @@ namespace LIBRERIA_M.Client.Services
             }
             catch (JsonException)
             {
-                // No era un JSON
+                
             }
 
             if (respuesta.StatusCode == System.Net.HttpStatusCode.Forbidden)

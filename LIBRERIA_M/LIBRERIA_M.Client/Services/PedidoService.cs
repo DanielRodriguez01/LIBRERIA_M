@@ -17,10 +17,6 @@ namespace LIBRERIA_M.Client.Services
             _http = http;
         }
 
-        // ==========================================
-        // 1. CONSULTAS Y LISTADOS
-        // ==========================================
-
         public async Task<List<PedidoListadoDto>> ListarPedidos(string? estado = null, DateTime? fechaDesde = null, DateTime? fechaHasta = null, string? buscar = null)
         {
             var queryParams = new List<string>();
@@ -66,10 +62,6 @@ namespace LIBRERIA_M.Client.Services
             return resultado ?? new List<HistorialPedidoDTO>();
         }
 
-        // ==========================================
-        // 2. ESCRITURA Y EDICIÓN
-        // ==========================================
-
         public async Task<HttpResponseMessage> InsertarPedido(CrearPedidoDTO dto)
         {
             return await _http.PostAsJsonAsync("api/pedidos", dto);
@@ -81,9 +73,6 @@ namespace LIBRERIA_M.Client.Services
             return respuesta.IsSuccessStatusCode;
         }
 
-        // Agrega un producto a un pedido Pendiente o Terminado.
-        // Si falla, lanza una excepcion con el mensaje real del servidor
-        // (por ejemplo "No existe stock suficiente del producto para agregarlo al pedido.").
         public async Task AgregarProductoAPedido(AgregarDetallePedidoDTO dto)
         {
             var respuesta = await _http.PostAsJsonAsync("api/pedidos/detalle", dto);
@@ -100,9 +89,6 @@ namespace LIBRERIA_M.Client.Services
             return respuesta.IsSuccessStatusCode;
         }
 
-        // Cambia la modalidad de entrega (Retira en local / Enviar pedido) de un pedido
-        // Pendiente o Terminado. Si falla, lanza una excepcion con el mensaje real del servidor
-        // (por ejemplo "Para enviar el pedido debe escribir la dirección de entrega.").
         public async Task ActualizarEntregaPedido(int id, ActualizarEntregaPedidoDTO dto)
         {
             var respuesta = await _http.PutAsJsonAsync($"api/pedidos/{id}/entrega", dto);
@@ -119,9 +105,6 @@ namespace LIBRERIA_M.Client.Services
             return respuesta.IsSuccessStatusCode;
         }
 
-        // ==========================================
-        // 3. CAMBIOS DE ESTADO DE FLUJO
-        // ==========================================
 
         public async Task<bool> TerminarPedido(int id)
         {
@@ -129,9 +112,6 @@ namespace LIBRERIA_M.Client.Services
             return respuesta.IsSuccessStatusCode;
         }
 
-        // Entrega el pedido, genera la venta y registra el pago.
-        // Si falla, lanza una excepcion con el mensaje real del servidor
-        // (por ejemplo "El monto a pagar supera el total de la venta").
         public async Task<ResultadoEntregaPedidoDTO?> EntregarPedido(int id, EntregarPedidoDTO dto)
         {
             var respuesta = await _http.PutAsJsonAsync($"api/pedidos/{id}/entregar", dto);
@@ -150,10 +130,6 @@ namespace LIBRERIA_M.Client.Services
             return respuesta.IsSuccessStatusCode;
         }
 
-        // ==========================================
-        // MANEJO DE ERRORES DE LA API
-        // ==========================================
-
         private static async Task<string> LeerMensajeError(HttpResponseMessage respuesta)
         {
             var contenido = await respuesta.Content.ReadAsStringAsync();
@@ -163,14 +139,12 @@ namespace LIBRERIA_M.Client.Services
                 using var doc = JsonDocument.Parse(contenido);
                 var raiz = doc.RootElement;
 
-                // Texto plano enviado como JSON: "mensaje"
                 if (raiz.ValueKind == JsonValueKind.String)
                 {
                     var textoPlano = raiz.GetString();
                     if (!string.IsNullOrWhiteSpace(textoPlano))
                         return textoPlano;
                 }
-                // Objeto con la propiedad del mensaje
                 else if (raiz.ValueKind == JsonValueKind.Object)
                 {
                     foreach (var nombre in new[] { "mensaje", "message", "detail" })
@@ -186,7 +160,6 @@ namespace LIBRERIA_M.Client.Services
             }
             catch (JsonException)
             {
-                // Si no es un JSON, se usa el texto tal cual
             }
 
             return !string.IsNullOrWhiteSpace(contenido)

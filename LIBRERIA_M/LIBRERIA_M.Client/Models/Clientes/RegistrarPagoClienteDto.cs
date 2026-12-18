@@ -8,7 +8,7 @@
         public string? Observaciones { get; set; }
         public int? IdUsuario { get; set; }
         public DateTime? FechaPago { get; set; }
-        public int? IdVenta { get; set; } // Null si es pago global FIFO, o ID de Venta específico
+        public int? IdVenta { get; set; } 
 
     }
 }

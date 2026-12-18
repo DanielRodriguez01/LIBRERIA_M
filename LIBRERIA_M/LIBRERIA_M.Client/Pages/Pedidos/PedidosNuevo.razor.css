@@ -1,6 +1,4 @@
-﻿/* ==========================================
-   CONTENEDOR GENERAL Y TÍTULO
-========================================== */
+﻿
 .page-container {
     padding: 35px;
     background: #F5F5F5;
@@ -14,9 +12,7 @@
     margin-bottom: 25px;
 }
 
-/* ==========================================
-   BOTÓN VOLVER (ESTILO ESTÁNDAR)
-========================================== */
+
 .header-acciones-top {
     margin-bottom: 20px;
 }
@@ -50,9 +46,7 @@
         transform: translateY(0);
     }
 
-/* ==========================================
-   TARJETAS
-========================================== */
+
 .card-principal {
     background: white;
     border-radius: 16px;
@@ -66,9 +60,7 @@
     padding: 25px;
 }
 
-/* ==========================================
-   GRID DE CAMPOS SUPERIORES
-========================================== */
+
 .grid-formulario {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -79,9 +71,7 @@
     grid-column: 1 / -1;
 }
 
-/* ==========================================
-   FORM CONTROLS & INPUTS
-========================================== */
+
 .form-group {
     display: flex;
     flex-direction: column;
@@ -135,7 +125,6 @@
     border-color: #D1D1D1;
 }
 
-/* Validaciones */
 .text-danger {
     color: #D70000;
 }
@@ -147,16 +136,13 @@
     margin-top: 2px;
 }
 
-/* Badge contenedor de Estado */
 .badge-contenedor {
     display: flex;
     align-items: center;
     height: 48px;
 }
 
-/* ==========================================
-   MODALIDAD DE ENTREGA (RETIRA EN LOCAL / ENVIAR PEDIDO)
-========================================== */
+
 .opciones-modalidad {
     display: flex;
     gap: 12px;
@@ -232,9 +218,7 @@
         padding: 0 10px;
     }
 
-/* ==========================================
-   ESTADOS Y BADGES
-========================================== */
+
 .estado-disponible, .estado-stockbajo, .estado-sinstock, .estado-cancelado {
     display: inline-block;
     padding: 8px 16px;
@@ -245,27 +229,22 @@
     white-space: nowrap;
 }
 
-/* PENDIENTE */
 .estado-sinstock {
     background-color: #FFCDD2;
     color: #C62828;
 }
 
-/* TERMINADO */
 .estado-stockbajo {
     background-color: #FFD56B;
     color: #C26300;
 }
 
-/* ENTREGADO */
 .estado-disponible {
     background-color: #93F26C;
     color: #1B5E20;
 }
 
-/* ==========================================
-   SECCIÓN INFERIOR: PRODUCTOS Y RESUMEN
-========================================== */
+
 .seccion-inferior-grid {
     display: grid;
     grid-template-columns: 1fr 320px;
@@ -281,9 +260,7 @@
     text-transform: uppercase;
 }
 
-/* ==========================================
-   TABLA DE PRODUCTOS
-========================================== */
+
 .tabla-container {
     width: 100%;
     overflow-x: auto;
@@ -319,7 +296,6 @@
         vertical-align: middle;
     }
 
-/* Tacho para quitar un producto del pedido */
 .btn-eliminar-item {
     width: 36px;
     height: 36px;
@@ -349,9 +325,7 @@
     font-weight: 600;
 }
 
-/* ==========================================
-   BARRA HORIZONTAL AGREGAR PRODUCTO
-========================================== */
+
 .bar-agregar-producto {
     display: flex;
     gap: 12px;
@@ -388,9 +362,6 @@
         background: #00A8B5;
     }
 
-/* ==========================================
-   CAJA DE RESUMEN
-========================================== */
 .caja-resumen {
     display: flex;
     flex-direction: column;
@@ -427,9 +398,7 @@
         font-size: 18px;
     }
 
-/* ==========================================
-   BOTONES DE ACCIÓN (FOOTER)
-========================================== */
+
 .footer-acciones {
     display: flex;
     justify-content: flex-end;
@@ -475,9 +444,6 @@
         cursor: not-allowed;
     }
 
-/* ==========================================
-   UTILITARIOS DE MARGEN Y ALINEACIÓN
-========================================== */
 .mt-2 {
     margin-top: 8px;
 }
@@ -503,9 +469,6 @@
     text-align: right !important;
 }
 
-/* ==========================================
-   RESPONSIVE / DISPOSITIVOS MÓVILES
-========================================== */
 @media (max-width: 992px) {
     .grid-formulario {
         grid-template-columns: repeat(2, 1fr);

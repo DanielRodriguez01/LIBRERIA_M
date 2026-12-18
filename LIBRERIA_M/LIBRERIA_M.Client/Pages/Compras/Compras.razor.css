@@ -1,15 +1,11 @@
-﻿/* ==========================================
-   CONTENEDOR GENERAL
-========================================== */
+﻿
 .page-container {
     padding: 35px;
     background: #F5F5F5;
     min-height: 100vh;
 }
 
-/* ==========================================
-   CABECERA DE PANTALLA
-========================================== */
+
 .header-modulo {
     display: flex;
     justify-content: space-between;
@@ -46,9 +42,7 @@
         transform: translateY(-1px);
     }
 
-/* ==========================================
-   TARJETA PRINCIPAL
-========================================== */
+
 .card-principal {
     background: white;
     border-radius: 20px;
@@ -56,9 +50,7 @@
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
 }
 
-/* ==========================================
-   BARRA DE FILTROS Y BÚSQUEDA (TOOLBAR)
-========================================== */
+
 .toolbar-filtros {
     display: flex;
     align-items: flex-start;
@@ -124,7 +116,6 @@
         box-shadow: 0 0 0 3px rgba(30, 58, 243, 0.1);
     }
 
-/* GRUPO DE BOTONES DE FILTRO */
 .grupo-filtros {
     display: flex;
     align-items: center;
@@ -151,7 +142,6 @@
         background: #E4E4E4;
     }
 
-    /* ESTADOS ACTIVOS DE FILTROS */
     .btn-filtro.activo-todos {
         background: #1E3AF3;
         color: white;
@@ -176,9 +166,7 @@
         font-weight: 700;
     }
 
-/* ==========================================
-   TABLA DE COMPRAS
-========================================== */
+
 .tabla-container {
     overflow-x: auto;
 }
@@ -256,7 +244,6 @@
         background: #FAF9FE;
     }
 
-/* ALINEACIONES */
 .text-center {
     text-align: center !important;
 }
@@ -269,9 +256,7 @@
     color: #D97706 !important;
 }
 
-/* ==========================================
-   BADGES DE ESTADO
-========================================== */
+
 .badge-estado {
     display: inline-block;
     padding: 6px 18px;
@@ -298,9 +283,7 @@
     color: #C62828;
 }
 
-/* ==========================================
-   BOTONES DE ACCIÓN
-========================================== */
+
 .acciones-cell {
     display: flex;
     align-items: center;
@@ -328,9 +311,7 @@
         transform: scale(1.1);
     }
 
-/* ==========================================
-   FOOTER, PAGINACIÓN Y LEYENDA
-========================================== */
+
 .sin-registros {
     text-align: center;
     padding: 40px;
@@ -446,7 +427,6 @@
     font-weight: 800;
 }
 
-/* Responsive */
 @media (max-width: 992px) {
     .toolbar-filtros {
         flex-direction: column;

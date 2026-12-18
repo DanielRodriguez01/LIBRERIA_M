@@ -21,9 +21,6 @@
 
         <div class="card-secundaria">
 
-            <!-- ========================= -->
-            <!-- Barra Superior -->
-            <!-- ========================= -->
 
             <div class="toolbar">
 
@@ -41,9 +38,6 @@
 
             </div>
 
-            <!-- ========================= -->
-            <!-- Filtros -->
-            <!-- ========================= -->
 
             <div class="filtros">
 
@@ -77,9 +71,6 @@
 
             </div>
 
-            <!-- ========================= -->
-            <!-- Tabla -->
-            <!-- ========================= -->
 
             <div class="tabla-container">
 
@@ -204,14 +195,11 @@
 
             </div>
 
-            <!-- ========================= -->
-            <!-- Paginación -->
-            <!-- ========================= -->
+     
             @if (TotalPaginas > 1)
             {
                 <div class="paginacion">
 
-                    <!-- Página anterior -->
 
                     <button class="btn-pagina flecha"
                             title="Página anterior"
@@ -223,7 +211,6 @@
                     </button>
 
 
-                    <!-- Primera página -->
                     @if (DebeMostrarPrimeraPagina)
                     {
                         <button class="@ObtenerClasePagina(1)"
@@ -232,8 +219,6 @@
                         </button>
                     }
 
-
-                    <!-- Puntos suspensivos iniciales -->
                     @if (DebeMostrarPuntosIniciales)
                     {
                         <span class="puntos-paginacion">
@@ -242,7 +227,6 @@
                     }
 
 
-                    <!-- Páginas cercanas a la actual -->
                     @foreach (var pagina in PaginasVisibles)
                     {
                         <button class="@ObtenerClasePagina(pagina)"
@@ -254,7 +238,6 @@
                     }
 
 
-                    <!-- Puntos suspensivos finales -->
                     @if (DebeMostrarPuntosFinales)
                     {
                         <span class="puntos-paginacion">
@@ -263,7 +246,6 @@
                     }
 
 
-                    <!-- Última página -->
                     @if (DebeMostrarUltimaPagina)
                     {
                         <button class="@ObtenerClasePagina(TotalPaginas)"
@@ -273,9 +255,6 @@
 
                         </button>
                     }
-
-
-                    <!-- Página siguiente -->
 
                     <button class="btn-pagina flecha"
                             title="Página siguiente"
@@ -314,7 +293,7 @@
         NumberFormat = new NumberFormatInfo
         {
             CurrencySymbol = "$",
-            CurrencyPositivePattern = 0, // Muestra el signo $ adelante ($ 3.000,00)
+            CurrencyPositivePattern = 0, 
             CurrencyNegativePattern = 8,
             CurrencyGroupSeparator = ".",
             CurrencyDecimalSeparator = ","
@@ -322,9 +301,6 @@
     };
 
 
-    // ==========================================
-    // CARGA INICIAL
-    // ==========================================
 
     protected override async Task OnInitializedAsync()
     {
@@ -351,9 +327,6 @@
     }
 
 
-    // ==========================================
-    // FILTRADO BASE
-    // ==========================================
 
     private IEnumerable<VentaListadoDto> VentasFiltradasBase =>
         ventas
@@ -379,9 +352,6 @@
     }
 
 
-    // ==========================================
-    // VENTAS DE LA PÁGINA ACTUAL
-    // ==========================================
 
     private IEnumerable<VentaListadoDto> VentasFiltradas =>
         VentasFiltradasBase
@@ -389,23 +359,19 @@
             .Take(registrosPorPagina);
 
 
-    // ==========================================
-    // TOTAL DE PÁGINAS
-    // ==========================================
+    
 
-    private int TotalPaginas
-    {
-        get
-        {
+       private int TotalPaginas
+       {
+          get
+          {
             var totalRegistros = VentasFiltradasBase.Count();
             return totalRegistros == 0 ? 1 : (int)Math.Ceiling(totalRegistros / (double)registrosPorPagina);
+          }
         }
-    }
 
 
-    // ==========================================
-    // CAMBIAR DE PÁGINA
-    // ==========================================
+    
 
     private void CambiarPagina(int pagina)
     {
@@ -416,9 +382,7 @@
     }
 
 
-    // ==========================================
-    // CAMBIAR FILTRO DE ESTADO
-    // ==========================================
+   
 
     private void CambiarFiltroEstado(string estado)
     {
@@ -426,10 +390,6 @@
         paginaActual = 1;
     }
 
-
-    // ==========================================
-    // CLASE DE FILTRO Y BADGE
-    // ==========================================
 
     private string ObtenerClaseFiltro(string estado)
     {
@@ -461,9 +421,6 @@
     }
 
 
-    // ==========================================
-    // NAVEGACIÓN
-    // ==========================================
 
     private void NuevaVenta()
     {
@@ -481,19 +438,11 @@
     }
 
 
-    // ==========================================
-    // REINICIAR PAGINACIÓN AL BUSCAR
-    // ==========================================
-
     private void ReiniciarPaginaBusqueda()
     {
         paginaActual = 1;
     }
 
-
-    // ==========================================
-    // AJUSTAR PÁGINA ACTUAL
-    // ==========================================
 
     private void AjustarPaginaActual()
     {
@@ -508,10 +457,6 @@
         }
     }
 
-
-    // ==========================================
-    // PAGINACIÓN VISUAL
-    // ==========================================
 
     private IEnumerable<int> PaginasVisibles
     {
@@ -541,10 +486,6 @@
         }
     }
 
-
-    // ==========================================
-    // VISIBILIDAD DE BOTONES DE PAGINACIÓN
-    // ==========================================
 
     private bool DebeMostrarPrimeraPagina => TotalPaginas > 5 && !PaginasVisibles.Contains(1);
 

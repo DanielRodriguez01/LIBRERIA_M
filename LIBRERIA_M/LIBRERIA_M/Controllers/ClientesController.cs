@@ -8,10 +8,7 @@ using Microsoft.Data.SqlClient;
 
 namespace LIBRERIA_M.Controllers
 {
-    // Todo el controlador exige sesión iniciada (Dueña o Empleada).
-    // Ver los desactivados, desactivar y reactivar clientes: solo la Dueña (CU15).
-    // Escribir las notas de un cliente: solo la Dueña (leerlas pueden ambas).
-    // El usuario que registra cada pago se toma SIEMPRE del token (RNF12).
+    
     [Authorize]
     [ApiController]
     [Route("api/[controller]")]
@@ -24,15 +21,12 @@ namespace LIBRERIA_M.Controllers
             _clienteRepository = clienteRepository;
         }
 
-        // ==========================================
-        // 1. LISTADOS Y FILTROS
-        // ==========================================
+       
 
-        /// Obtiene todos los clientes activos.
         [HttpGet]
         public async Task<IActionResult> Listar()
         {
-            var clientes = await _clienteRepository.ListarClientesAsync();
+            var clientes = await _clienteRepository.ListarClientes();
             return Ok(clientes);
         }
 
@@ -40,7 +34,7 @@ namespace LIBRERIA_M.Controllers
         [HttpGet("al-dia")]
         public async Task<IActionResult> ListarAlDia()
         {
-            var clientes = await _clienteRepository.ListarClientesAlDiaAsync();
+            var clientes = await _clienteRepository.ListarClientesAlDia();
             return Ok(clientes);
         }
 
@@ -48,18 +42,17 @@ namespace LIBRERIA_M.Controllers
         [HttpGet("con-deuda")]
         public async Task<IActionResult> ListarConDeuda()
         {
-            var clientes = await _clienteRepository.ListarClientesConDeudaAsync();
+            var clientes = await _clienteRepository.ListarClientesConDeuda();
             return Ok(clientes);
         }
 
-        /// Obtiene los clientes desactivados. SOLO DUEÑA (es quien los reactiva).
         [Authorize(Roles = RolesUsuario.Duena)]
         [HttpGet("desactivados")]
         public async Task<IActionResult> ListarDesactivados()
         {
             try
             {
-                var clientes = await _clienteRepository.ListarClientesDesactivadosAsync();
+                var clientes = await _clienteRepository.ListarClientesDesactivados();
                 return Ok(clientes);
             }
             catch (SqlException ex)
@@ -68,19 +61,17 @@ namespace LIBRERIA_M.Controllers
             }
         }
 
-        /// Búsqueda dinámica de clientes por Nombre, Apellido, DNI o Teléfono.
         [HttpGet("buscar")]
         public async Task<IActionResult> Buscar([FromQuery] string? texto)
         {
-            var clientes = await _clienteRepository.BuscarClientesAsync(texto);
+            var clientes = await _clienteRepository.BuscarClientes(texto);
             return Ok(clientes);
         }
 
-        /// Obtiene un cliente por su ID.
         [HttpGet("{id:int}")]
         public async Task<IActionResult> ObtenerPorId(int id)
         {
-            var cliente = await _clienteRepository.ObtenerPorIdAsync(id);
+            var cliente = await _clienteRepository.ObtenerPorId(id);
             if (cliente == null)
             {
                 return NotFound(new { mensaje = "Cliente no encontrado." });
@@ -88,17 +79,14 @@ namespace LIBRERIA_M.Controllers
             return Ok(cliente);
         }
 
-        // ==========================================
-        // 2. ESCRITURA Y ESTADO 
-        // ==========================================
+  
 
-        /// Registra un nuevo cliente.
         [HttpPost]
         public async Task<IActionResult> Crear([FromBody] ClienteDto cliente)
         {
             try
             {
-                await _clienteRepository.CrearClienteAsync(cliente);
+                await _clienteRepository.CrearCliente(cliente);
                 return Ok(new { mensaje = "Cliente creado exitosamente." });
             }
             catch (SqlException ex)
@@ -107,7 +95,6 @@ namespace LIBRERIA_M.Controllers
             }
         }
 
-        /// Actualiza los datos de un cliente existente.
         [HttpPut("{id:int}")]
         public async Task<IActionResult> Actualizar(int id, [FromBody] ClienteDto cliente)
         {
@@ -118,7 +105,7 @@ namespace LIBRERIA_M.Controllers
 
             try
             {
-                await _clienteRepository.ActualizarClienteAsync(cliente);
+                await _clienteRepository.ActualizarCliente(cliente);
                 return Ok(new { mensaje = "Cliente actualizado exitosamente." });
             }
             catch (SqlException ex)
@@ -127,14 +114,13 @@ namespace LIBRERIA_M.Controllers
             }
         }
 
-        /// Desactiva (borrado lógico) a un cliente. SOLO DUEÑA.
         [Authorize(Roles = RolesUsuario.Duena)]
         [HttpDelete("{id:int}")]
         public async Task<IActionResult> Desactivar(int id)
         {
             try
             {
-                await _clienteRepository.DesactivarClienteAsync(id);
+                await _clienteRepository.DesactivarCliente(id);
                 return Ok(new { mensaje = "Cliente desactivado correctamente." });
             }
             catch (SqlException ex)
@@ -143,14 +129,13 @@ namespace LIBRERIA_M.Controllers
             }
         }
 
-        /// Reactiva a un cliente previamente desactivado. SOLO DUEÑA.
         [Authorize(Roles = RolesUsuario.Duena)]
         [HttpPatch("{id:int}/reactivar")]
         public async Task<IActionResult> Reactivar(int id)
         {
             try
             {
-                await _clienteRepository.ReactivarClienteAsync(id);
+                await _clienteRepository.ReactivarCliente(id);
                 return Ok(new { mensaje = "Cliente reactivado correctamente." });
             }
             catch (SqlException ex)
@@ -159,15 +144,12 @@ namespace LIBRERIA_M.Controllers
             }
         }
 
-        // ==========================================
-        // 3. RESUMEN E HISTORIALES
-        // ==========================================
+        
 
-        /// Obtiene el resumen financiero acumulado del cliente (Cards superiores).
         [HttpGet("{id:int}/resumen")]
         public async Task<IActionResult> ObtenerResumen(int id)
         {
-            var resumen = await _clienteRepository.ObtenerResumenClienteAsync(id);
+            var resumen = await _clienteRepository.ObtenerResumenCliente(id);
             if (resumen == null)
             {
                 return NotFound(new { mensaje = "Resumen de cliente no encontrado." });
@@ -175,29 +157,26 @@ namespace LIBRERIA_M.Controllers
             return Ok(resumen);
         }
 
-        /// Obtiene el historial de compras/ventas asociadas al cliente.
         [HttpGet("{id:int}/compras")]
         public async Task<IActionResult> ObtenerHistorialCompras(int id)
         {
-            var compras = await _clienteRepository.ObtenerHistorialComprasAsync(id);
+            var compras = await _clienteRepository.ObtenerHistorialCompras(id);
             return Ok(compras);
         }
 
-        /// Obtiene el historial de abonos y pagos realizados por el cliente.
         [HttpGet("{id:int}/pagos")]
         public async Task<IActionResult> ObtenerHistorialPagos(int id)
         {
-            var pagos = await _clienteRepository.ObtenerHistorialPagosAsync(id);
+            var pagos = await _clienteRepository.ObtenerHistorialPagos(id);
             return Ok(pagos);
         }
 
-        /// Obtiene todos los pedidos del cliente (cualquier estado). Ambos roles.
         [HttpGet("{id:int}/pedidos")]
         public async Task<IActionResult> ObtenerHistorialPedidos(int id)
         {
             try
             {
-                var pedidos = await _clienteRepository.ObtenerHistorialPedidosAsync(id);
+                var pedidos = await _clienteRepository.ObtenerHistorialPedidos(id);
                 return Ok(pedidos);
             }
             catch (SqlException ex)
@@ -206,7 +185,6 @@ namespace LIBRERIA_M.Controllers
             }
         }
 
-        /// Registra un abono/pago directo a una factura o global FIFO.
         [HttpPost("{id:int}/pagos")]
         public async Task<IActionResult> RegistrarPago(int id, [FromBody] RegistrarPagoClienteDto pagoDto)
         {
@@ -215,7 +193,6 @@ namespace LIBRERIA_M.Controllers
                 return BadRequest(new { mensaje = "El ID del cliente no coincide con el cuerpo del pago." });
             }
 
-            // El usuario sale del token; lo que mande la pantalla se ignora.
             var idUsuario = User.ObtenerIdUsuario();
             if (idUsuario <= 0)
             {
@@ -226,7 +203,7 @@ namespace LIBRERIA_M.Controllers
 
             try
             {
-                var (exito, mensaje) = await _clienteRepository.RegistrarPagoAsync(pagoDto);
+                var (exito, mensaje) = await _clienteRepository.RegistrarPago(pagoDto);
                 if (exito)
                 {
                     return Ok(new { mensaje });
@@ -239,17 +216,14 @@ namespace LIBRERIA_M.Controllers
             }
         }
 
-        // ==========================================
-        // 4. NOTAS DEL CLIENTE
-        // ==========================================
+        
 
-        /// Obtiene las notas de un cliente. Ambos roles pueden leerlas.
         [HttpGet("{id:int}/notas")]
         public async Task<IActionResult> ObtenerNotas(int id)
         {
             try
             {
-                var notas = await _clienteRepository.ObtenerNotasAsync(id);
+                var notas = await _clienteRepository.ObtenerNotas(id);
                 if (notas == null)
                 {
                     return NotFound(new { mensaje = "Cliente no encontrado." });
@@ -262,7 +236,6 @@ namespace LIBRERIA_M.Controllers
             }
         }
 
-        /// Guarda (reemplaza) las notas de un cliente. SOLO DUEÑA.
         [Authorize(Roles = RolesUsuario.Duena)]
         [HttpPut("{id:int}/notas")]
         public async Task<IActionResult> ActualizarNotas(int id, [FromBody] ClienteNotasDto notasDto)
@@ -274,7 +247,7 @@ namespace LIBRERIA_M.Controllers
 
             try
             {
-                await _clienteRepository.ActualizarNotasAsync(id, notasDto.Notas);
+                await _clienteRepository.ActualizarNotas(id, notasDto.Notas);
                 return Ok(new { mensaje = "Notas guardadas correctamente." });
             }
             catch (SqlException ex)
@@ -283,14 +256,8 @@ namespace LIBRERIA_M.Controllers
             }
         }
 
-        // ==========================================
-        // AUXILIAR: ERRORES DE SQL PARA LA PERSONA
-        // ==========================================
-
-        // Los errores propios de los procedimientos (número 50000 o mayor) se muestran tal cual;
-        // la clave duplicada (2627 y 2601: el único dato único de Cliente es el DNI) se explica
-        // con un texto claro; cualquier otro error técnico se reemplaza por un texto genérico
-        // (nunca se devuelve la traza).
+     
+        
         private static string TraducirErrorSql(SqlException ex)
         {
             if (ex.Number == 2627 || ex.Number == 2601)

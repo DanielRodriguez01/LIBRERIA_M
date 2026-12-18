@@ -1,6 +1,4 @@
-﻿/* =======================================================
-1. ESTRUCTURA Y CONTENEDOR PRINCIPAL
-======================================================= */
+﻿
 .page-container {
     padding: 1.5rem;
     max-width: 1400px;
@@ -22,9 +20,7 @@
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
 }
 
-/* =======================================================
-2. TARJETAS MÉTRICAS SUPERIORES (5 CARDS)
-======================================================= */
+
 .card-metrica {
     background-color: #ffffff;
     border-radius: 12px;
@@ -46,9 +42,7 @@
     font-size: 1.1rem;
 }
 
-/* =======================================================
-3. TABLAS Y CONTENEDORES DE GRÁFICA / RANKINGS
-======================================================= */
+
 .table-responsive {
     width: 100%;
     overflow-x: auto;
@@ -88,9 +82,7 @@
     background-color: #f7fafc;
 }
 
-/* =======================================================
-4. FORMULARIOS Y BOTONES (FILTRO DE FECHAS)
-======================================================= */
+
 .form-control, .form-select {
     border-radius: 8px;
     border: 1px solid #cbd5e1;
@@ -125,9 +117,7 @@
         transform: translateY(-1px);
     }
 
-/* =======================================================
-5. BADGES Y ESTADOS FINANCIEROS
-======================================================= */
+
 .badge {
     padding: 0.45em 0.85em;
     font-size: 0.75rem;
@@ -143,9 +133,7 @@
     font-size: 0.9rem;
 }
 
-/* ==========================================
-6. PAGINACIÓN
-========================================== */
+
 .paginacion {
     display: flex;
     justify-content: center;
@@ -199,9 +187,7 @@
     user-select: none;
 }
 
-/* ==========================================
-7. GRÁFICO SVG VENTAS POR DÍA
-========================================== */
+
 .grafico-container {
     height: 220px;
     position: relative;
